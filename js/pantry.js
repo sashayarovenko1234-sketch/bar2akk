@@ -125,6 +125,59 @@ const Pantry = (() => {
     return {missing,indices,canMakeNow:!missing.length,almostReady:missing.length===1};
   }
 
+  // The newer data has ingredient lists in each step. Classic recipes are sentences
+// and use inflected names. Match the original step once so two swaps cannot cascade.
+  const ingredientPhrases={
+    'lime-juice':/(?:свежий |свежевыжатый )?(?:сок (?:половины )?лайма|лаймовый сок)|выжмите внутрь четвертинку лайма/gi,
+    'lemon-juice':/(?:свежий |свежевыжатый )?(?:лимонный сок|сок лимона)/gi,
+    ginger:/(?:(?:пряным|охлаждённым|охлаждённое) )?имбирн(?:ое пиво|ым пивом|ый эль|ым элем)/gi,
+    tonic:/(?:(?:сухим|холодным|холодный|охлаждённым|охлаждённый) )?тоник(?:ом)?/gi,
+    soda:/(?:(?:холодной|охлаждённой|ледяной) )?(?:содовую|содовой|сильногазированной минеральной водой|газированной водой)/gi,
+    coffee:/эспрессо/gi,
+    bubbles:/(?:охлаждённое |ледяное )?(?:просекко|сухое игристое(?: вино)?)/gi,
+    'white-wine':/сухое белое вино/gi,
+    agave:/(сироп|нектар) агавы/gi,
+    honey:/немного медового сиропа|медовый сироп/gi,
+    simple:/сахарный сироп/gi,
+    grapefruit:/грейпфрутовый сок|сок (розового )?грейпфрута/gi,
+    'beefeater-gin':/Beefeater(?: London Dry)? Gin/gi,
+    'havana-club-3':/(?:кубинский ром )?Havana Club (?:Añejo )?3 Años/gi,
+    'jim-beam-bourbon':/Jim Beam (?:White Label|Bourbon)|бурбон/gi,
+    'jack-daniels':/Jack Daniel[’']s(?: Old No\. 7)?/gi,
+    campari:/Campari(?: Bitter)?|Кампари/gi,
+    'bols-triple-sec':/Bols Triple Sec|трипл-сек/gi,
+    'triple-sec':/трипл-сек/gi,
+    disaronno:/(?:миндальный ликёр )?Амаретто/gi
+  };
+  function adaptStep(step,changes) {
+    if(step.startsWith('Гарнир:'))return step;
+    const inserts=[];
+    let text=step;
+    for(const {old,name,from,to} of changes) {
+      const term=old.split(' (')[0].replace(/^свежий |^свежая |^свежевыжатый /i,'');
+      const list=step.includes(':');
+      const pattern=(!list&&ingredientPhrases[from])||new RegExp(term.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'gi');
+      if(!list){
+        if(from==='coffee'&&/^Сварите.*эспрессо/i.test(step))return 'Подготовьте охлаждённый колд-брю.';
+        if(from==='bubbles')text=text.replace(/для просекко|шотом просекко/gi,match=>match.split(' ')[0]+' белого вина')
+          .replace(' — перемешивать не нужно, пузырьки поднимут аромат сами','');
+        if(from==='lemon-juice')text=text.replace('томатный и лимонный соки','томатный сок и сок лайма');
+        if(from==='soda')text=text.replace(/сплешем содовой|сплеш содовой/gi,m=>m.replace('содовой',to==='tonic'?'тоника':'имбирного эля'));
+      }
+      text=text.replace(pattern,(match,index)=>{
+        let replacement=name;
+        if(!list&&mixers[to]){
+          replacement=to==='soda'?'содовую':name.toLowerCase();
+          if(/^выжмите/i.test(match))replacement='добавьте '+replacement;
+          if(index===0)replacement=replacement[0].toUpperCase()+replacement.slice(1);
+        }
+        inserts.push(replacement);
+        return '«'+(inserts.length-1)+'»';
+      });
+    }
+    return text.replace(/«(\d+)»/g,(_,n)=>inserts[n]||_);
+  }
+
   function variant(source,choices={}) {
     const base=source.original||source;
     const swaps={},changes=[];
@@ -137,17 +190,13 @@ const Pantry = (() => {
       const next=replacement(key,ing.amount);
       swaps[i]=key;
       delta+=d.ml*(describe(next).abv-d.abv);
-      changes.push({old:ing.name,name:next.name});
+      changes.push({old:ing.name,name:next.name,from:d.key,to:key});
       return next;
     });
     if(!changes.length)return base;
     // Keep the published ABV as reference and apply only the difference in pure alcohol.
     const abv=Math.max(0,Math.round((base.abv+delta/volume)*10)/10);
-    const steps=base.steps.map(step=>changes.reduce((s,ch)=>{
-      const old=ch.old.split(' (')[0].replace(/^свежий |^свежая |^свежевыжатый /i,'');
-      const at=s.toLowerCase().indexOf(old.toLowerCase());
-      return at===-1?s:s.slice(0,at)+ch.name+s.slice(at+old.length);
-    },step));
+    const steps=base.steps.map(step=>adaptStep(step,changes));
     return {...base,original:base,swaps,changes,ingredients,steps,abv,
       liqueurs:[...new Set(ingredients.map(i=>i.drinkId||describe(i).bottles[0]).filter(Boolean))]};
   }

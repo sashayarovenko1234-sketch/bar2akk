@@ -94,7 +94,7 @@ async function bootAtlas() {
     window.__ATLAS_READY__ = true;
     window.dispatchEvent(new CustomEvent('atlas-ready'));
     // Apply initial #hash route after all renderers are wired
-    setTimeout(() => applyHashRoute(true), 20);
+    applyHashRoute(true);
   } catch (err) {
     console.error('Failed to load catalog.json:', err);
     for (const id of ['catalogGrid', 'homeLiqueurGrid']) {

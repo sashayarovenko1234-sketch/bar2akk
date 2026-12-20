@@ -111,7 +111,7 @@ const SmartBar=(()=>{
     nightEl('smartShelf').setAttribute('aria-pressed',String(filters.shelf));
     nightEl('smartPersonal').setAttribute('aria-pressed',String(filters.personal&&saved.any));
     nightEl('smartPersonal').disabled=!saved.any;
-    nightEl('smartHint').textContent=!saved.any?'Отметьте любимые напитки сердечком для личной подборки.':
+    nightEl('smartHint').textContent=!saved.any?'Для личной подборки отмечайте любимое сердечком.':
       filters.personal?'Сначала показываем коктейли, похожие на ваши любимые.':'';
     const barNote=nightEl('smartBarNote');
     barNote.hidden=!filters.shelf;
@@ -178,8 +178,9 @@ function swapPanel(c,servings) {
       return;
     }
     const selected=c.swaps?.[index];
+    const status=selected?(absent?'Замены нет в баре':'Замена есть в баре'):(absent?'Не хватает':'Есть в баре');
     items.push(`<label class="swap-field">
-      <span>${ing.name} <small>${absent?'Не хватает':selected?'Заменено':'Есть в баре'}</small></span>
+      <span>${ing.name} <small>${status}</small></span>
       <select data-swap="${index}" aria-label="Замена · ${ing.name}">
         <option value="">По рецепту</option>
         ${options.map(o=>`<option value="${o.key}" ${selected===o.key?'selected':''}>${o.name}${o.available?' · есть в баре':''}</option>`).join('')}
@@ -198,8 +199,8 @@ function swapPanel(c,servings) {
       ${items.join('')}
       ${unavailable.length?'<p>Без подходящей замены · '+unavailable.join(', ')+'</p>':''}
       ${c.changes?'<button type="button" class="swap-reset">Вернуть исходный рецепт</button>':''}
-      <p>Объём тот же. Цена и крепость до разбавления примерные. Вкус может измениться.</p>
-      ${c.changes?'<p>Сердечко сохраняет исходный рецепт. Ссылкой можно поделиться с учётом замен.</p>':''}
+      <p>Объём сохраняется. Крепость указана до разбавления. Вкус может измениться.</p>
+      ${c.changes?'<p>В избранное попадает оригинал. Ссылка сохраняет замены.</p>':''}
     </div>
   </details>`;
 }

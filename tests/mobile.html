@@ -89,7 +89,8 @@ async function show(frame,[label,hash,selector,action]){
   const doc=frame.contentDocument;
   const visible=node=>node&&node.getClientRects().length;
   const query=selector=>doc.querySelector(selector);
-  for(let i=0;i<60&&!visible(query(action||selector));i++)await delay(60);
+  // Header buttons exist before the catalog arrives. Wait for the first rendered card too.
+  for(let i=0;i<90&&(!query('#houseRecipes article')||!visible(query(action||selector)));i++)await delay(60);
   if(action)query(action)?.click();
   await Promise.race([doc.fonts.ready,delay(2500)]);
   await delay(460);

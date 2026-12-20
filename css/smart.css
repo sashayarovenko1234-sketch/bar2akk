@@ -151,3 +151,23 @@
   .smart-match h2 {font-size:26px}
   .smart-limits {grid-template-columns:repeat(3,1fr) 100px}
 }
+/* Keep the edge of each square photograph out of the type. */
+.mood img {-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 38%);mask-image:linear-gradient(90deg,transparent 0,#000 38%)}
+#view-home .smart-entry {margin-top:14px}
+#cocktailModal .swap-field span small {max-width:45%;text-align:right}
+#cocktailModal .swap-field span {overflow-wrap:anywhere}
+@media(max-width:639px) {
+  #view-mybar .bar-actions {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch}
+  #view-mybar .bar-actions>button,#view-mybar #barToolsMenuToggle {display:flex;justify-content:center;align-items:center;width:100%;min-height:44px;padding-inline:5px;font-size:13px}
+  #view-mybar #barToolsDropdown {left:auto;right:0;max-width:calc(100vw - 42px)}
+  #view-mybar #myBarSummaryStats {gap:7px}
+  #myBarSummaryStats>div {display:flex;flex-direction:column;justify-content:space-between;padding:11px 9px}
+  #myBarSummaryStats>div>div:first-child {font-size:10px;overflow-wrap:anywhere;letter-spacing:.025em}
+  #myBarSummaryStats>div>div:last-child {font-size:26px}
+  #myBarLiqueursGrid [data-bar-liq] {padding-inline:9px;gap:7px}
+  #myBarLiqueursGrid button div.truncate:first-child {white-space:normal;overflow-wrap:anywhere}
+  #myBarPantryBox button {min-height:44px}
+  .mood small {font-size:clamp(11.5px,3vw,13px)}
+  #smartHint {text-wrap:balance}
+  #cocktailModalBody .swap-panel>summary {min-height:54px}
+}
