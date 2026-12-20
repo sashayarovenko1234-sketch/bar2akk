@@ -35,13 +35,36 @@
           { id: 'lemon', label: 'Лимон', match: ['лимон'] },
           { id: 'espresso', label: 'Эспрессо / Кофе', match: ['эспрессо'] },
           { id: 'mint', label: 'Свежая мята', match: ['мята'] },
-          { id: 'syrup', label: 'Сахарный / ванильный / агавовый сироп', match: ['сироп'] },
-          { id: 'juices', label: 'Соки и пюре (клюква, апельсин, ананас, грейпфрут, яблоко, маракуйя)', match: ['клюквенный', 'апельсиновый сок', 'ананасовый', 'грейпфрут', 'яблочный', 'пюре маракуйи'] },
-          { id: 'cream_ice', label: 'Сливки / пломбир', match: ['сливки', 'пломбир'] }
+          { id: 'cream_ice', label: 'Сливки', match: ['сливки'] }
         ]
       }
     ];
-
+    function addPantryGroup(title,pairs) {
+      BAR_PANTRY_GROUPS.push({title,items:pairs.map(([id,label])=>({id,label,match:[]}))});
+    }
+    const juiceKeys=['orange','grapefruit','pineapple','cranberry','apple','passion'];
+    addPantryGroup('Соки, морсы и пюре',[
+      ['orange','Апельсин'],['grapefruit','Грейпфрут'],['pineapple','Ананас'],['cranberry','Клюква'],
+      ['apple','Яблоко'],['passion','Пюре маракуйи'],['pear','Груша'],['pomegranate','Гранат'],
+      ['cucumber','Огурец'],['tomato','Томат'],['cherry','Вишня'],['currant','Смородина'],['mandarin','Мандарин'],
+      ['peach','Персиковый нектар'],['guava','Нектар гуавы'],['peach-puree','Персиковое пюре'],['pear-puree','Грушевое пюре']
+    ]);
+    addPantryGroup('Сиропы',[
+      ['syrup','Сахарный'],['vanilla','Ванильный'],['agave','Агавы'],['honey','Медовый'],
+      ['grenadine','Гренадин'],['maple','Кленовый'],['ginger-syrup','Имбирный'],['fig','Инжирный'],['rhubarb','Ревеневый'],['orgeat','Миндальный'],['raspberry','Малиновый']
+    ]);
+    addPantryGroup('Дополнения',[
+      ['cold-brew','Колд-брю'],['milk','Молоко'],['ice-cream','Пломбир'],['coconut','Кокосовые сливки'],['egg','Белок / меланж'],
+      ['tea','Чай / каркаде'],['cocoa','Какао'],['lemonade','Лимонад'],['grapes','Виноград'],['basil','Базилик'],
+      ['rosemary','Розмарин'],['flower-water','Цветочная вода'],['raw-honey','Мёд'],['worcester','Вустерский соус'],
+      ['tabasco','Табаско'],['bitters','Биттеры']
+    ]);
+    addPantryGroup('Прочие напитки',[
+      ['red-wine','Красное вино'],['cider','Сидр'],['absinthe','Абсент'],['amaro','Амаро'],['mezcal','Мескаль'],
+      ['yellow-chartreuse','Жёлтый Шартрез'],['green-chartreuse','Зелёный Шартрез'],['maraschino','Мараскино'],
+      ['mint-liqueur','Мятный ликёр'],['apricot-liqueur','Абрикосовый ликёр'],['cocoa-liqueur','Ликёр какао'],
+      ['blackberry-liqueur','Ежевичный ликёр'],['benedictine','Bénédictine'],['sherry','Херес']
+    ]);
     const ALL_PANTRY_ITEMS = BAR_PANTRY_GROUPS.flatMap(g => g.items);
 
     const LIQUEUR_MATCH_MAP = {
@@ -77,6 +100,8 @@
         if (!raw) return defaults;
         const parsed = JSON.parse(raw);
         if (parsed && Array.isArray(parsed.liqueurs) && Array.isArray(parsed.pantry)) {
+          // Older shelves had a single switch for six juices. Keep the saved selection editable.
+          if(parsed.pantry.includes('juices'))parsed.pantry=[...new Set(parsed.pantry.flatMap(k=>k==='juices'?juiceKeys:[k]))];
           return parsed;
         }
       } catch (e) { /* sandbox storage fallback */ }
@@ -90,87 +115,8 @@
       } catch (e) { /* ignore */ }
     }
 
-    function hasCategorySpiritInBar(ownedLiq, category) {
-      return LIQUEURS.some(l => l.category === category && ownedLiq.has(l.id));
-    }
-
     function evaluateCocktailForBar(c) {
-      const ownedLiq = new Set(state.myBar.liqueurs);
-      const ownedPantry = new Set(state.myBar.pantry);
-      const missing = [];
-
-      const hasTequila = ownedPantry.has('tequila') || hasCategorySpiritInBar(ownedLiq, 'tequila');
-      const hasVodka = ownedPantry.has('vodka') || hasCategorySpiritInBar(ownedLiq, 'vodka');
-      const hasWhiskey = ownedPantry.has('whiskey') || hasCategorySpiritInBar(ownedLiq, 'whiskey');
-
-      for (const ing of c.ingredients) {
-        const low = ing.name.toLowerCase();
-        const enough = key => ownedLiq.has(key) && stockSufficient(key, ing);
-        if (ing.drinkId) {
-          if (!enough(ing.drinkId)) missing.push(ing.name);
-          continue;
-        }
-        if (low.includes('лёд') || low.includes('опц') || low.includes('белок') || low.includes('биттер') || low.includes('цедра') || low.includes('абсент') || low.includes('соль') || low.includes('корица')) {
-          continue;
-        }
-
-        // 1. Check specific bottle from the atlas
-        let matchedLiqueurKey = null;
-        for (const [k, kws] of Object.entries(LIQUEUR_MATCH_MAP)) {
-          if (kws.some(kw => low.includes(kw))) {
-            matchedLiqueurKey = k;
-            break;
-          }
-        }
-        if (matchedLiqueurKey) {
-          if (low.includes('cointreau') && low.includes('bols triple sec')) {
-            if (!enough('cointreau') && !enough('bols-triple-sec')) {
-              missing.push('Cointreau или Bols Triple Sec');
-            }
-          } else if (!enough(matchedLiqueurKey)) {
-            missing.push(getLiqueur(matchedLiqueurKey).shortName);
-          }
-          continue;
-        }
-
-        // 2. Check generic tequila / vodka / whiskey satisfied by atlas bottles OR pantry
-        if (low.includes('текила')) {
-          if (!hasTequila) missing.push(ing.name.split('(')[0].trim());
-          continue;
-        }
-        if (low.includes('водка')) {
-          if (!hasVodka) missing.push(ing.name.split('(')[0].trim());
-          continue;
-        }
-        const generalSpirit = /^(джин|белый ром|выдержанный ром|коньяк)/.exec(low)?.[1];
-        if (generalSpirit) {
-          const type = generalSpirit === 'джин' ? 'gin' : generalSpirit === 'коньяк' ? 'brandy' : 'rum';
-          if (!hasCategorySpiritInBar(ownedLiq, type)) missing.push(ing.name);
-          continue;
-        }
-        if (low.includes('виски') || low.includes('бурбон')) {
-          if (!hasWhiskey) missing.push(ing.name.split('(')[0].trim());
-          continue;
-        }
-
-        // 3. Check remaining pantry items
-        let matchedPantry = null;
-        for (const p of ALL_PANTRY_ITEMS) {
-          if (p.match.some(kw => low.includes(kw))) {
-            matchedPantry = p;
-            break;
-          }
-        }
-        if (matchedPantry) {
-          if (!ownedPantry.has(matchedPantry.id)) {
-            missing.push(ing.name.split('(')[0].trim());
-          }
-        } else {
-          missing.push(ing.name.split('(')[0].trim());
-        }
-      }
-
-      return { missing, canMakeNow: missing.length === 0, almostReady: missing.length === 1 };
+      return Pantry.evaluate(c);
     }
 
     function renderMyBar() {
@@ -180,7 +126,9 @@
 
       const badge = document.getElementById('myBarHeaderCount');
       if (badge) badge.textContent = String(ownedLiq.size);
-      if (typeof renderMyBarShelf === 'function') renderMyBarShelf(ownedLiq);
+      refreshShelf(LIQUEURS.filter(l=>ownedLiq.has(l.id)));
+      if(state.view!=='mybar')return;
+      renderMyBarShelf(ownedLiq);
 
       // 1. Bottles selector grouped by category
       const liqBox = document.getElementById('myBarLiqueursGrid');
@@ -196,13 +144,13 @@
                 ${items.map(l => {
                   const has = ownedLiq.has(l.id);
                   return `
-                    <button type="button" data-bar-liq="${l.id}" class="p-3 rounded-2xl border text-left transition-all flex items-center gap-2.5 ${has ? 'bg-white shadow-sm' : 'bg-[#FAF7F2] border-[#E5DDD0] opacity-75 hover:opacity-100'}" style="${has ? `border-color:${l.accent}; box-shadow:0 0 0 1px ${l.accent};` : ''}">
+                    <button type="button" data-bar-liq="${l.id}" aria-pressed="${has}" class="p-3 rounded-2xl border text-left transition-all flex items-center gap-2.5 ${has ? 'bg-white shadow-sm' : 'bg-[#FAF7F2] border-[#E5DDD0] opacity-75 hover:opacity-100'}" style="${has ? `border-color:${l.accent}; box-shadow:0 0 0 1px ${l.accent};` : ''}">
                       <span class="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 ${has ? 'text-white' : 'bg-[#E5DDD0] text-[#6B655E]'}" style="${has ? `background:${l.accent};` : ''}">
                         ${has ? '✓' : '+'}
                       </span>
                       <div class="min-w-0">
                         <div class="font-semibold text-xs sm:text-sm truncate">${l.shortName}</div>
-                        <div class="text-[10px] text-[#6B655E] truncate">${l.general.abv}% · ${has ? 'В баре' : 'Нет дома'}</div>
+                        <div class="text-[10px] text-[#6B655E] truncate">${knownNumber(l.general.abv,'%')}</div>
                       </div>
                     </button>`;
                 }).join('')}
@@ -221,7 +169,7 @@
               ${grp.items.map(item => {
                 const has = ownedPantry.has(item.id);
                 return `
-                  <button type="button" data-bar-pantry="${item.id}" class="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${has ? 'bg-[#1A1816] text-white border-[#1A1816]' : 'bg-white text-[#524C46] border-[#D7CEC0] hover:border-[#1A1816]'}">
+                  <button type="button" data-bar-pantry="${item.id}" aria-pressed="${has}" class="px-3 py-1.5 rounded-full text-xs font-medium border transition-colors ${has ? 'bg-[#1A1816] text-white border-[#1A1816]' : 'bg-white text-[#524C46] border-[#D7CEC0] hover:border-[#1A1816]'}">
                     ${has ? '✓ ' : '+ '}${item.label}
                   </button>`;
               }).join('')}
@@ -239,15 +187,15 @@
       if (summaryEl) {
         summaryEl.innerHTML = `
           <div class="p-3.5 rounded-2xl bg-[#EEF6F2] border border-[#C6E0D3]">
-            <div class="text-[10px] uppercase tracking-wider text-[#1B4D3E]">Можно сделать сейчас</div>
+            <div class="text-[10px] uppercase tracking-wider text-[#1B4D3E]">Всё есть</div>
             <div class="font-serif-ed text-3xl font-bold text-[#1B4D3E] mt-0.5">${readyNow.length}</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-[#FBF5E6] border border-[#E7D3A3]">
-            <div class="text-[10px] uppercase tracking-wider text-[#855A0C]">Не хватает 1 ингредиента</div>
+            <div class="text-[10px] uppercase tracking-wider text-[#855A0C]">Не хватает одного</div>
             <div class="font-serif-ed text-3xl font-bold text-[#855A0C] mt-0.5">${almost.length}</div>
           </div>
           <div class="p-3.5 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD0]">
-            <div class="text-[10px] uppercase tracking-wider text-[#6B655E]">В вашем баре</div>
+            <div class="text-[10px] uppercase tracking-wider text-[#6B655E]">Бутылки</div>
             <div class="font-serif-ed text-3xl font-bold text-[#1A1816] mt-0.5">${ownedLiq.size} / ${totalBottles}</div>
           </div>`;
       }
@@ -261,9 +209,8 @@
             <article class="card-ed p-4 flex items-center gap-3.5 cursor-pointer hover:border-[#1B4D3E]" data-open-cocktail="${c.id}">
               <img loading="lazy" decoding="async" src="${c.img}" alt="${c.name}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
               <div class="min-w-0 flex-1">
-                <div class="text-[10px] font-semibold text-[#1B4D3E] uppercase">✓ Все ингредиенты есть</div>
                 <div class="font-serif-ed text-xl font-semibold truncate">${c.name}</div>
-                <div class="text-[11px] text-[#6B655E] truncate">${c.method} · ~${c.abv}% ABV · ${c.glass}</div>
+                <div class="text-[11px] text-[#6B655E] truncate">${c.method} · ~${c.abv}% · ${c.glass}</div>
               </div>
               <span class="text-xs font-semibold text-[#1A1816] shrink-0">→</span>
             </article>`).join('');
@@ -279,9 +226,9 @@
             <article class="card-ed p-4 flex items-center gap-3.5 cursor-pointer hover:border-[#C48A1C]" data-open-cocktail="${c.id}">
               <img loading="lazy" decoding="async" src="${c.img}" alt="${c.name}" class="w-16 h-16 rounded-xl object-cover shrink-0" />
               <div class="min-w-0 flex-1">
-                <div class="text-[10px] font-semibold text-[#9A5B13]">+ Докупить: ${ev.missing[0]}</div>
+                <div class="text-[10px] font-semibold text-[#9A5B13]">Не хватает · ${ev.missing[0]}</div>
                 <div class="font-serif-ed text-xl font-semibold truncate">${c.name}</div>
-                <div class="text-[11px] text-[#6B655E] truncate">${c.method} · ~${c.abv}% ABV</div>
+                <div class="text-[11px] text-[#6B655E] truncate">${c.method} · ~${c.abv}%</div>
               </div>
               <span class="text-xs font-semibold text-[#1A1816] shrink-0">→</span>
             </article>`).join('');
@@ -437,7 +384,7 @@ function renderQuickPicker() {
                 <div class="text-[11px] uppercase tracking-[0.14em]" style="color:${l.accentDark};">Идеальный выбор на сегодня</div>
                 <h3 class="font-serif-ed text-3xl sm:text-4xl font-semibold">${l.name}</h3>
                 <p class="text-xs sm:text-sm text-[#4A453F] leading-relaxed">${l.taste.mainProfile}</p>
-                <div class="text-xs text-[#524C46]"><b>Подача:</b> ${l.serving.temp} · ${l.general.abv}% ABV · ${bottlePrice(l.general.priceNum,'≈ ') + priceCaveat(l)}</div>
+                <div class="text-xs text-[#524C46]"><b>Подача:</b> ${l.serving.temp} · ${l.general.abv}% · ${bottlePrice(l.general.priceNum,'≈ ') + priceCaveat(l)}</div>
                 <div class="flex flex-wrap gap-2 pt-1">
                   <button type="button" data-open-detail="${l.id}" class="px-4 py-2 rounded-full text-xs font-medium text-white" style="background:${l.accent};">Открыть 3D и обзор →</button>
                   <button type="button" data-nav="prices" data-price-for="${l.id}" class="px-4 py-2 rounded-full text-xs font-medium bg-white border border-[#D7CEC0]">Цены в России</button>
@@ -633,7 +580,7 @@ function renderQuickPicker() {
       }
       // Original recipes use the ingredient name instead of a drink ID.
       for (const [k, kws] of Object.entries(LIQUEUR_MATCH_MAP)) {
-        if (kws.some(kw => low.includes(kw))) {
+        if (kws.some(kw => kw==='ром'?/(^| )ром( |$)/.test(low):low.includes(kw))) {
           const price=bottleCost(k,qty * mult);
           if(price!==null) return price;
         }
@@ -715,21 +662,25 @@ function renderQuickPicker() {
             <i data-lucide="x" class="w-5 h-5"></i>
           </button>
         </div>
+        <div class="photo-frame">
         <button type="button" class="recipe-photo" data-photo="${c.id}" aria-label="Увеличить изображение подачи">
           <img decoding="async" src="${c.img}" alt="${c.editorialImage ? 'Иллюстрация подачи' : c.name}">
           ${arrowUp}
         </button>
+        ${recipePager(c)}
+        </div>
         <div class="p-5 sm:p-7 space-y-5 recipe-body">
           <div class="recipe-lead">
             <div>
               <p class="kicker">${c.method} · ${c.difficulty}</p>
               <h3 class="font-serif-ed">${c.name}</h3>
-              <p>${tasteLine(c)}</p>
+              <p>${c.changes?"Авторский вариант":tasteLine(c)}</p>
             </div>
             <button type="button" id="openBartenderModeBtn">Бармен <span aria-hidden="true">↗</span></button>
           </div>
+          ${changesLine(c)}
           <div class="recipe-summary">
-            <span>${prepTime(c)}</span><span>≈ ${knownNumber(c.abv,'%')}</span><span>${c.glass}</span>
+            <span>${prepTime(c)}</span><span>≈ ${knownNumber(c.abv,'%')}</span><span>${calc.unverifiedCost?'':('≈ '+knownNumber(calc.perGlassCost,' ₽'))}</span><span>${c.glass}</span>
           </div>
           <div class="choose-servings">
             <strong>Порции</strong>
@@ -742,6 +693,7 @@ function renderQuickPicker() {
                 <button type="button" id="servPlusBtn" aria-label="Увеличить число порций" class="w-8 h-8 rounded-full border border-[#D7CEC0] text-xs font-bold hover:border-[#1A1816]">+</button>
               </div>
           </div>
+          ${swapPanel(c,servings)}
           <details class="recipe-fold" data-panel="cost">
             <summary>Пропорции и стоимость</summary>
             ${mixFromRecipe(c,servings)}
@@ -807,18 +759,19 @@ function renderQuickPicker() {
             ${renderJournalModalBox(c.id)}
           </details>
           <div class="recipe-credit">
-            ${c.sourceUrl ? `<a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer">${c.status} ↗</a>` : c.status}
+            ${c.changes?'Исходный рецепт · ':''}${c.sourceUrl ? `<a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer">${c.status} ↗</a>` : c.status}
             <span>Иллюстрация подачи · ИИ</span>
           </div>
         </div>`;
 
       recipeBody.querySelectorAll('details').forEach(el=>{el.open=expanded.includes(el.dataset.panel);});
+      bindSwaps(c,servings,curStep);
       if(sameRecipe)recipeBody.parentElement.scrollTop=scroll;
       document.getElementById('closeCocktailModalBtn').onclick = () => closeCocktailModal();
       const shareCockBtn = document.getElementById('shareCocktailBtn');
       if (shareCockBtn) {
         shareCockBtn.onclick = () => {
-          if (typeof shareAtlasLink === 'function') shareAtlasLink(c.name + ' — LIQUEUR ATLAS', 'Рецепт коктейля ' + c.name, '#cocktail/' + c.id);
+          if (typeof shareAtlasLink === 'function') shareAtlasLink(c.name + ' — LIQUEUR ATLAS', 'Рецепт коктейля ' + c.name, Pantry.route(c));
         };
       }
       const bmBtn = document.getElementById('openBartenderModeBtn');
@@ -907,22 +860,6 @@ function renderQuickPicker() {
         svg: `<svg viewBox="0 0 64 64" class="w-12 h-12" fill="none"><circle cx="24" cy="38" r="9" fill="#8ECAE6" fill-opacity="0.28" stroke="#3B6E8C" stroke-width="1.8"/><circle cx="39" cy="26" r="11" fill="#8ECAE6" fill-opacity="0.22" stroke="#3B6E8C" stroke-width="1.8"/><circle cx="42" cy="44" r="5" fill="#8ECAE6" fill-opacity="0.35" stroke="#3B6E8C" stroke-width="1.5"/></svg>`
       }
     };
-
-    function pickIngredientVisual(name) {
-      const low = name.toLowerCase();
-      if (low.includes('апельсин') || low.includes('грейпфрут') || low.includes('cointreau') || low.includes('aperol') || low.includes('triple sec') || low.includes('трипл-сек') || low.includes('кампари') || low.includes('campari')) return ING_VISUALS.orange;
-      if (low.includes('лайм') || low.includes('яблоч') || low.includes('apple')) return ING_VISUALS.lime;
-      if (low.includes('лимон')) return ING_VISUALS.lemon;
-      if (low.includes('маракуй') || low.includes('passo')) return ING_VISUALS.passionfruit;
-      if (low.includes('смородин') || low.includes('cassis') || low.includes('клюкв') || low.includes('гренадин') || low.includes('томат') || low.includes('красное вино')) return ING_VISUALS.cassis;
-      if (low.includes('эспрессо') || low.includes('кофе') || low.includes('kahlúa')) return ING_VISUALS.coffee;
-      if (low.includes('baileys') || low.includes('сливк') || low.includes('пломбир') || low.includes('белок')) return ING_VISUALS.cream;
-      if (low.includes('jägermeister') || low.includes('мят') || low.includes('трав') || low.includes('вермут') || low.includes('шартрез') || low.includes('абсент')) return ING_VISUALS.herbs;
-      if (low.includes('имбир') || low.includes('кориц') || low.includes('анис') || low.includes('биттер') || low.includes('прян') || low.includes('мёд') || low.includes('медов') || low.includes('агав') || low.includes('халапеньо') || low.includes('табаско') || low.includes('вустер') || low.includes('амаретто')) return ING_VISUALS.spice;
-      if (low.includes('просекко') || low.includes('prosecco') || low.includes('шампан') || low.includes('вино') || low.includes('брют')) return ING_VISUALS.sparkling;
-      if (low.includes('содов') || low.includes('тоник') || low.includes('газир') || low.includes('кол') || low.includes('лёд') || low.includes('минеральн') || low.includes('вода')) return ING_VISUALS.soda;
-      return ING_VISUALS.spirit;
-    }
 
     const LIQUEUR_BOTANICALS = {
       'beefeater-gin': [
@@ -1305,13 +1242,11 @@ function renderQuickPicker() {
       return `
         <div class="ingredient-menu grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           ${c.ingredients.map(i => {
-            const vis = pickIngredientVisual(i.name);
             const scaled = formatScaledAmount(i.amount, servings);
             const cost = c.costUnverified ? 0 : estimateIngredientCost(i, servings);
             return `
-              <div class="soft-bg-tile p-3 rounded-2xl border border-[#EDE6DA] flex flex-col justify-between gap-2" style="background:${vis.bg};">
+              <div class="soft-bg-tile p-3 rounded-2xl border border-[#EDE6DA] flex flex-col justify-between gap-2">
                 <div class="flex items-start justify-between gap-1">
-                  <div class="w-11 h-11 rounded-xl bg-white/85 border border-black/5 flex items-center justify-center shrink-0">${vis.svg}</div>
                   <div class="text-right">
                     <div class="font-bold text-xs sm:text-sm text-[#1A1816]">${scaled}</div>
                     ${cost > 0 ? `<div class="text-[10px] text-[#6B655E]">~${cost} ₽${i.priceUrl ? ` <a href="${i.priceUrl}" target="_blank" rel="noopener noreferrer" aria-label="Источник цены · ${i.priceDate}">↗</a>` : ''}</div>` : ''}
@@ -1333,6 +1268,7 @@ function renderQuickPicker() {
           state.storeFilter='reference';
           state.priceCat='all';
         }
+        if(navBtn.hasAttribute('data-from-shelf'))SmartBar.useShelf();
         navigateTo(navBtn.dataset.nav);
         if (id) {
           const row=document.getElementById('price-'+id);
@@ -1415,7 +1351,7 @@ function renderQuickPicker() {
     // Init
     window.addEventListener('atlas-ready', () => {
       renderHomeAndCatalog();
-      renderGuideTask('cocktails');
+
 
       state.myBar = loadMyBarState();
       renderMyBar();
@@ -1483,7 +1419,7 @@ function renderQuickPicker() {
       ['fLiqueur', 'fFlavor', 'fStrength', 'fDifficulty', 'fMethod'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderCocktails);
       });
-      document.getElementById('fIngredient').addEventListener('input', renderCocktails);
+      document.getElementById('fIngredient').addEventListener('input', frameSearch(renderCocktails));
       document.getElementById('resetCocktailFilters').addEventListener('click', () => {
         ['fLiqueur', 'fFlavor', 'fStrength', 'fDifficulty', 'fMethod'].forEach(id => document.getElementById(id).value = 'all');
         document.getElementById('fIngredient').value = '';
@@ -1516,7 +1452,7 @@ function renderQuickPicker() {
       const cnt = document.getElementById('shelfCountBadge');
       if (!box) return;
       const owned = LIQUEURS.filter(l => ownedLiq.has(l.id));
-      refreshShelf(owned);
+
       if (cnt) {
         const n = owned.length;
         cnt.textContent = state.myBar.demo ? 'Пример · 5' : 'На полке · ' + n;
@@ -1807,7 +1743,7 @@ function renderQuickPicker() {
         ctx.textAlign = 'right';
         ctx.fillStyle = isDark ? '#D99B52' : '#B8632F';
         ctx.font = '600 26px Inter, sans-serif';
-        ctx.fillText(`~${c.abv}% ABV`, W - 110, y - 4);
+        ctx.fillText(`~${c.abv}%`, W - 110, y - 4);
 
         ctx.textAlign = 'left';
         const ingLine = c.ingredients.map(i => i.name.split('(')[0].trim()).slice(0, 4).join(' · ');
@@ -1921,8 +1857,9 @@ function renderQuickPicker() {
       if (m.includes('shake')) { dilPct = 28; label = 'Шейк со льдом (~28% воды)'; }
       else if (m.includes('stir')) { dilPct = 20; label = 'Стир в стакане (~20% воды)'; }
       else if (m.includes('blend')) { dilPct = 35; label = 'Блендер со льдом (~35% воды)'; }
-      const rawAbv = Number(c.abv) || 15;
-      const servedAbv = Math.max(3, Math.round((rawAbv / (1 + dilPct / 100)) * 10) / 10);
+      if(/термостойк|айриш-бокал|^шот/i.test(c.glass)){dilPct=0;label='Без льда';}
+      const rawAbv = Number(c.abv) || 0;
+      const servedAbv = Math.max(0, Math.round((rawAbv / (1 + dilPct / 100)) * 10) / 10);
       return { rawAbv, dilPct, servedAbv, label };
     }
 
@@ -1934,7 +1871,7 @@ function renderQuickPicker() {
             <span class="px-2 py-0.5 rounded-full bg-white border border-[#D7CEC0] font-semibold">Таяние льда: +${d.dilPct}%</span>
             <span class="text-[#6B655E]">${d.label}</span>
           </div>
-          <div class="font-medium text-[#1A1816]">База ~${d.rawAbv}% → В бокале <b>~${d.servedAbv}% ABV</b></div>
+          <div class="font-medium text-[#1A1816]">База ~${d.rawAbv}% → В бокале <b>~${d.servedAbv}%</b></div>
         </div>`;
     }
 
@@ -2044,6 +1981,7 @@ function renderQuickPicker() {
           <button type="button" id="closeBartenderBtn" aria-label="Закрыть режим бармена" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl">✕</button>
         </div>
 
+        ${changesLine(c)}
         <div class="live-pour" id="livePour" style="--flame:${recipeLight(c)}">
           ${buildAnimatedGlassSVG(c,true,true)}
           <div>
@@ -2068,7 +2006,7 @@ function renderQuickPicker() {
 
         <!-- Big Tap-to-Check Ingredients -->
         <div class="space-y-2.5">
-          <div class="text-xs uppercase tracking-wider text-[#ACA296] font-semibold">Ингредиенты (нажимайте, чтобы отмечать)</div>
+          <div class="text-xs uppercase tracking-wider text-[#ACA296] font-semibold">Ингредиенты</div>
           <div class="grid sm:grid-cols-2 gap-2.5">
             ${c.ingredients.map((ing, i) => `
               <button type="button" data-bt-ing="${i}" aria-pressed="false" class="p-3.5 rounded-2xl bg-[#26221D] border border-[#3A332B] text-left flex items-center justify-between gap-3 transition-all">
@@ -2422,7 +2360,7 @@ function renderQuickPicker() {
 
       // PWA Service Worker registration (only on http/https, e.g. GitHub Pages)
       if ('serviceWorker' in navigator && (location.protocol === 'https:' || ['localhost', '127.0.0.1'].includes(location.hostname))) {
-        navigator.serviceWorker.register('./sw.js').catch(() => {});
+        afterPaint(()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
       }
     });
 
@@ -2673,7 +2611,10 @@ function renderQuickPicker() {
 
     // Stage 7 Boot: WebGL Liquid Light + Lenis Smooth Scroll + GSAP ScrollTrigger
     window.addEventListener('atlas-ready', () => {
-      initWebGLLiquidLight();
+      if(matchMedia('(hover: hover) and (pointer: fine)').matches&&!reducedMotion.matches)afterPaint(()=>{
+        initWebGLLiquidLight();
+        loadAtlasLibrary('gsap-3.13.0.min.js').catch(()=>{});
+      });
       setTimeout(bindTiltCards, 120);
 
       if (typeof gsap !== 'undefined' && typeof ScrollTrigger !== 'undefined') {
@@ -2917,7 +2858,7 @@ function renderQuickPicker() {
               <article class="card-ed overflow-hidden flex flex-col">
                 <div class="relative aspect-[4/3] overflow-hidden bg-[#EFE9DF] cursor-pointer" data-open-cocktail="${c.id}">
                   <img src="${c.img}" alt="${c.editorialImage ? 'Иллюстрация подачи' : c.name}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
-                  <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#FAF7F2]/92 text-[#1A1816]">~${c.abv}% ABV</span>
+                  <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#FAF7F2]/92 text-[#1A1816]">~${c.abv}%</span>
                 </div>
                 <div class="p-4 flex-1 flex flex-col justify-between space-y-3">
                   <div class="cursor-pointer" data-open-cocktail="${c.id}">
@@ -3045,7 +2986,7 @@ function renderQuickPicker() {
           const cBtn = e.target.closest('[data-guest-pick-cocktail]');
           if (cBtn) {
             const c = COCKTAILS.find(x => x.id === cBtn.dataset.guestPickCocktail);
-            if (c) toggleGuestOrderItem({ id: c.id, name: c.name, type: 'cocktail', subtitle: `Коктейль · ~${c.abv}% ABV` });
+            if (c) toggleGuestOrderItem({ id: c.id, name: c.name, type: 'cocktail', subtitle: `Коктейль · ~${c.abv}%` });
             return;
           }
           const nBtn = e.target.closest('[data-guest-pick-neat]');

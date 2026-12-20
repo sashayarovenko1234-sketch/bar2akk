@@ -1,0 +1,153 @@
+/* A short menu, shared by the home screen and the personal shelf. */
+.smart-entry,.smart-row {display:flex;align-items:center;gap:12px}
+.smart-entry {
+  color:var(--ink);width:100%;margin-top:16px;padding:13px 20px;min-height:60px;
+  border:1px solid color-mix(in srgb,var(--gold) 32%,transparent);border-radius:16px;
+  background:linear-gradient(112deg,color-mix(in srgb,var(--gold) 9%,var(--surface)),var(--surface));
+}
+.smart-entry .smart-star,.mobile-dock .smart-star,.smart-entry>span:last-child {color:var(--gold)}
+.smart-entry span:first-of-type {font:600 clamp(21px,4vw,27px)/1.1 var(--font-display)}
+.smart-entry small {color:var(--sub);margin-left:auto;font-size:13px}
+.smart-entry span:last-child {font-size:21px;line-height:1}
+.smart-row {justify-content:space-between}
+#view-smart {color:var(--ink);padding-top:clamp(12px,3vw,34px)}
+#view-smart [hidden] {display:none!important}
+#smartTitle {font-size:clamp(46px,6.6vw,78px);font-weight:500;line-height:1.04;letter-spacing:-.04em}
+#homePicks .smart-row button,#smartReset,#smartBarNote button {
+  display:inline-flex;align-items:center;gap:6px;color:var(--gold);font-size:14px;font-weight:600;min-height:44px;
+}
+#homePicks .smart-row button svg {width:15px;height:15px}
+#view-smart fieldset {min-width:0;margin:0;padding:0;border:0}
+#view-smart .mood-picker {margin-block:clamp(18px,3vw,34px) 20px}
+#view-smart legend {font-size:14px;font-weight:600;color:var(--sub);margin-bottom:10px}
+#moods {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+#moods .mood {
+  position:relative;isolation:isolate;overflow:hidden;text-align:left;display:flex;flex-direction:column;
+  justify-content:center;align-items:start;gap:6px;min-height:clamp(108px,12vw,154px);padding:16px;
+  background:#06140e;color:#fff4e2;border-radius:17px;box-shadow:inset 0 0 0 1px #e6e2c32e;
+}
+.mood img {position:absolute;z-index:-2;top:0;right:-4%;height:100%;width:auto;object-fit:cover;aspect-ratio:1;opacity:.93}
+.mood:before,.mood:after {content:"";position:absolute;inset:0;pointer-events:none;border-radius:inherit}
+.mood:before {z-index:-1;background:linear-gradient(90deg,#06140e 13%,#06140ea8 54%,transparent 86%),linear-gradient(0deg,#020b0677,transparent 58%)}
+.mood:after {border:1px solid #e6e2c32e}
+.mood span {max-width:79%;font:600 clamp(22px,2.38vw,33px)/1.01 var(--font-display);letter-spacing:-.025em;text-shadow:0 1px 5px #000}
+.mood small {font-size:clamp(11px,1.3vw,13px);line-height:1.25;color:#efdebf;text-shadow:0 1px 5px #000}
+#moods .mood[aria-pressed=true]:after {border:2px solid #ecc686;box-shadow:inset 0 0 34px #e6b15b35}
+.mood[aria-pressed=true] span {color:#ffd590}
+.mood[aria-pressed=true] small:before {content:"✓ ";color:#ffc86b}
+.smart-settings {display:grid;grid-template-columns:1fr 1fr;gap:clamp(16px,5vw,70px);align-items:end}
+.smart-limits,.smart-switches {display:grid;gap:8px;align-items:stretch}
+.smart-limits {grid-template-columns:repeat(3,1fr) minmax(110px,1.7fr)}
+.smart-switches {grid-template-columns:1fr 1fr}
+.smart-settings button,.smart-limits label,#smartMore,.smart-empty button,.swap-body button {
+  min-height:46px;padding:7px 12px;border:1px solid var(--line);border-radius:24px;
+  display:flex;align-items:center;justify-content:center;gap:8px;color:var(--ink);font:600 14px/1.3 Manrope,Inter,sans-serif;
+}
+.smart-settings button[aria-pressed=true] {
+  background:color-mix(in srgb,var(--gold) 13%,var(--surface));
+  border-color:var(--gold);color:var(--gold);
+}
+.smart-settings button:disabled {opacity:.6;cursor:default}
+.smart-switches svg {width:19px;height:19px;flex-shrink:0;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linejoin:round;stroke-linecap:round}
+.smart-switches [aria-pressed=true] svg {fill:currentColor}
+.smart-limits label {color:var(--sub);gap:3px;background:var(--surface)}
+.smart-limits label:focus-within {border-color:var(--gold)}
+#view-smart #smartBudget {padding:0;text-align:center;width:100%;min-width:0;font:600 16px/1.4 Manrope,sans-serif;color:var(--ink);background:transparent!important;outline:none}
+#smartHint,#smartBarNote,.smart-footnote,.swap-body p {color:var(--sub);font-size:13px;line-height:1.5}
+#smartHint:not(:empty),#smartBarNote {margin-top:10px}
+#smartBarNote button {min-height:0;font-size:inherit}
+.smart-match {padding-top:clamp(18px,3vw,32px);border-top:1px solid var(--line);margin:clamp(18px,3vw,30px) 0 16px}
+.smart-match h2 {font-size:clamp(30px,4vw,46px);line-height:1.12;letter-spacing:-.03em;font-weight:500}
+#smartCount {color:var(--gold);font-size:14px;white-space:nowrap;scroll-margin-top:100px}
+#smartGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#smartMore,.smart-empty button,.swap-body button {color:var(--gold);padding-inline:26px;margin:18px auto 0}
+.smart-empty {text-align:center;grid-column:1/-1;padding:30px 12px;border-radius:18px;background:var(--surface)}
+.smart-empty h3 {font:500 30px/1.3 var(--font-display)}
+.smart-empty p {font-size:14px;color:var(--sub);margin-top:6px}
+.smart-footnote {text-align:center;margin:20px auto}
+#view-smart .recipe-card .card-foot .card-price {display:inline;color:#f3e2be}
+#view-smart .recipe-card .card-foot>span:first-child {display:none}
+#view-smart .recipe-card .card-foot .card-open {margin-left:auto}
+.bar-drawer {border-top:1px solid var(--line)}
+.bar-drawer summary {display:flex;align-items:center;justify-content:space-between;padding:15px 0;list-style:none;cursor:pointer;font:550 26px/1.1 var(--font-display)}
+.bar-drawer summary::-webkit-details-marker {display:none}
+.bar-drawer summary:after {content:'+';color:var(--gold)}
+.bar-drawer[open] summary:after {content:'−'}
+#myBarPantryBox button {min-height:40px;padding-inline:12px}
+#myBarPantryBox button[aria-pressed=true] {border-color:var(--gold)}
+#cocktailModalBody .ingredient-menu>.soft-bg-tile>div:first-child>div.text-right {display:block}
+.swap-panel summary small {color:var(--gold);font:600 12px/1.4 Manrope,sans-serif;text-align:right;margin-left:auto}
+.swap-body {display:grid;gap:10px}
+.swap-body p.swap-cost,.change-line {font-size:15px;line-height:1.5;color:var(--ink)}
+.swap-cost strong,.change-line {color:var(--gold)}
+.swap-cost s {color:var(--sub)}
+.swap-body button {width:100%;margin:2px 0;padding-inline:8px}
+.swap-body button.swap-auto {background:var(--gold);color:var(--paper)}
+.swap-field {display:grid;gap:6px;margin-block:4px}
+.swap-field span {display:flex;align-items:center;gap:10px;justify-content:space-between;font-size:14px;font-weight:600}
+.swap-field small {flex-shrink:0;color:var(--gold);font-size:12px}
+#cocktailModal .swap-field select {border:1px solid var(--line)!important;border-radius:12px;padding:10px;color:var(--ink)!important;background-color:var(--paper)!important;font-size:16px;width:100%;max-width:100%;min-height:46px}
+.photo-frame {position:relative;overflow:hidden}
+#cocktailModalBody .photo-arrow {position:absolute;top:50%;margin-top:-22px;right:9px;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#030d08aa;color:#f7e6c8;border:1px solid #fff3}
+#cocktailModalBody .photo-arrow[data-recipe-dir="-1"] {left:9px;right:auto;transform:rotate(180deg)}
+.photo-arrow svg {width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#showcase,#cocktailModalBody,.winelab-stage {touch-action:pan-y pinch-zoom}
+#coverSlide,.recipe-photo img,.winelab-stage>img {translate:var(--drag-x,0) 0}
+#showcase img,.recipe-photo img,.winelab-stage img {-webkit-user-drag:none;user-select:none;-webkit-user-select:none}
+@media (prefers-reduced-motion:no-preference) {
+  #moods img,.smart-entry,.smart-settings button {transition:transform .35s var(--motion),border-color .25s,background-color .25s}
+  #moods .mood[aria-pressed=true] img {transform:scale(1.09)}
+  @media (hover:hover) {
+    #moods button:hover img {transform:scale(1.07)}
+    .smart-entry:hover,.smart-settings button:enabled:hover,.photo-arrow:hover,#smartMore:hover {border-color:var(--gold)}
+  }
+}
+@media(min-width:1024px) and (max-width:1150px) {
+  #atlasHeader nav .desk-nav {padding-inline:8px;font-size:12px}
+  #atlasHeader .atlas-header-row {gap:6px;padding-inline:10px}
+}
+@media(max-width:1023px) {
+  html .mobile-dock {grid-template-columns:repeat(5,minmax(0,1fr))}
+  .mobile-dock .tab-btn-mobile {min-width:0;font-size:clamp(10px,2.85vw,12px);padding-inline:0;white-space:nowrap}
+  :is(#myBarShelfBottles,[data-categories],.recipe-scopes,#detailSwitcherPills,.recipe-rail) {scroll-snap-type:x proximity;overscroll-behavior-x:contain;scrollbar-width:none}
+  :is(#myBarShelfBottles,[data-categories],.recipe-scopes,#detailSwitcherPills,.recipe-rail)>* {scroll-snap-align:start}
+  #recipeTools .recipe-scopes button,#detailSwitcherPills button,[data-categories] button {min-height:44px}
+  body :is(input:not([type=checkbox],[type=radio],[type=range]),select,textarea) {font-size:16px!important}
+  :is(input,textarea,select,button,summary) {scroll-margin-block:90px calc(105px + var(--safe-bottom))}
+  #smartGrid .recipe-card {scroll-margin-block:95px calc(98px + var(--safe-bottom))}
+}
+@media(max-width:850px) {
+  .smart-settings {grid-template-columns:1fr;gap:12px}
+  #moods {grid-template-columns:1fr 1fr;gap:10px}
+}
+@media(max-width:700px) {
+  .smart-entry {min-height:54px;padding:10px 14px;gap:9px}
+  .smart-entry small {font-size:12px}
+  #view-smart {padding-top:10px}
+  #view-smart legend {margin-bottom:8px;font-size:13px}
+  #view-smart .mood-picker {margin-block:15px 16px}
+  #moods .mood {min-height:clamp(82px,22vw,110px);padding:12px;border-radius:14px;gap:5px}
+  .mood img {right:-9%}
+  .mood span {font-size:clamp(20px,5.25vw,25px)}
+  .mood small {font-size:clamp(11px,2.85vw,13px)}
+  .smart-limits,.smart-switches {gap:6px}
+  .smart-limits {grid-template-columns:repeat(3,minmax(0,1fr)) minmax(106px,1.8fr)}
+  .smart-settings button,.smart-limits label {font-size:13px;padding:7px 6px;gap:5px;min-height:44px}
+  .smart-switches svg {width:17px;height:17px}
+  #smartHint,#smartBarNote {font-size:12px}
+  .smart-match {margin:16px 0 12px;padding-top:16px}
+  #smartCount {font-size:12px}
+  #smartGrid {grid-template-columns:minmax(0,1fr);gap:14px}
+  #smartMore {width:100%}
+}
+@media(max-width:374px) {
+  #smartTitle {font-size:40px}
+  #moods .mood {padding-inline:9px}
+  #moods .mood span {font-size:19px}
+  .smart-entry {gap:6px;padding-inline:10px}
+  .smart-entry small {font-size:11px}
+  .smart-settings button {font-size:12px}
+  .smart-settings button svg {display:none}
+  .smart-match h2 {font-size:26px}
+  .smart-limits {grid-template-columns:repeat(3,1fr) 100px}
+}

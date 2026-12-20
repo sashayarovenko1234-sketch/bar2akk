@@ -18,27 +18,6 @@ function showBottle(direction = 0) {
   drawCover(featuredIndex,direction);
 }
 
-// Only horizontal drags are handled. Keep scrolling, zooming and iOS edge gestures native.
-function onSwipe(el,handler) {
-  let start, blockUntil = 0;
-  el.addEventListener('pointerdown', e => {
-    start = e.isPrimary && e.button === 0 && e.clientX > 22 && e.clientX < innerWidth-22
-      ? {id:e.pointerId,x:e.clientX,y:e.clientY} : null;
-  });
-  el.addEventListener('pointercancel',()=>start=null);
-  el.addEventListener('pointerup', e => {
-    if (!start || e.pointerId !== start.id) return;
-    const dx=e.clientX-start.x, dy=e.clientY-start.y;
-    start=null;
-    if (Math.abs(dx)<45 || Math.abs(dx)<Math.abs(dy)*1.6) return;
-    blockUntil=performance.now()+350;
-    handler(dx<0?1:-1);
-  });
-  el.addEventListener('click',e=>{
-    if (e.detail && performance.now()<blockUntil) { e.preventDefault(); e.stopImmediatePropagation(); }
-  },true);
-}
-
 function bindShowcase() {
   const box=nightEl('showcase');
   showBottle();
@@ -200,16 +179,17 @@ function prepTime(c) {
 function favoriteRecipeButton(c) {
   return `<button class="recipe-heart" data-fav-recipe="${c.id}" aria-pressed="${isCocktailFav(c.id)}" aria-label="Избранное · ${c.name}">${heart}</button>`;
 }
-function recipeCard(c) {
+function recipeCard(c,reason='') {
+  if(typeof reason!=='string')reason='';
   const menuName=c.name.replace(/\s+\([^)]+\)$/,'');
   const price=c.costUnverified?'':'<span class="card-price">≈ '+calcCocktailCostAndVolume(c,1).perGlassCost+' ₽</span>';
-  return `<article class="recipe-card" data-open-cocktail="${c.id}" style="--flame:${recipeLight(c)}">
+  return `<article class="recipe-card" data-open-cocktail="${c.id}" data-swap-code="${Pantry.encode(c)}" style="--flame:${recipeLight(c)}">
     <div class="recipe-thumb"><img loading="lazy" decoding="async" src="${c.img}" alt=""></div>
     ${favoriteRecipeButton(c)}
     <div class="recipe-info">
-      <small>${getLiqueur(c.liqueurs[0]||c.mainLiqueur).shortName} ${renderCardJournalBadges(c.id)}</small>
-      <h3 class="font-serif-ed"><a href="#cocktail/${c.id}" aria-label="${c.name}">${menuName}</a></h3>
-      <p>${tasteLine(c)}</p>
+      <small>${c.swaps?c.method:getLiqueur(c.liqueurs[0]||c.mainLiqueur).shortName} ${renderCardJournalBadges(c.id)}</small>
+      <h3 class="font-serif-ed"><a href="${Pantry.route(c)}" aria-label="${c.name}">${menuName}</a></h3>
+      <p>${reason||tasteLine(c)}</p>
       <div class="recipe-meta">≈ ${knownNumber(c.abv,'%')} <i></i> ${prepTime(c).replace('≈ ','')}</div>
     </div>
     <div class="card-foot"><span>${c.difficulty}</span>${price}<span class="card-open">Рецепт ${arrowUp}</span></div>
@@ -236,6 +216,7 @@ function toggleRecipe(id) {
   }
   if(state.onlyFavorites && state.view==='cocktails') renderCocktails();
   updateHeart();
+  SmartBar.onFavorites();
 }
 const customKey='atlas_custom_recipes_v1';
 let mixes=[];
@@ -370,9 +351,7 @@ window.addEventListener('atlas-ready',()=>{
     if(e.target.textContent!=='Подтвердить удаление'){e.target.textContent='Подтвердить удаление';return;}
     persistMixes(mixes.filter((_,i)=>i!==editing));
   };
-  onSwipe(nightEl('cocktailModalBody'),dir=>{
-    if(dir===-1 && nightEl('lightboxModal').classList.contains('hidden')) closeCocktailModal();
-  });
+  bindRecipeGestures();
   document.addEventListener('click',e=>{
     const b=e.target.closest('button');
     if(!b)return;
@@ -389,7 +368,7 @@ window.addEventListener('atlas-ready',()=>{
     if(d.photo||d.remix){
       const c=[...COCKTAILS,...ARCHIVE_COCKTAILS].find(x=>x.id===(d.photo||d.remix));
       if(d.photo)openLightbox(c.img,c.name+' · иллюстрация подачи');
-      else showMix({name:c.name,rows:liquidRows(c)});
+      else showMix({name:c.name,rows:liquidRows(displayedRecipe?.id===c.id?displayedRecipe:c)});
     }
   });
 });

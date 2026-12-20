@@ -24,13 +24,14 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231A1816'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' fill='%23FAF7F2'%3EL%3C/text%3E%3C/svg%3E" />
   <link rel="preload" href="./assets/cocktails/atlas-kahlua-03.webp" as="image" fetchpriority="high">
   <link rel="preload" href="./assets/fonts/manrope.woff" as="font" type="font/woff" crossorigin>
-  <script defer src="./js/vendor/gsap-3.13.0.min.js"></script>
-  <script defer src="./js/vendor/chart-4.4.1.min.js"></script>
+  <link rel="preload" href="./data/catalog.json?v=38" as="fetch" crossorigin>
+  <link rel="preload" href="./data/expansion.json?v=38" as="fetch" crossorigin>
   <script defer src="./js/vendor/atlas-icons.min.js"></script>
   <link rel="stylesheet" href="./css/styles.css?v=35" />
   <link rel="stylesheet" href="./css/night.css?v=35">
   <link rel="stylesheet" href="./css/lounge.css?v=38">
   <link rel="stylesheet" href="./css/salon.css?v=38">
+  <link rel="stylesheet" href="./css/smart.css?v=39">
 </head>
 <body class="antialiased selection:bg-[#E5DDD0] selection:text-[#1A1816]">
   <canvas id="webglAmbientCanvas" aria-hidden="true"></canvas>
@@ -51,6 +52,7 @@
         <button type="button" data-nav="catalog" class="desk-nav px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap">Каталог</button>
         <button type="button" data-nav="compare" class="desk-nav px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap">Сравнение</button>
         <button type="button" data-nav="cocktails" class="desk-nav px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap">Коктейли</button>
+        <button type="button" data-nav="smart" class="desk-nav px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap">Умный бар</button>
         <button type="button" data-nav="prices" class="desk-nav px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap">Цены</button>
         <button type="button" data-nav="guide" class="desk-nav px-3 py-1.5 rounded-full text-xs font-medium transition-colors whitespace-nowrap">Гид</button>
       </nav>
@@ -85,8 +87,9 @@
           <button type="button" data-slide="1" aria-label="Следующий напиток"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
       </section>
-      <label class="night-search"><i data-lucide="search"></i><input id="discover" type="search" aria-label="Поиск по атласу" placeholder="Найти напиток, коктейль или ингредиент"></label>
+      <label class="night-search"><i data-lucide="search"></i><input id="discover" type="search" aria-label="Поиск по атласу" placeholder="Напиток, коктейль, ингредиент"></label>
       <div id="matches" hidden></div>
+      <button class="smart-entry" data-nav="smart"><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg><span>Умный бар</span><small>По вкусу и бюджету</small><span aria-hidden="true">↗</span></button>
       <div id="home-collection" class="space-y-4" aria-labelledby="homeCollectionTitle">
         <div class="collection-heading"><h2 id="homeCollectionTitle" tabindex="-1" class="font-serif-ed text-3xl sm:text-4xl font-semibold">Коллекция</h2><button id="allDrinks">Все 30 <svg width="20" height="16" viewBox="0 0 20 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button></div>
         <div class="flex flex-wrap gap-2" data-categories="cat-filter"></div>
@@ -265,7 +268,42 @@
       </div>
     </section>
 
-    <!-- ==================== SECTION 4: COCKTAILS (79) ==================== -->
+    <section id="view-smart" class="view-section" aria-labelledby="smartTitle">
+      <div class="smart-row">
+        <h1 class="font-serif-ed" id="smartTitle">Умный бар</h1>
+        <button id="smartReset" data-smart-reset hidden>Сбросить ×</button>
+      </div>
+      <fieldset class="mood-picker">
+        <legend>Какое сегодня настроение?</legend>
+        <div id="moods"></div>
+      </fieldset>
+      <div class="smart-settings">
+        <fieldset class="smart-budget">
+          <legend>Бюджет на бокал</legend>
+          <div class="smart-limits">
+            <button type="button" data-cap="150" aria-pressed="false">150 ₽</button>
+            <button type="button" data-cap="250" aria-pressed="false">250 ₽</button>
+            <button type="button" data-cap="400" aria-pressed="false">400 ₽</button>
+            <label><span>до</span><input id="smartBudget" aria-label="Бюджет на бокал в рублях" type="text" inputmode="numeric" enterkeyhint="done" maxlength="6" autocomplete="off" placeholder="∞"><span>₽</span></label>
+          </div>
+        </fieldset>
+        <div class="smart-switches">
+          <button type="button" id="smartShelf" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 20h18M5 18V9h5v9M6 9V3h3v6M13 18v-6l2-4V3h3v5l2 4v6"/></svg>Из моего бара</button>
+          <button type="button" id="smartPersonal" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z"/></svg>По избранному</button>
+        </div>
+      </div>
+      <p id="smartHint"></p>
+      <p id="smartBarNote" hidden></p>
+      <div class="smart-row smart-match">
+        <h2 class="font-serif-ed">Ваша подборка</h2>
+        <output id="smartCount" role="status"></output>
+      </div>
+      <div id="smartGrid"></div>
+      <button id="smartMore" hidden>Ещё</button>
+      <p class="smart-footnote">Цена за бокал приблизительная. Учитываем стоимость использованных порций ингредиентов.</p>
+    </section>
+
+    <!-- Cocktail menu -->
     <section id="view-cocktails" class="view-section section-watermark overflow-hidden space-y-7"><svg class="bg-botanical -top-4 -right-6 w-60 h-60 sm:w-72 sm:h-72" viewBox="0 0 220 220" fill="none" aria-hidden="true"><path d="M44 58 C44 118 82 134 110 134 C138 134 176 118 176 58 Z" stroke="currentColor" stroke-width="1.6"/><line x1="110" y1="134" x2="110" y2="202" stroke="currentColor" stroke-width="1.6"/><ellipse cx="110" cy="202" rx="42" ry="6" stroke="currentColor" stroke-width="1.6"/><path d="M52 78 Q110 92 168 78" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 4"/></svg>
       <div class="recipes-title">
         <h2 class="section-title font-serif-ed">Коктейли</h2>
@@ -318,6 +356,7 @@
           <div class="filter-footer"><button id="resetCocktailFilters">Сбросить</button><button id="applyFilters">Показать</button></div>
         </div>
         <div class="recipe-scopes">
+          <button data-nav="smart">Подбор</button>
           <button id="fOnlyFavBtn" aria-pressed="false">Избранное</button>
           <button id="fOnlyMyBarBtn" aria-pressed="false">Мой бар</button>
           <button data-open-roulette>Рулетка</button>
@@ -368,7 +407,6 @@
     <section id="view-prices" class="view-section section-watermark overflow-hidden space-y-6"><svg class="bg-botanical -top-6 -right-8 w-64 h-64 sm:w-80 sm:h-80" viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="135" cy="115" r="68" stroke="currentColor" stroke-width="1.6"/><circle cx="135" cy="115" r="52" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/><path d="M135 63v104M83 115h104M98 78l74 74M172 78l-74 74" stroke="currentColor" stroke-width="1"/><path d="M135 47c12-22 36-28 52-18-10 18-30 26-52 18zM67 150c-18 14-36 12-46 0 12-14 30-16 46 0z" stroke="currentColor" stroke-width="1.5"/></svg>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div class="text-[11px] uppercase tracking-[0.18em] text-[#6B655E]">Раздел IV · Рынок РФ</div>
           <h2 class="font-serif-ed text-3xl sm:text-4xl font-semibold mt-1">Цены в России</h2>
           <p class="text-sm text-[#6B655E] mt-1">В каждой строке указаны объём бутылки и дата проверки. Для перехода к описанию нажмите на название.</p>
         </div>
@@ -398,15 +436,14 @@
     <!-- ==================== SECTION 6: FINAL GUIDE ==================== -->
     <section id="view-guide" class="view-section section-watermark overflow-hidden space-y-8"><svg class="bg-botanical -top-6 -right-6 w-64 h-64 sm:w-76 sm:h-76" viewBox="0 0 240 240" fill="none" aria-hidden="true"><path d="M120 220 C120 140 124 80 138 24" stroke="currentColor" stroke-width="1.6"/><path d="M122 168 C82 160 66 132 68 106 C96 108 118 132 122 168 Z" stroke="currentColor" stroke-width="1.4"/><path d="M126 136 C166 128 184 100 182 74 C154 76 130 100 126 136 Z" stroke="currentColor" stroke-width="1.4"/><path d="M132 88 C102 82 90 60 94 38 C114 42 128 60 132 88 Z" stroke="currentColor" stroke-width="1.3"/></svg>
       <div>
-        <div class="text-[11px] uppercase tracking-[0.18em] text-[#6B655E]">Раздел V · Редакционный выбор</div>
-        <h2 class="font-serif-ed text-3xl sm:text-4xl font-semibold mt-1">Итоговый гид покупателя</h2>
-        <p class="text-sm text-[#6B655E] mt-1">Интерактивный подборщик ликёра под ваш сценарий и пошаговый план сборки домашнего мини-бара.</p>
+        <h2 class="font-serif-ed text-3xl sm:text-4xl font-semibold mt-1">Гид по напиткам</h2>
+        
       </div>
 
       <!-- STAGE 2: 3-Step Quick Mood Picker -->
       <div class="card-ed p-5 sm:p-7 border-[#1A1816]/20 shadow-sm">
         <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#F2ECE1] text-[10px] uppercase tracking-[0.16em] text-[#524C46] mb-3">
-          <span>Быстрый подборщик · Этап 2</span>
+          <span>Выбор бутылки</span>
         </div>
         <div id="quickPickerWidget"></div>
       </div>
@@ -462,9 +499,7 @@
     <section id="view-mybar" class="view-section section-watermark overflow-hidden space-y-6"><svg class="bg-botanical -top-4 -right-6 w-60 h-60 sm:w-72 sm:h-72" viewBox="0 0 220 220" fill="none" aria-hidden="true"><path d="M44 58 C44 118 82 134 110 134 C138 134 176 118 176 58 Z" stroke="currentColor" stroke-width="1.6"/><line x1="110" y1="134" x2="110" y2="202" stroke="currentColor" stroke-width="1.6"/><ellipse cx="110" cy="202" rx="42" ry="6" stroke="currentColor" stroke-width="1.6"/><path d="M52 78 Q110 92 168 78" stroke="currentColor" stroke-width="1.1" stroke-dasharray="4 4"/></svg>
       <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-3">
         <div>
-          <div class="text-[11px] uppercase tracking-[0.18em] text-[#6B655E]">Персональный инвентарь · 30 напитков</div>
-          <h2 class="font-serif-ed text-3xl sm:text-4xl font-semibold mt-1">Мой домашний бар</h2>
-          <p class="text-sm text-[#6B655E] mt-1">Отметьте бутылки и базовые ингредиенты, которые есть дома — журнал сразу покажет, что можно смешать прямо сейчас.</p>
+          <h2 class="section-title font-serif-ed">Мой бар</h2>
         </div>
         <div class="flex flex-wrap items-center gap-2 relative">
           <button type="button" id="openGuestShareBtn" aria-label="Создать гостевую ссылку на меню моего бара" class="px-3.5 py-2 rounded-full text-xs bg-[#1A1816] text-[#FAF7F2] hover:opacity-90 font-medium inline-flex items-center gap-1.5">
@@ -506,12 +541,11 @@
         </div>
       </div>
 
-      <!-- STAGE 5: Illuminated Bar Shelf Showcase -->
+      <button class="smart-entry" data-nav="smart" data-from-shelf><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg><span>Умный бар</span><small>Из моих запасов</small><span aria-hidden="true">↗</span></button>
       <div class="bar-shelf-stage p-5 sm:p-6 space-y-3 text-[#FAF7F2]">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <div class="text-[10px] uppercase tracking-[0.18em] text-[#D9A76A]">Витрина домашнего бара</div>
-            <h3 class="font-serif-ed text-2xl font-semibold text-[#FAF7F2]">Полка с подсветкой</h3>
+            <h3 class="font-serif-ed text-2xl font-semibold text-[#FAF7F2]">Моя полка</h3>
           </div>
           <span id="shelfCountBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-[#F2D3A0] border border-white/15">0 бутылок</span>
         </div>
@@ -525,39 +559,36 @@
       <div id="myBarSummaryStats" class="grid grid-cols-3 gap-3"></div>
 
       <!-- Step 1: Liqueurs -->
-      <div class="card-ed p-5 space-y-3.5">
-        <div class="text-xs uppercase tracking-[0.14em] text-[#6B655E] font-semibold">1. Ваша коллекция бутылок (30)</div>
+      <details class="bar-drawer" open><summary>Бутылки</summary>
         <div id="myBarLiqueursGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-      </div>
+      </details>
 
       <!-- Step 2: Pantry -->
-      <div class="card-ed p-5 space-y-4">
-        <div class="text-xs uppercase tracking-[0.14em] text-[#6B655E] font-semibold">2. Базовый алкоголь, миксеры и свежее дома</div>
+      <details class="bar-drawer" open><summary>Ингредиенты</summary>
         <div id="myBarPantryBox" class="space-y-4"></div>
-      </div>
+      </details>
 
       <!-- STAGE 6: Smart Shopping List (Умный список покупок) -->
       <div class="card-ed p-5 space-y-3.5">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div>
-            <div class="text-[10px] uppercase tracking-[0.16em] text-[#6B655E] font-semibold">Умный список покупок</div>
-            <h3 class="font-serif-ed text-2xl font-semibold">Что докупить в первую очередь</h3>
+            <h3 class="font-serif-ed text-2xl font-semibold">Что докупить</h3>
             <p class="text-xs text-[#6B655E]">Рейтинг ингредиентов, каждая покупка которых откроет максимум новых рецептов.</p>
           </div>
-          <button type="button" id="copyShoppingListBtn" class="px-3.5 py-1.5 rounded-full bg-[#1A1816] text-[#FAF7F2] text-xs font-medium hover:opacity-90 self-start sm:self-auto">Скопировать список покупок</button>
+          <button type="button" id="copyShoppingListBtn" class="px-3.5 py-1.5 rounded-full bg-[#1A1816] text-[#FAF7F2] text-xs font-medium hover:opacity-90 self-start sm:self-auto">Скопировать</button>
         </div>
         <div id="smartShoppingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
 
       <!-- Results: Can Make Now -->
       <div class="space-y-3">
-        <h3 class="font-serif-ed text-2xl sm:text-3xl font-semibold text-[#1B4D3E]">Можно приготовить прямо сейчас</h3>
+        <h3 class="font-serif-ed text-2xl sm:text-3xl font-semibold text-[#1B4D3E]">Всё есть</h3>
         <div id="myBarReadyGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
       <!-- Results: Missing 1 Ingredient -->
       <div class="space-y-3">
-        <h3 class="font-serif-ed text-2xl sm:text-3xl font-semibold text-[#855A0C]">Не хватает всего 1 ингредиента</h3>
+        <h3 class="font-serif-ed text-2xl sm:text-3xl font-semibold text-[#855A0C]">Осталось докупить одно</h3>
         <div id="myBarAlmostGrid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -644,6 +675,7 @@
   <nav aria-label="Навигация на телефоне" class="mobile-dock lg:hidden fixed bottom-0 left-0 right-0 z-40 glass-nav">
     <button data-nav="home" class="tab-btn-mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10 12 2l9 8v12h-7v-8h-4v8H3Z"/></svg>Главная</button>
     <button data-nav="catalog" class="tab-btn-mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 2h4v6l2 4v10H2V12l2-4ZM15 4h4v6l2 4v8h-8v-8l2-4Z"/></svg>Напитки</button>
+    <button data-nav="smart" class="tab-btn-mobile"><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg>Подбор</button>
     <button data-nav="cocktails" class="tab-btn-mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h20L12 14ZM12 14v8m-6 0h12M6 7h12"/></svg>Коктейли</button>
     <button data-nav="mybar" class="tab-btn-mobile"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 22h22M3 22V10h4v12M9 22V3h4v19M18 22 15 7l4-1 3 15Z"/></svg>Мой бар</button>
   </nav>
@@ -852,10 +884,13 @@
     </div>
   </div>
 
-  <script src="./js/app.js?v=38"></script>
-  <script src="./js/bar-tools.js?v=38"></script>
-  <script src="./js/night.js?v=35"></script>
-  <script src="./js/lounge.js?v=38"></script>
-  <script src="./js/salon.js?v=38"></script>
+  <script src="./js/app.js?v=39"></script>
+  <script src="./js/bar-tools.js?v=39"></script>
+  <script src="./js/night.js?v=39"></script>
+  <script src="./js/lounge.js?v=39"></script>
+  <script src="./js/salon.js?v=39"></script>
+  <script src="./js/pantry.js?v=39"></script>
+  <script src="./js/smart.js?v=39"></script>
+  <script src="./js/mobile.js?v=39"></script>
 </body>
 </html>

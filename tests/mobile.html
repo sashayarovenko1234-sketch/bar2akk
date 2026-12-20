@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Проверка мобильной версии · Liqueur Atlas</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101b16;color:#f5eee1;font:14px/1.5 system-ui,sans-serif}
+main{width:min(100%,1080px);margin:auto;padding:16px}
+header,.pair{display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+h1{font-size:17px;font-weight:600;margin:0}
+select,button{padding:9px 13px;background:#1f3329;border:1px solid #576e62;border-radius:12px;color:inherit;font:inherit}
+button{color:#f4cd94;cursor:pointer}
+output{display:block;color:#ffdc9d}
+.pair{align-items:flex-start;margin-top:12px;gap:16px}
+article{max-width:100%;overflow:auto}
+h2{font-size:13px;font-weight:500;letter-spacing:.03em;text-align:center;margin:0 0 8px;color:#cecbc1}
+iframe{border:0;outline:1px solid #33433a;display:block;background:#09130f}
+details{margin:12px auto;width:min(100%,820px)}
+summary{color:#d8cbb8;cursor:pointer}
+table{width:100%;text-align:left;border-collapse:collapse}
+th,td{font-weight:400;padding:4px;border-bottom:1px solid #324038}
+.bad{color:#ffb296}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Проверка мобильной версии</h1>
+<select id="screen" aria-label="Экран" disabled></select>
+<button id="run" disabled>Проверить все экраны</button>
+<output id="result" aria-live="polite">Загрузка…</output>
+</header>
+<details id="report">
+<summary>Отчёт</summary>
+<p>Проверяем открытие разделов, ширину документа, заголовки, основные кнопки и поля ввода. Прокручиваемые ленты и таблицы разрешены. Размеры заданы в CSS-пикселях. Вырез камеры, Safari и клавиатура требуют отдельной проверки на устройстве.</p>
+<table><thead><tr><th>Экран</th><th>375 × 812</th><th>430 × 932</th></tr></thead><tbody></tbody></table>
+</details>
+<div class="pair">
+<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../index.html#smart"></iframe></article>
+<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../index.html#smart"></iframe></article>
+</div>
+</main>
+<script>
+const frames=[...document.querySelectorAll('iframe')];
+const picker=document.querySelector('select'),run=document.querySelector('#run'),result=document.querySelector('#result');
+const report=document.querySelector('#report'),tbody=document.querySelector('tbody');
+const cases=[
+  ['Умный бар','smart','#smartGrid article'],
+  ['Главная','home','#coverSlide h1'],
+  ['Напитки','catalog','#catalogGrid article'],
+  ['Карточка напитка','liqueur/cointreau','#detailContent .profile-fold'],
+  ['Коктейли','cocktails','#cocktailsGrid article'],
+  ['Фильтры','cocktails','#recipeFilters','#filterSwitch'],
+  ['Рецепт','cocktail/margarita','#cocktailModal .recipe-lead'],
+  ['Замены','cocktail/margarita?swap=1.bols-triple-sec','.swap-panel select','.swap-panel summary'],
+  ['Бармен','cocktail/atlas-kahlua-03','#bartenderModalBody [data-bt-ing]','#openBartenderModeBtn'],
+  ['Фото','cocktail/negroni-classic','#lightboxModal','#cocktailModal .recipe-photo'],
+  ['Избранное','home','#savedPanel','#savedButton'],
+  ['Свой рецепт','cocktails','#mixPanel','[data-mix-new]'],
+  ['Мой бар','mybar','#myBarPantryBox button'],
+  ['Инструменты','mybar','#barToolsDropdown','#barToolsMenuToggle'],
+  ['Планировщик','cocktails','#partyPlannerModal','#view-cocktails [data-open-party]'],
+  ['Рулетка','cocktails','#rouletteModal','#view-cocktails [data-open-roulette]'],
+  ['Барная карта','mybar','#barMenuModal','#openBarMenuBtn'],
+  ['Меню для гостей','mybar','#guestShareModal','#openGuestShareBtn'],
+  ['Гостевой режим','guest','#guestBarTitle'],
+  ['Вкусы гостя','guest','#guestQuizBox','#guestQuizToggleBtn'],
+  ['Заказ гостя','guest','#guestOrderModal','#openGuestOrderModalBtn'],
+  ['Сравнение','compare','#compareTableBody tr'],
+  ['Цены','prices','#pricesContainer'],
+  ['Гид','guide','#view-guide h2']
+];
+cases.forEach(([label],i)=>picker.add(new Option(label,i)));
+const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+async function show(frame,[label,hash,selector,action]){
+  // Use a clean page per test so dialogs, scroll and selection do not leak between cases.
+  const path=new URL('../index.html',location.href);
+  path.hash=hash;
+  const load=url=>new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('timeout')),15000);
+    frame.onload=()=>{clearTimeout(timer);frame.onload=null;resolve()};
+    frame.contentWindow.location.replace(url);
+  });
+  await load('about:blank');
+  await load(path.href);
+  const doc=frame.contentDocument;
+  const visible=node=>node&&node.getClientRects().length;
+  const query=selector=>doc.querySelector(selector);
+  for(let i=0;i<60&&!visible(query(action||selector));i++)await delay(60);
+  if(action)query(action)?.click();
+  await Promise.race([doc.fonts.ready,delay(2500)]);
+  await delay(460);
+  const target=query(selector),width=doc.documentElement.clientWidth;
+  const failures=[];
+  if(!visible(target))failures.push('не открылся');
+  if(doc.documentElement.scrollWidth>width+1)failures.push('ширина '+doc.documentElement.scrollWidth);
+  const scope=target?.closest('dialog,[id$=Modal]')||query('.view-section.active');
+  const controls=[...scope?.querySelectorAll('h1,h2,h3,button,input,select,textarea,summary')||[],...doc.querySelectorAll('.mobile-dock button')];
+  for(const el of controls){
+    if(!visible(el))continue;
+    const rect=el.getBoundingClientRect();
+    let rail=false;
+    for(let p=el.parentElement; p&&p!==doc.body;p=p.parentElement){
+      if(/auto|scroll/.test(frame.contentWindow.getComputedStyle(p).overflowX)&&p.scrollWidth>p.clientWidth+1){rail=true;break;}
+    }
+    if(!rail&&(rect.left < -2||rect.right>width+2)){
+      failures.push((el.id||el.tagName)+' за краем');
+      break;
+    }
+  }
+  if(target?.closest('.swap-panel'))target.closest('.swap-panel').scrollIntoView({block:'center'});
+  return failures.join(', ')||'OK';
+}
+function lock(flag){picker.disabled=run.disabled=flag}
+async function inspect(i){
+  result.value=cases[i][0]+'…';
+  const values=await Promise.all(frames.map(f=>show(f,cases[i]).catch(()=> 'ошибка загрузки')));
+  result.value=values.join(' · ');
+  return values;
+}
+picker.onchange=async()=>{lock(true);report.open=false;await inspect(Number(picker.value));lock(false)};
+run.onclick=async()=>{
+  lock(true);tbody.replaceChildren();report.open=true;
+  let passed=0;
+  for(let i=0;i<cases.length;i++){
+    picker.value=i;
+    const values=await inspect(i),row=tbody.insertRow();
+    row.insertCell().textContent=cases[i][0];
+    for(const text of values){
+      const cell=row.insertCell();cell.textContent=text;
+      if(text==='OK')passed++;else cell.className='bad';
+    }
+  }
+  result.value='Пройдено '+passed+' из '+(cases.length*frames.length);
+  lock(false);
+};
+window.addEventListener('load',()=>{result.value='Готово';lock(false)},{once:true});
+</script>
+</body>
+</html>

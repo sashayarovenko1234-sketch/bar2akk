@@ -200,6 +200,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
 
       if (view === 'detail') renderDetail(state.detailId);
       if (view === 'catalog') renderHomeAndCatalog();
+      if (view === 'smart') SmartBar.results();
       if (view === 'compare') renderCompare();
       if (view === 'cocktails') renderCocktails();
       if (view === 'prices') renderPrices();
@@ -251,10 +252,11 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
           return;
         }
         if (section === 'cocktail' && param) {
-          const recipe = [...COCKTAILS, ...ARCHIVE_COCKTAILS].find(c => c.id === param);
+          const [recipeId,query]=param.split('?');
+          const recipe = [...COCKTAILS, ...ARCHIVE_COCKTAILS].find(c => c.id === recipeId);
           const onDrink = state.view === 'detail' && recipe?.mainLiqueur === state.detailId;
           if (!onDrink && state.view !== 'cocktails') navigateTo('cocktails', null, { skipHash: true });
-          if (recipe) openCocktailModal(param, { skipHash: true });
+          if (recipe) openCocktailModal(recipeId, { skipHash: true, swap:new URLSearchParams(query).get('swap') });
           return;
         }
         if (section === 'guest') {
@@ -263,7 +265,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
           navigateTo('guest', null, { skipHash: true });
           return;
         }
-        const validViews = ['home', 'catalog', 'compare', 'cocktails', 'prices', 'guide', 'mybar', 'guest'];
+        const validViews = ['home', 'catalog', 'compare', 'cocktails', 'prices', 'guide', 'mybar', 'guest', 'smart'];
         if (validViews.includes(section)) {
           if (currentModalCocktailId) closeCocktailModal({ skipHash: true });
           navigateTo(section, null, { skipHash: true });
@@ -308,7 +310,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       const home = state.catalogCategory === 'all' ? featured.map(getLiqueur) : list;
       const html = home.map(buildLiqueurCard).join('');
       document.getElementById('homeLiqueurGrid').innerHTML = html;
-      paintCatalog(list);
+      if(state.view==='catalog')paintCatalog(list);
       document.querySelectorAll('.cat-pill').forEach(b => {
         const active = b.dataset.catFilter === state.catalogCategory;
         b.classList.toggle('bg-[#1A1816]', active);
@@ -738,7 +740,12 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
     }
 
     function renderCompareCharts(chosen) {
-      if (typeof Chart === 'undefined') return;
+      if (typeof Chart === 'undefined') {
+        loadAtlasLibrary('chart-4.4.1.min.js').then(()=>{
+          if(state.view==='compare' && typeof Chart!=='undefined')renderCompareCharts(LIQUEURS.filter(l=>state.selectedCompare.includes(l.id)));
+        }).catch(()=>showToast('График недоступен. Данные есть в таблице.'));
+        return;
+      }
       if (radarChartInst) radarChartInst.destroy();
       if (barChartInst) barChartInst.destroy();
 
@@ -1034,8 +1041,9 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
     }
 
     function openCocktailModal(id, opts = {}) {
-      const c = [...COCKTAILS, ...ARCHIVE_COCKTAILS].find(x => x.id === id);
-      if (!c) return;
+      const base = [...COCKTAILS, ...ARCHIVE_COCKTAILS].find(x => x.id === id);
+      if (!base) return;
+      const c=Pantry.decode(base,opts.swap||opts.origin?.dataset.swapCode);
       if (!currentModalCocktailId) cocktailReturnFocus = document.activeElement;
       currentModalCocktailId = c.id;
       const modal = document.getElementById('cocktailModal');
@@ -1048,7 +1056,10 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       document.getElementById('closeCocktailModalBtn')?.focus({ preventScroll: true });
       animateRecipeOpen(opts.origin,modal);
       if (!opts.skipHash) {
-        updateUrlHash('#cocktail/' + c.id, { atlasRecipe: c.id });
+        if(opts.replace){
+          const entry=history.state?.atlasRecipe?{atlasRecipe:c.id}:history.state;
+          history.replaceState(entry,'',Pantry.route(c));
+        }else updateUrlHash(Pantry.route(c), { atlasRecipe: c.id });
       }
     }
 
@@ -1067,14 +1078,21 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       const closedId = currentModalCocktailId;
       const wasOpen = !!closedId;
       currentModalCocktailId = null;
+      displayedRecipe = null;
+      if(wasOpen&&state.view==='smart')SmartBar.results();
       document.body.classList.remove('cocktail-modal-open');
       if (wasOpen) {
         let target = cocktailReturnFocus;
         // Favorites and journal updates can replace the original recipe card while the modal is open.
+        if (target && !target.isConnected && state.view === 'smart') {
+          target = document.querySelector('#smartGrid [data-open-cocktail="'+CSS.escape(closedId)+'"] a') ||
+            document.getElementById('smartBudget');
+        }
         if (target && !target.isConnected && state.view === 'cocktails') {
           target = document.querySelector('#cocktailsGrid a[href="#cocktail/' + CSS.escape(closedId) + '"]') ||
             document.getElementById('fLiqueur');
         }
+        if(state.view==='smart'&&!target?.isConnected)target=document.querySelector('#smartGrid [data-open-cocktail="'+CSS.escape(closedId)+'"] a')||nightEl('smartBudget');
         target?.focus({ preventScroll: true });
       }
       cocktailReturnFocus = null;

@@ -33,21 +33,11 @@ function discover() {
     ${recipeRows(recipes)}`;
 }
 
-function stockSufficient(id, ing) {
-  const ml = state.myBar.stock?.[id];
-  if (!Number.isFinite(ml)) return true;
-  const amount = parseAmount(ing.amount);
-  return ml >= (amount.unit === 'мл' ? amount.val || amount.min : 1);
-}
-
 let selectedBottle;
 function refreshShelf(owned) {
   nightEl('homeShelf').innerHTML = `<span>Мой бар　›</span><div>${owned.slice(0,6).map(l =>
-    `<img alt="" src="${l.bottleImg || l.img}">`).join('') || 'Добавить напитки'}</div>`;
-  const ready = COCKTAILS.filter(c => evaluateCocktailForBar(c).canMakeNow);
-  const day = Math.floor(Date.now()/86400000);
-  const picks = ready.length ? ready : COCKTAILS;
-  nightEl('homePicks').innerHTML = `<h2 class="font-serif-ed">${ready.length && !state.myBar.demo ? 'Из вашего бара' : 'Попробуйте ещё'}</h2>${recipeRows([picks[day % picks.length]])}`;
+    `<img loading="lazy" decoding="async" alt="" src="${l.bottleImg || l.img}">`).join('') || 'Добавить напитки'}</div>`;
+  SmartBar.home();
   renderStock(owned.find(l=>l.id === selectedBottle));
 }
 
@@ -82,8 +72,8 @@ function renderStock(l) {
 }
 
 window.addEventListener('atlas-ready', () => {
-  nightEl('discover').addEventListener('input', discover);
-  nightEl('drinkSearch').addEventListener('input', renderHomeAndCatalog);
+  nightEl('discover').addEventListener('input', frameSearch(discover));
+  nightEl('drinkSearch').addEventListener('input', frameSearch(renderHomeAndCatalog));
   nightEl('drinkOrder').addEventListener('change', renderHomeAndCatalog);
   discover();
 });
@@ -178,6 +168,7 @@ document.addEventListener('click', event => {
   document.querySelectorAll('[data-save-drink="'+id+'"]').forEach(el =>
     el.setAttribute('aria-pressed',String(savedDrinks.has(id))));
   if (nightEl('drinkOrder').value === 'saved') renderHomeAndCatalog();
+  SmartBar.onFavorites();
   try { localStorage.setItem(favoriteKey,JSON.stringify([...savedDrinks])); }
   catch { showToast('Избранное доступно только до перезагрузки'); }
 });
