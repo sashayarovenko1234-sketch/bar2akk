@@ -76,7 +76,7 @@ function normalizeDrinkFields({general,production,taste,serving,prosCons,ratings
 
 async function bootAtlas() {
   try {
-    const responses = await Promise.all(['./data/catalog.json?v=37', './data/expansion.json?v=37'].map(url => fetch(url)));
+    const responses = await Promise.all(['./data/catalog.json?v=38', './data/expansion.json?v=38'].map(url => fetch(url)));
     if (responses.some(resp => !resp.ok)) throw new Error('Не удалось получить файлы каталога');
     const [catalog, expansion] = await Promise.all(responses.map(resp => resp.json()));
     LIQUEURS = [...(catalog.liqueurs || []), ...expansion.liqueurs];
@@ -126,7 +126,6 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
 
     let radarChartInst = null;
     let barChartInst = null;
-    let threeCtx = null;
     let bottleStudio = null;
 
     function calcOverall(l) {
@@ -284,9 +283,9 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       const country = l.general.country.split(' (')[0];
       return `<article class="atlas-drink-card" style="--tint:${tint(l)}">
         <a href="#liqueur/${l.id}" data-open-detail="${l.id}" class="atlas-drink-card-link">
-          <div class="atlas-bottle-tile"><img src="${l.bottleImg || l.img}" alt="" loading="lazy" decoding="async" /></div>
+          <div class="atlas-bottle-tile"><span class="bottle-beam"></span><img src="${l.bottleImg || l.img}" alt="" loading="lazy" decoding="async" /></div>
           <div class="atlas-drink-card-copy">
-            <h3 class="font-serif-ed">${l.shortName}</h3>
+            <h3 class="font-serif-ed">${l.shortName}</h3><span class="tile-type">${ATLAS_CATEGORIES[l.category]}</span>
             <p>${country} · ${knownNumber(l.general.abv,'%')}${l.editorialImage ? ' · иллюстрация' : ''}</p>
           </div>
         </a>
@@ -367,6 +366,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
                   <span>${l.general.country}</span>
                 </div>
                 <h1 class="font-serif-ed text-4xl sm:text-5xl font-semibold leading-tight text-[#1A1816]">${l.name}</h1>
+                <div class="proof-line"><span>${l.general.type}</span><meter aria-label="Крепость, процентов" min="0" max="100" value="${l.general.abv}"></meter><b>${knownNumber(l.general.abv,'%')}</b></div>
                 <p class="text-sm text-[#4A453F]">${l.subtitle}</p>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-3">
                   <div class="bg-white/85 rounded-xl p-2.5 border border-black/5">
@@ -401,8 +401,17 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
 
             <!-- Winelab-style Real Bottle Photo Showcase -->
             <div style="--drink-accent:${l.accent}" class="lg:col-span-6 relative bg-white flex flex-col justify-between border-t lg:border-t-0 lg:border-l border-[#E5DDD0] winelab-bottle-card">
-              <button type="button" id="studioToggle" ${l.editorialImage || l.bottlePhotoSource ? 'hidden' : ''} class="px-4 py-3 font-medium">Открыть 3D</button>
-              <div id="studioPanel" hidden><div id="threeContainer" style="height:360px"></div></div>
+              <button type="button" id="studioToggle" aria-expanded="false" aria-controls="studioPanel" class="px-4 py-3 font-medium">Открыть 3D</button>
+              <div id="studioPanel" hidden>
+                <div id="threeContainer"></div>
+                <div class="studio-controls" role="group" aria-label="Управление 3D-моделью">
+                  <button type="button" id="threeZoomOut" aria-label="Отдалить">−</button>
+                  <button type="button" id="threeZoomIn" aria-label="Приблизить">+</button>
+                  <button type="button" id="threeAutoSpin" aria-pressed="false">Вращение</button>
+                  <button type="button" id="threeReset">Сброс</button>
+                </div>
+                <p>Поверните модель пальцем или стрелками на клавиатуре.</p>
+              </div>
               <div class="relative flex-1 flex items-center justify-center p-5 sm:p-7 min-h-[320px] sm:min-h-[380px] bg-gradient-to-b from-[#FAF7F2] to-[#F2ECE1] overflow-hidden winelab-stage">
                 <span aria-hidden="true" class="bottle-name" style="--letters:${l.shortName.length}">${l.shortName}</span>
                 <svg aria-hidden="true" viewBox="0 0 320 220" class="winelab-ribbon-bg pointer-events-none select-none"><path d="M24 148 C 12 72, 128 32, 196 108 C 248 166, 306 132, 294 64 C 282 12, 178 26, 134 114 C 98 184, 38 192, 24 148 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
@@ -603,6 +612,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       `;
 
       document.getElementById('detailContent').innerHTML = html;
+      formatBottleDetails(l);
       bindProfile(l);
 
       const toggle = document.getElementById('studioToggle');
@@ -613,18 +623,24 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
           bottleStudio.destroyThree();
           panel.hidden = true;
           photo.style.display = '';
+          toggle.setAttribute('aria-expanded','false');
           toggle.textContent = 'Открыть 3D';
           return;
         }
         toggle.disabled = true;
         try {
-          bottleStudio = await import('./three-studio.js');
+          const bottlePhoto=photo.querySelector('img');
+          bottleStudio = await import('./three-studio.js?v=38');
+          if (l.bottlePhotoSource) await bottlePhoto.decode();
           if (!toggle.isConnected || state.view !== 'detail') return;
           panel.hidden = false;
-          bottleStudio.initThreeBottle(l);
+          bottleStudio.initThreeBottle(l,bottlePhoto);
           photo.style.display = 'none';
+          toggle.setAttribute('aria-expanded','true');
           toggle.textContent = 'Показать фото';
         } catch (error) {
+          if (!toggle.isConnected || state.view !== 'detail') return;
+          bottleStudio?.destroyThree();
           panel.hidden = true;
           showToast('Не удалось открыть 3D. Доступно фото бутылки.');
           console.warn(error);
@@ -1023,13 +1039,14 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       if (!currentModalCocktailId) cocktailReturnFocus = document.activeElement;
       currentModalCocktailId = c.id;
       const modal = document.getElementById('cocktailModal');
-      modal.style.setProperty('--tint',tint(getLiqueur(c.mainLiqueur)));
+      modal.style.setProperty('--tint',recipeLight(c));
       renderCocktailModalContent(c, 1);
       modal.classList.remove('hidden');
       modal.classList.add('flex');
       modal.firstElementChild.scrollTop = 0;
       document.body.classList.add('cocktail-modal-open');
       document.getElementById('closeCocktailModalBtn')?.focus({ preventScroll: true });
+      animateRecipeOpen(opts.origin,modal);
       if (!opts.skipHash) {
         updateUrlHash('#cocktail/' + c.id, { atlasRecipe: c.id });
       }
@@ -1041,6 +1058,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         history.back();
         return;
       }
+      stopRecipeTransition();
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       if (document.getElementById('bartenderModal').classList.contains('flex')) document.getElementById('closeBartenderBtn')?.click();

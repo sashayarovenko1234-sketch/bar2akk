@@ -14,43 +14,8 @@ const heart = '<svg width="20" height="20" viewBox="0 0 24 24" stroke="currentCo
 const pad = n => String(n).padStart(2,'0');
 let featuredIndex = 0;
 function showBottle(direction = 0) {
-  const box = nightEl('showcase');
-  const slide = nightEl('coverSlide');
-  const previous = slide.querySelector('.feature-product');
-  featuredIndex = (featuredIndex + direction + spotlight.length) % spotlight.length;
-  const [id,type,notes,accent,hue] = spotlight[featuredIndex];
-  const l = getLiqueur(id);
-  const title = l.shortName;
-  const animate = !reducedMotion.matches && window.gsap;
-  if (animate && previous) {
-    gsap.killTweensOf(previous);
-    previous.inert = true;
-    box.append(previous);
-    gsap.to(previous, {opacity:0,x:direction * -45, duration:.27, onComplete:()=>previous.remove()});
-  }
-  box.style.setProperty('--shift',hue+'deg');
-  box.style.setProperty('--tint',accent);
-  document.documentElement.style.setProperty('--featured',accent);
-  slide.innerHTML = `
-    <div class="feature-copy">
-      <p class="kicker">Выбор атласа</p>
-      <h1 class="font-serif-ed" style="--size:${title.length>12 ? 8.6 : title.length>10 ? 10.1 : 11.6}vw">${title}</h1>
-      <p class="feature-info">${type}<span>${l.general.country.split(' (')[0]} · ${knownNumber(l.general.abv,'% об.')}</span></p>
-      <p class="feature-notes">${notes}</p>
-      <div class="feature-actions">
-        <a href="#liqueur/${id}" data-open-detail="${id}">О напитке ${arrowUp}</a>
-        <button data-recipes="${id}">Коктейли</button>
-      </div>
-    </div>
-    <a class="feature-product" href="#liqueur/${id}" data-open-detail="${id}" tabindex="-1" aria-hidden="true" draggable="false">
-      <img src="${l.bottleImg}" alt="" draggable="false" fetchpriority="high">
-      <img class="reflection" alt="" draggable="false" src="${l.bottleImg}">
-    </a>`;
-  nightEl('slideCount').innerHTML = `${pad(featuredIndex+1)}<i style="--position:${(featuredIndex+1)*100/spotlight.length}%"></i>${pad(spotlight.length)}`;
-  if (animate) {
-    gsap.from(slide.querySelector('.feature-product'),{x:direction*60,y:direction?0:8,opacity:0,scale:.94,duration:.64,ease:'power3.out',clearProps:'transform,opacity'});
-    gsap.from(slide.querySelectorAll('.feature-copy>*'),{y:10,opacity:0,duration:.38,stagger:.042,ease:'power2.out',clearProps:'transform,opacity'});
-  }
+  featuredIndex = (featuredIndex + direction + coverItems.length) % coverItems.length;
+  drawCover(featuredIndex,direction);
 }
 
 // Only horizontal drags are handled. Keep scrolling, zooming and iOS edge gestures native.
@@ -236,18 +201,18 @@ function favoriteRecipeButton(c) {
   return `<button class="recipe-heart" data-fav-recipe="${c.id}" aria-pressed="${isCocktailFav(c.id)}" aria-label="Избранное · ${c.name}">${heart}</button>`;
 }
 function recipeCard(c) {
-  const price=c.costUnverified?'':' · ≈ '+calcCocktailCostAndVolume(c,1).perGlassCost+' ₽';
-  return `<article class="recipe-card" data-open-cocktail="${c.id}">
-    <div class="recipe-thumb"><img loading="lazy" decoding="async" src="${c.img}" alt="${c.editorialImage?'Иллюстрация подачи':''}">
-      <span>${c.liqueurs.map(id=>getLiqueur(id).shortName).join(' + ')}</span>
-      <div class="recipe-meta">≈ ${knownNumber(c.abv,'%')} <i></i> ${prepTime(c)} <i></i> ${c.difficulty}</div>
-    </div>
+  const menuName=c.name.replace(/\s+\([^)]+\)$/,'');
+  const price=c.costUnverified?'':'<span class="card-price">≈ '+calcCocktailCostAndVolume(c,1).perGlassCost+' ₽</span>';
+  return `<article class="recipe-card" data-open-cocktail="${c.id}" style="--flame:${recipeLight(c)}">
+    <div class="recipe-thumb"><img loading="lazy" decoding="async" src="${c.img}" alt=""></div>
     ${favoriteRecipeButton(c)}
     <div class="recipe-info">
-      <small>${c.method} · ${c.status} ${renderCardJournalBadges(c.id)}</small>
-      <h3 class="font-serif-ed"><a href="#cocktail/${c.id}">${c.name}${arrowUp}</a></h3>
-      <p>${c.flavor}</p><p class="recipe-glass">${c.glass}${price}</p>
+      <small>${getLiqueur(c.liqueurs[0]||c.mainLiqueur).shortName} ${renderCardJournalBadges(c.id)}</small>
+      <h3 class="font-serif-ed"><a href="#cocktail/${c.id}" aria-label="${c.name}">${menuName}</a></h3>
+      <p>${tasteLine(c)}</p>
+      <div class="recipe-meta">≈ ${knownNumber(c.abv,'%')} <i></i> ${prepTime(c).replace('≈ ','')}</div>
     </div>
+    <div class="card-foot"><span>${c.difficulty}</span>${price}<span class="card-open">Рецепт ${arrowUp}</span></div>
   </article>`;
 }
 function syncFilters(count){
@@ -375,6 +340,7 @@ function persistMixes(next){
 }
 
 window.addEventListener('atlas-ready',()=>{
+  nightEl('houseRecipes').innerHTML=coverRecipes.map(r=>recipeCard(COCKTAILS.find(c=>c.id===r.id))).join('');
   bindShowcase();
   updateHeart();
   nightEl('filterSwitch').onclick=()=>{
@@ -422,7 +388,7 @@ window.addEventListener('atlas-ready',()=>{
     }
     if(d.photo||d.remix){
       const c=[...COCKTAILS,...ARCHIVE_COCKTAILS].find(x=>x.id===(d.photo||d.remix));
-      if(d.photo)openLightbox(c.img,c.name+(c.editorialImage?' · иллюстрация подачи':''));
+      if(d.photo)openLightbox(c.img,c.name+' · иллюстрация подачи');
       else showMix({name:c.name,rows:liquidRows(c)});
     }
   });

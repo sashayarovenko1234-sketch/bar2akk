@@ -1,0 +1,393 @@
+/* Type, lighting and navigation */
+:root {
+  --motion:cubic-bezier(.2,.8,.2,1);
+  --paper:#f8f4ec;
+  --surface:#fffdf7;
+  --ink:#192b22;
+  --sub:#58635a;
+  --gold:#88541e;
+  --line:#17392929;
+  --edge:var(--line);
+}
+html.speakeasy-mode {
+  --paper:#09130f;
+  --surface:#10201a;
+  --ink:#f7f2e7;
+  --sub:#bdc9bf;
+  --line:#c7caba2e;
+  --gold:#e7bc7b;
+  --brass:var(--gold);
+  --edge:var(--line);
+  --border:var(--line);
+  --bg:var(--paper);
+  --muted:var(--sub);
+}
+html {font-family:Manrope,Inter,sans-serif}
+html.speakeasy-mode .card-ed {box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html.speakeasy-mode #atlasHeader {background:#09130ff5!important}
+.atlas-brand .atlas-wordmark {font-weight:600;letter-spacing:.115em}
+#atlasHeader .atlas-mark {width:24px}
+#atlasHeader .atlas-header-row {height:clamp(62px,6.2vw,78px)}
+#atlasHeader .atlas-brand {gap:9px}
+#atlasHeader .desk-nav {color:var(--sub)}
+#atlasHeader :is(#savedButton,#quickMyBarTopBtn,#themeToggleBtn) {color:var(--ink)!important}
+body :is(button,a,summary):focus-visible {outline:2px solid var(--gold);outline-offset:-3px}
+#view-home #discover {font-size:16px!important}
+#view-home>.night-search {padding:0 2px;gap:12px}
+#view-home>.night-search:focus-within {border-color:var(--gold)}
+#view-home>.night-search input::placeholder {font-size:clamp(12px,3.55vw,15px)}
+#home-collection #homeCollectionTitle,#houseSelection .section-title,.recipes-title h2 {
+  font:500 clamp(35px,5vw,56px)/1.07 var(--font-display);
+  letter-spacing:-.036em;
+}
+#home-collection [data-categories] {margin:8px 0 16px}
+#home-collection [data-categories] .cat-pill {padding-inline:13px;font-size:14px;flex:0 0 auto}
+#home-collection [data-categories] .cat-pill:first-child {padding-left:0;padding-right:17px}
+#home-collection [data-categories] .cat-pill[aria-pressed=true] {border-radius:0}
+#allDrinks,#houseSelection .collection-heading button {display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:600;color:var(--gold);min-height:44px;white-space:nowrap}
+#houseSelection .collection-heading button span {font-size:19px}
+#view-home #home-collection,#view-home #houseSelection {margin-top:clamp(25px,4vw,48px)}
+#view-home .night-recipe img {border-radius:10px}
+#homePicks h2 {font-weight:500;letter-spacing:-.03em}
+#houseSelection .collection-heading {margin-bottom:20px;gap:14px}
+#houseRecipes,#view-cocktails #cocktailsGrid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#cocktailsGrid>div:last-child {grid-column:1/-1}
+#view-cocktails .recipe-scopes {gap:8px}
+#view-cocktails .recipe-status {min-height:49px}
+#view-catalog .catalog-strip button {border-radius:24px}
+#view-home #homeShelf {border:1px solid var(--line);background:radial-gradient(ellipse at 50% 70%,#1e4534,#08130d 84%);color:#f3e5c4}
+#homeShelf div {border-bottom-color:#b8915266;box-shadow:0 10px 24px -11px #fbc06888}
+#homeShelf>span {font-weight:500;letter-spacing:-.025em}
+#homeShelf div:empty {display:none}
+
+/* Hero. Keep the entire glass visible on both tall phones and wide screens. */
+@property --cover-ink {syntax:"<color>";inherits:true;initial-value:#e98938}
+#showcase {isolation:isolate;border-radius:0 0 20px 20px;background:#030d08;height:clamp(362px,44vw,506px);--inset:6%;--art-x:73%}
+#coverSlide {z-index:1;translate:none}
+#showcase .scene {background-image:none;background-color:#040d08;transition:opacity .45s,transform .45s var(--motion)}
+#showcase[data-kind=bottle] .scene {background-image:url(../assets/atlas-lounge.webp);background-size:cover;background-position:center}
+#showcase .scene:after {display:none}
+#showcase:after {background:linear-gradient(90deg,#030b07c9,transparent 65%),linear-gradient(0deg,#020a0777,transparent 26%)}
+.cover-light {position:absolute;inset:0;pointer-events:none;z-index:-1;background:radial-gradient(ellipse at 8% 85%,color-mix(in srgb,var(--cover-ink) 18%,transparent),transparent 64%),linear-gradient(115deg,#07342555,transparent 64%)}
+.cover-frame {position:absolute;inset:0;isolation:isolate}
+.cover-exit {z-index:1;pointer-events:none}
+.cover-art {display:block;position:absolute;left:var(--art-x);top:0;translate:calc(-50% + var(--px,0px)) var(--py,0px);height:100%;aspect-ratio:1;transition:translate .5s var(--motion);-webkit-touch-callout:none}
+.cover-art img {width:100%;height:100%;object-fit:contain;display:block}
+.cover-cocktail .cover-art {
+  mask-image:linear-gradient(90deg,transparent 0,#000 24%,#000 89%,transparent);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 24%,#000 89%,transparent);
+}
+.cover-bottle .cover-art {left:63%;top:4%;height:84%;width:35%;filter:drop-shadow(-3px 12px 12px #020906aa)}
+.cover-bottle .cover-art:before {content:'';position:absolute;inset:93% 20% 0;background:#01060399;filter:blur(8px);border-radius:50%}
+.cover-bottle .cover-art img {position:relative}
+.cover-frame .recipe-heart,.cover-frame .save-drink {
+  top:4%;right:2%;position:absolute;
+  color:#fff6e3;background:#06130e70;border:1px solid #fff3;backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);
+}
+.cover-copy {position:absolute;left:var(--inset);top:43%;width:48%;color:#fff9ed;transform:translateY(-50%);translate:calc(-.55 * var(--px,0px)) calc(-.5 * var(--py,0px));transition:translate .5s var(--motion)}
+.cover-copy .kicker {letter-spacing:.21em;font-size:clamp(10px,1vw,12px);color:#eac48b;font-weight:600}
+.cover-copy h1 {font-weight:500;font-size:min(calc(var(--size)*.79),96px);line-height:1.04;letter-spacing:-.042em;margin:.18em 0 .14em;text-wrap:balance}
+.cover-notes {font-size:clamp(15px,1.52vw,20px);color:#eee9dd;line-height:1.45;max-width:31ch;text-wrap:balance}
+.cover-facts {margin-top:14px;font-size:clamp(14px,1.4vw,17px);color:#e8c590;display:flex;align-items:center;gap:12px}
+.cover-facts i,.recipe-meta i {display:inline-block;width:3px;height:3px;border-radius:50%;background:currentColor}
+.cover-link-main,.cover-more {display:inline-flex;align-items:center;justify-content:center;min-height:46px;font-size:14px;margin-top:24px;color:inherit;font-weight:650}
+.cover-link-main {padding:0 22px;gap:16px;background:#f0d7ac;color:#14251b;border-radius:26px}
+.cover-link-main svg {width:15px;height:15px}
+.cover-link-main:hover {background:#ffebcb}
+.cover-more {margin-left:24px;text-decoration:underline;text-underline-offset:5px}
+.slide-controls {z-index:3;gap:11px;bottom:5%;left:var(--inset)}
+.slide-controls button,.tilt-switch {background:#02110844;color:#fff4db;border-color:#fff4}
+.slide-controls button {width:42px;height:42px}
+#slideCount {font:500 12px Manrope,sans-serif;color:#eee8db;gap:12px}
+#slideCount i {width:80px;height:1px}
+.tilt-switch[aria-pressed=true] {background:#f0d7ac;color:#14251b}
+@media(max-width:850px) {
+  .cover-more {display:none}
+  #showcase {--art-x:74%;--inset:5%}
+  .cover-bottle .cover-art {left:69%}
+  .cover-copy h1 {font-size:calc(var(--size)*.92)}
+  .cover-copy {top:42%;width:51%}
+}
+@media(max-width:680px) {
+  #houseRecipes,#view-cocktails #cocktailsGrid {grid-template-columns:minmax(0,1fr);gap:14px}
+  #showcase {height:clamp(320px,82vw,410px);--art-x:76%;border-radius:0}
+  .cover-copy {width:51%;top:43%}
+  .cover-copy h1 {font-size:var(--size);margin:.28em 0 .19em}
+  .cover-notes {font-size:clamp(13px,3.6vw,16px);max-width:22ch}
+  .cover-facts {font-size:13px;gap:9px;margin-top:10px}
+  .cover-copy .kicker {font-size:clamp(9px,2.4vw,11px);letter-spacing:.16em;gap:7px}
+  .cover-copy .kicker:before {width:17px}
+  .cover-link-main {padding:0 16px;gap:11px;font-size:13px;margin-top:17px;min-height:44px}
+  .cover-bottle .cover-art {left:76%;width:35%;height:78%;top:9%}
+  .cover-frame .recipe-heart,.cover-frame .save-drink {top:6px;right:5px;background:#07100755;border-color:transparent}
+  .cover-cocktail .cover-art {mask-image:linear-gradient(90deg,transparent 0,#000 27%);-webkit-mask-image:linear-gradient(90deg,transparent 0,#000 27%)}
+  .cover-cocktail .cover-art:after {content:"";position:absolute;inset:0;background:linear-gradient(90deg,#05110def 4%,transparent 34%);pointer-events:none}
+  .slide-controls {gap:7px;bottom:3.2%}
+  #slideCount {font-size:11px;gap:9px}
+  #slideCount i {width:46px}
+  .slide-controls button {height:40px;width:40px}
+  .tilt-switch {height:40px;width:40px}
+  .cover-bottle .cover-facts {display:block;line-height:1.36;max-width:18ch}
+  .cover-bottle .cover-notes {display:none}
+  #houseSelection .section-title {font-size:clamp(26px,7vw,35px)}
+  #houseSelection .collection-heading {gap:8px}
+  #allDrinks,#houseSelection .collection-heading button {font-size:13px;gap:6px}
+}
+@media(max-width:399px) {
+  #atlasHeader .atlas-header-row {gap:4px;padding-inline:12px}
+  #atlasHeader .atlas-wordmark {font-size:clamp(16px,4.55vw,18px)}
+}
+@media(max-width:360px) {
+  .cover-cocktail .cover-art {height:90%;top:5%}
+  .cover-link-main {font-size:12px;padding:0 12px;gap:7px}
+  .cover-copy .kicker:before {display:none}
+  #atlasHeader .atlas-brand {gap:4px}
+  #atlasHeader .atlas-mark {width:18px}
+  #view-home>.night-search input::placeholder {font-size:12px}
+}
+
+/* Bottles sit on one shelf, with a different pool of light behind each label. */
+html.speakeasy-mode .atlas-bottle-tile,
+html.speakeasy-mode #view-detail .winelab-stage {
+  background:linear-gradient(to bottom,transparent 81%,#07110cc9 82%,#101811bd 100%),
+    radial-gradient(ellipse at 56% 56%,color-mix(in srgb,var(--tint) 48%,#11291c),#0b1c15 74%)!important;
+  box-shadow:inset 0 0 0 1px #ebddbc20;
+}
+html.speakeasy-mode .atlas-bottle-tile:after,html.speakeasy-mode .winelab-stage:after {opacity:.115}
+.atlas-bottle-tile {aspect-ratio:.96;border-radius:16px}
+.bottle-beam {
+  position:absolute;inset:0;
+  background:linear-gradient(114deg,transparent 8%,#fbf8ba11 24%,transparent 34%,#ffea990c 36%,transparent 44%),
+    radial-gradient(ellipse 42% 5% at 50% 88%,#0007,transparent);
+}
+.atlas-bottle-tile img {height:84%;width:81%;max-height:none;top:6.5%;filter:drop-shadow(-4px 8px 8px #0005)}
+.atlas-drink-card .save-drink {top:2px;right:2px}
+.atlas-drink-card-copy {position:relative;gap:3px;padding:12px 0 0}
+.atlas-drink-card-copy h3 {font-weight:550;letter-spacing:-.02em}
+.atlas-drink-card-copy p {font:500 clamp(12px,1.3vw,14px)/1.45 Manrope,sans-serif}
+.tile-type {order:-1;color:var(--gold);font-size:10px;font-weight:650;letter-spacing:.13em;text-transform:uppercase}
+#detailContent .drink-hero .soft-bg-tile {background:var(--surface)!important}
+#detailContent .drink-hero h1 {font-weight:500;line-height:1.04;font-size:clamp(35px,5vw,62px)}
+#detailContent .drink-hero .soft-bg-tile .grid {grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#detailContent .drink-hero .soft-bg-tile .grid>div:first-child {display:none}
+#detailContent .drink-hero .soft-bg-tile .grid>div>div:first-child {white-space:normal;line-height:1.2;font-size:11px}
+.proof-line {display:flex;gap:12px;align-items:center;font-size:13px;color:var(--sub)}
+.proof-line span {max-width:60%;text-wrap:balance}
+.proof-line b {color:var(--ink);font-weight:650}
+.proof-line meter {flex:1;min-width:36px;width:70px;height:7px;background:var(--line);border:0;border-radius:8px;overflow:hidden}
+.proof-line meter::-webkit-meter-bar {background:transparent;border:0;height:100%}
+.proof-line meter::-webkit-meter-optimum-value {background:var(--gold);border-radius:8px}
+.proof-line meter::-moz-meter-bar {background:var(--gold);border-radius:8px}
+#detailContent .winelab-bottle-img {height:clamp(234px,60vw,385px);filter:drop-shadow(-4px 9px 10px #02090663)}
+#detailContent .bottle-name {opacity:.1}
+#detailContent .winelab-ribbon-bg {display:none}
+#detailContent .winelab-stage .save-drink {z-index:12}
+#studioToggle {border:1px solid var(--line);min-height:44px;font-weight:650}
+#studioPanel:not([hidden]) {display:flex;flex-direction:column;background:var(--surface);padding:56px 0 12px}
+#threeContainer {height:clamp(280px,44dvh,445px)}
+.studio-controls,#threeFxBar {display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;padding:5px 8px 0}
+.studio-controls {padding-top:12px}
+#studioPanel p {order:1;font-size:12px;color:var(--sub);padding:10px 24px 0;text-align:center;text-wrap:balance}
+#studioPanel button {color:var(--ink)!important;background:transparent!important;min-height:42px;min-width:42px;padding:0 10px;font-size:12px;font-weight:600;border:1px solid var(--line)!important;border-radius:22px}
+#studioPanel #threeFxBar {margin-top:0}
+#studioPanel #threeFxBar button {font-size:11px;padding:0 8px}
+#studioPanel :is(#threeZoomOut,#threeZoomIn) {font-size:21px}
+#studioPanel button[aria-pressed=true] {color:var(--paper)!important;background:var(--gold)!important}
+.profile-fold {border-block-start:1px solid var(--line);margin-top:0!important}
+#detailContent .card-ed+.profile-fold {margin-top:24px!important}
+.profile-fold>summary,.recipe-fold>summary {display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer;list-style:none;padding:17px 0;font:550 clamp(21px,4vw,27px)/1.15 var(--font-display)}
+.profile-fold>summary::-webkit-details-marker,.recipe-fold>summary::-webkit-details-marker {display:none}
+.profile-fold>summary:after,.recipe-fold>summary:after {content:'+';font:400 22px/1 Manrope,sans-serif;color:var(--gold);transition:transform .28s}
+.profile-fold[open]>summary:after,.recipe-fold[open]>summary:after {transform:rotate(45deg)}
+#detailContent .profile-fold>.card-ed {padding:0 0 22px;background:none!important;border:0;transform:none;box-shadow:none}
+.profile-axis {padding-top:10px}
+.profile-axis>div {display:flex;gap:5px;flex-wrap:wrap;justify-content:center}
+.profile-axis button {min-height:36px;border-radius:14px;padding:0 10px;border:1px solid var(--line);font-size:12px;color:var(--sub)}
+.profile-axis button[aria-pressed=true] {background:var(--gold);color:var(--paper);border-color:transparent}
+.profile-axis output {display:block;text-align:center;padding:11px 0;font-size:13px;font-weight:650;color:var(--gold)}
+#tastePlot text {cursor:pointer}
+#tastePlot text.is-axis {fill:var(--gold);font-weight:750}
+
+/* Menu art stays square inside a horizontal card. Names remain live text. */
+.recipe-card {
+  container-type:inline-size;display:flex;flex-direction:column;justify-content:center;
+  position:relative;isolation:isolate;overflow:hidden;border-radius:16px;
+  background:#06120d;color:#fbf6ed;border:1px solid #dcbf8229;
+  box-shadow:0 3px 14px #0000000c;
+}
+.recipe-card .recipe-thumb {
+  position:absolute;inset:0;z-index:-1;background:radial-gradient(ellipse at 18% 80%,color-mix(in srgb,var(--flame) 12%,#020b06),#06110c 78%);
+  border-radius:0;aspect-ratio:auto;height:auto;
+}
+.recipe-thumb:before {display:none}
+.recipe-card .recipe-thumb img {
+  position:absolute;inset:50% auto auto 75%;width:auto;height:100%;max-height:73cqw;aspect-ratio:1;max-width:none;
+  object-fit:contain;translate:-50% -50%;
+  -webkit-mask-image:linear-gradient(90deg,transparent,#000 23%),linear-gradient(transparent,#000 4%,#000 96%,transparent);
+  -webkit-mask-composite:source-in;
+  mask-image:linear-gradient(90deg,transparent,#000 23%),linear-gradient(transparent,#000 4%,#000 96%,transparent);
+  mask-composite:intersect;
+}
+.recipe-card .recipe-thumb:after {
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(90deg,#02100955 0%,#051009b8 37%,transparent 61%),linear-gradient(0deg,#02080599,transparent 18%);
+}
+.recipe-card .recipe-heart {right:3px;top:3px;background:#020b0738;color:#fff4db;backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.recipe-card .recipe-info {width:53%;padding:22px 0 0 18px;flex:1;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:9px;min-height:160px;min-height:49cqw}
+.recipe-card .recipe-info small {color:#ebc991;font-weight:600;letter-spacing:.14em;font-size:clamp(10px,2.7cqw,12px);line-height:1.35;flex-wrap:wrap}
+.recipe-card .recipe-info h3 {margin:0;line-height:1.01;font-size:clamp(25px,8.35cqw,44px);font-weight:500;letter-spacing:-.025em;text-wrap:balance}
+.recipe-card .recipe-info a {display:block;color:inherit}
+.recipe-card .recipe-info p {
+  margin:0;color:#e0e4db;font-size:clamp(12px,3.55cqw,15px);line-height:1.42;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;
+}
+.recipe-card .recipe-meta {position:static;color:#ecc78c;font-size:clamp(12px,3.6cqw,16px);font-weight:550;line-height:1.35;gap:9px;max-width:100%}
+.card-foot {display:flex;align-items:center;gap:11px;color:#dcddd4;font-size:clamp(11px,3cqw,13px);padding:13px 18px 17px}
+.card-foot .card-open {margin-left:auto;color:#f6d69d;display:flex;align-items:center;gap:7px;font-size:13px;font-weight:600;text-shadow:0 1px 5px #000}
+.card-open svg {height:14px;width:14px}
+#drinkRecipes .recipe-rail {grid-auto-columns:min(92%,395px);scrollbar-width:none;gap:12px;padding-bottom:0}
+#drinkRecipes .recipe-rail::-webkit-scrollbar {display:none}
+#drinkRecipes .recipe-rail .recipe-info {padding-left:14px;padding-top:18px}
+#drinkRecipes .recipe-rail .card-foot {padding-inline:14px}
+#drinkRecipes .recipe-rail .recipe-info h3 {font-size:clamp(23px,8cqw,32px)}
+@container (max-width:310px) {
+  .recipe-card .recipe-info {width:55%;gap:7px;padding-left:13px}
+  .recipe-card .recipe-info h3 {font-size:23px}
+  .recipe-card .recipe-thumb img {max-height:69cqw}
+  .recipe-card .recipe-thumb:after {background:linear-gradient(90deg,#06120d77 45%,transparent 60%)}
+  .recipe-card .card-foot {padding-inline:13px}
+  .recipe-card .card-foot .card-price {display:none}
+}
+@media(max-width:500px) {
+  #detailContent #drinkRecipes {padding:16px 0;background:none!important;border:0}
+  #drinkRecipes .recipe-rail {grid-auto-columns:94%}
+  #detailContent #drinkRecipes .recipes-heading h2 {font-size:26px}
+  #detailContent #drinkRecipes .recipes-heading p {font-size:12px}
+  #view-home>.night-search {height:58px}
+  #view-home #home-collection {margin-top:21px}
+}
+
+/* Recipe sheet, measurements and preparation. */
+#cocktailModal {background:#020a07b8}
+#cocktailModal.flex>div {animation:none;scroll-behavior:auto}
+#cocktailModalBody .recipe-actions {height:55px;z-index:15;background:var(--surface);padding-right:155px}
+#cocktailModalBody .recipe-actions button {top:5px}
+.recipe-actions strong {font:600 14px/1.2 var(--font-display);letter-spacing:.13em;color:var(--gold)}
+#cocktailModalBody .recipe-photo {
+  isolation:isolate;display:grid;place-items:center;grid-template:minmax(0,1fr)/minmax(0,1fr);
+  height:clamp(235px,38dvh,345px);aspect-ratio:auto;
+  background:radial-gradient(ellipse at center,color-mix(in srgb,var(--tint) 25%,#051009) 0%,#030f09 80%);
+}
+#cocktailModalBody .recipe-photo:before {display:none}
+#cocktailModalBody .recipe-photo img {
+  position:relative;inset:auto;z-index:auto;width:auto;height:100%;aspect-ratio:1;object-fit:contain;max-width:100%;
+  mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 85%,transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 14%,#000 85%,transparent 100%);
+}
+#cocktailModalBody .recipe-photo>svg {width:44px;height:44px;padding:13px;border:1px solid #fff3}
+#cocktailModalBody .recipe-body {padding:20px clamp(16px,5vw,28px) calc(26px + var(--safe-bottom))}
+.recipe-body .kicker {letter-spacing:.14em;color:var(--gold);font-size:10px;gap:7px}
+.recipe-body .kicker:before {width:18px}
+.recipe-lead {display:flex;align-items:flex-start;justify-content:space-between;gap:12px}
+.recipe-lead>div {flex:1;min-width:0}
+#cocktailModalBody .recipe-lead h3 {margin-top:7px;font-size:clamp(33px,8.5vw,46px);letter-spacing:-.03em;line-height:1;font-weight:550;text-wrap:balance}
+#cocktailModalBody .recipe-lead h3+p {color:var(--sub)}
+#openBartenderModeBtn {white-space:nowrap;align-self:center;font-size:13px;font-weight:650}
+#openBartenderModeBtn span {margin-left:4px}
+.recipe-summary {display:flex;align-items:center;justify-content:space-between;border-block:1px solid var(--line);font-size:13px;padding:13px 0;gap:10px;color:var(--sub)}
+.recipe-summary span {flex-shrink:0}
+.recipe-summary span:last-child {flex-shrink:1;text-align:right}
+.choose-servings {display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.choose-servings strong {font-size:15px;font-weight:650}
+#cocktailModalBody .choose-servings .serving-controls {display:flex;gap:4px;flex-wrap:wrap;align-items:center;width:auto;max-width:100%}
+#cocktailModalBody .serving-controls button {height:42px;width:42px;min-width:42px;min-height:42px}
+#cocktailModalBody .serving-controls button[data-serv-set] {height:40px;width:40px;min-width:40px;min-height:40px}
+#cocktailModalBody .recipe-fold {background:transparent!important;border-block:1px solid var(--line);margin-top:16px}
+#cocktailModalBody .recipe-fold>summary {font-size:21px;padding:13px 0}
+#cocktailModalBody .recipe-fold[open] {padding-bottom:18px}
+.recipe-credit {display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;font-size:11px;color:var(--sub)}
+.recipe-credit a {color:var(--gold);text-decoration:underline;text-underline-offset:3px}
+#cocktailModalBody .ingredient-menu {display:flex;flex-direction:column;gap:0}
+#cocktailModalBody .ingredient-menu>.soft-bg-tile {
+  display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;
+  background:transparent!important;border:0;border-bottom:1px solid var(--line);padding:11px 0;border-radius:0;
+}
+.ingredient-menu>.soft-bg-tile>div:first-child {align-items:center;flex:none}
+.ingredient-menu>.soft-bg-tile>div:first-child>div:first-child {display:none}
+.ingredient-menu>.soft-bg-tile>div:last-child {font-size:14px;line-height:1.35}
+.ingredient-menu .text-right>div:first-child {font-size:14px;font-weight:650;color:var(--gold)!important}
+#cocktailModalBody .recipe-step-item {line-height:1.55;font-size:14px;border:1px solid var(--line);background:transparent;padding:12px}
+#cocktailModalBody .recipe-step-item.active-step {border-color:var(--gold)!important;background:color-mix(in srgb,var(--gold) 9%,transparent)!important;color:var(--ink)!important}
+#animatedGlassHolder {padding-top:10px}
+#animatedGlassHolder .mix-stage {display:grid;grid-template-columns:45% minmax(0,1fr);gap:8px;padding:10px 12px 12px 0;border-color:var(--line)!important;background:radial-gradient(ellipse at 22% 58%,color-mix(in srgb,var(--tint) 16%,var(--paper)),var(--paper))!important}
+#animatedGlassHolder .mix-stage>div:first-child {width:100%;height:auto;aspect-ratio:1}
+#animatedGlassHolder .mix-stage>div+div {text-align:left}
+#animatedGlassHolder .mix-stage>div+div>div:first-child {letter-spacing:.06em;border:0;background:transparent!important;padding:0}
+#replayPourBtn {padding:8px 0;color:var(--gold)!important;border:0;background:transparent!important;text-align:left;min-height:40px}
+#bartenderModalBody {background:#0b1812!important;border-color:#516050!important;color:#f8eedc;scroll-padding-top:55px}
+#bartenderModalBody .live-pour {display:flex;align-items:center;gap:4%;padding:5px 12px 5px 3px;border-radius:16px;background:radial-gradient(ellipse at 25% 80%,color-mix(in srgb,var(--flame) 22%,#05120d),#030d09 84%);border:1px solid #ebe4b225}
+#livePour>.mix-stage {background:none!important;border:0;padding:0;flex:0 0 43%;max-width:185px;overflow:visible}
+#livePour>.mix-stage>div:first-child {width:100%;height:auto;aspect-ratio:1}
+#livePour .mix-art [stroke="#1A1816"] {stroke:#e9e9dc}
+#livePour .kicker {font-size:10px;letter-spacing:.14em;gap:6px}
+#livePour .kicker:before {width:12px}
+#btMeasure {display:block;font:550 clamp(21px,5.8vw,29px)/1.2 var(--font-display);margin:7px 0 3px}
+#btProgress {color:#ced8c9;line-height:1.4;font-size:12px}
+#livePour .mix-art .pour-stream {opacity:0;animation:none;transform-origin:top}
+.mix-art .drink-level {transform:translateY(var(--drop,0px))}
+#livePour .drink-level {transition:transform .65s var(--motion)}
+#livePour .drink-level [class^=pour-layer] {animation:none}
+#livePour [data-garnish],#livePour .drink-level {opacity:0}
+#livePour.complete [data-garnish],#livePour.has-volume .drink-level {opacity:1}
+#bartenderModalBody [data-bt-ing] {background:#13251c;border-color:#304137;padding:13px}
+#bartenderModalBody [data-bt-ing][aria-pressed=true] {border-color:#c0945c;opacity:.85}
+#bartenderModalBody [data-bt-ing] span {font-size:14px}
+#bartenderModalBody [data-bt-ing] span:last-child {white-space:normal;text-align:right;max-width:42%}
+#closeBartenderBtn {flex:none}
+@media(max-width:500px){
+  .choose-servings {gap:8px}
+  #cocktailModalBody .choose-servings .serving-controls {gap:3px}
+  #cocktailModalBody .choose-servings [data-serv-set="6"],#cocktailModalBody .choose-servings [data-serv-set="8"] {display:none}
+  #cocktailModalBody .recipe-body {padding-top:16px}
+  #cocktailModalBody .recipe-lead {display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  #cocktailModalBody .recipe-lead h3 {font-size:clamp(30px,8.5vw,36px)}
+  #cocktailModalBody #openBartenderModeBtn {font-size:12px;padding-inline:12px}
+  #cocktailModalBody .recipe-lead .kicker {letter-spacing:.07em}
+  #bartenderModalBody {padding:15px}
+  #bartenderModalBody>div:first-child h3 {font-size:26px}
+}
+@media(max-width:355px) {
+  #cocktailModalBody .recipe-actions strong {font-size:12px}
+  #cocktailModalBody .choose-servings [data-serv-set="4"] {display:none}
+  #cocktailModalBody .recipe-lead {display:flex;flex-direction:column}
+  #cocktailModalBody .recipe-lead button {align-self:flex-start}
+  #cocktailModalBody .recipe-summary {font-size:12px}
+}
+
+/* Gestures and motion are optional. No autoplay on the carousel. */
+.flying-glass {position:fixed;pointer-events:none;object-fit:contain;z-index:56;mask-image:linear-gradient(90deg,transparent,#000 14%,#000 85%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 14%,#000 85%,transparent)}
+@keyframes rise-liquid {from {transform:translateY(165px)}}
+@keyframes garnish {from {opacity:0;translate:0 -8px} to {opacity:1;translate:0 0}}
+@keyframes ice-in {from {opacity:0;translate:0 -12px} to {opacity:1;translate:0 0}}
+@keyframes enter-section {from {opacity:0;translate:0 6px}}
+@keyframes modal-copy {from {opacity:0;translate:0 13px}}
+@media(prefers-reduced-motion:no-preference) {
+  #showcase {transition:--cover-ink .6s var(--motion)}
+  .view-section {animation:none}
+  #animatedGlassHolder .drink-level {animation:rise-liquid 1.15s var(--motion) .12s backwards}
+  #animatedGlassHolder .ice-float,#livePour.has-volume .ice-float {animation:ice-in .4s ease backwards,iceBob 3.2s ease-in-out infinite alternate}
+  #animatedGlassHolder [data-garnish],#livePour.complete [data-garnish] {animation:garnish .36s var(--motion) .5s backwards}
+  #animatedGlassHolder [data-garnish] {animation-delay:1s}
+  .profile-fold[open]>.card-ed,.recipe-fold[open]>div,.recipe-fold[open]>.proportions {animation:enter-section .3s var(--motion)}
+  #cocktailModal.flex .recipe-body {animation:modal-copy .36s var(--motion)}
+  .cover-link-main,.recipe-card,.atlas-bottle-tile img,.cover-frame .recipe-heart,.cover-frame .save-drink {transition:transform .32s var(--motion),background-color .22s}
+  .cover-link-main:active,.recipe-card:active,.atlas-drink-card-link:active img {transform:scale(.982)}
+  .recipe-card:hover .recipe-thumb img {transform:scale(1.025)}
+  .recipe-card:hover .recipe-info a {color:#f8dcaf}
+  .recipe-card:hover .card-open svg {transform:translate(1px,-1px)}
+}
+@media(prefers-reduced-motion:reduce) {
+  .mix-art .pour-stream {display:none}
+  .cover-art,.cover-copy {translate:none}
+  .cover-art {translate:-50% 0}
+}

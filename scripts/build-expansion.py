@@ -100,7 +100,7 @@ def concentration(i):
 
 def recipe(did, n, parts):
     name, met, flav, base_ml, more, garnish = parts
-    method, glass, difficulty, art = methods[met]
+    method, glass, difficulty, _ = methods[met]
     if met == 'B' and ('spritz' in name.lower() or 'sparkler' in name.lower()):
         glass = 'Винный бокал'
     ing = [dict(name=drinks[did]['shortName'],amount=f'{int(base_ml)} мл',drinkId=did)]
@@ -137,7 +137,7 @@ def recipe(did, n, parts):
     served=abv*({'S':.78,'T':.8,'B':.9,'H':1}[met])
     return dict(id=f'atlas-{did}-{n:02d}', name=name, status='Рецептура Atlas', mainLiqueur=did,
                 liqueurs=list(dict.fromkeys(i['drinkId'] for i in ing if i.get('drinkId'))),
-                img=f'./assets/recipe-editorial-{art}.webp', editorialImage=True,
+                img=f'./assets/cocktails/atlas-{did}-{n:02d}.webp', editorialImage=True,
                 ingredients=ing, steps=steps, method=method, glass=glass, garnish=garnish,
                 flavor=flavor_words[flav], flavorTag=flav, abv=abv,
                 strengthTag='light' if served<13 else 'medium' if served<20 else 'strong', difficulty=difficulty)
@@ -150,6 +150,7 @@ all_recipes = original + added
 count = Counter(r['mainLiqueur'] for r in all_recipes)
 assert len(added)==205 and len(all_recipes)==300 and set(count)==set(drinks) and set(count.values())=={10}, count
 assert len({r['id'] for r in all_recipes})==300
+assert len({r["img"] for r in all_recipes}) == 300
 assert len({r['name'].casefold() for r in added})==len(added)
 for item in list(new.values())+added:
     assert (root / item['img'].removeprefix('./')).is_file(), item['img']

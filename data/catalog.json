@@ -3172,7 +3172,8 @@
       "liqueurs": [
         "cointreau"
       ],
-      "img": "./assets/img_7.webp",
+      "img": "./assets/cocktails/margarita.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Текила Бланко (100% агава)",
@@ -3210,7 +3211,8 @@
       "liqueurs": [
         "cointreau"
       ],
-      "img": "./assets/img_27.webp",
+      "img": "./assets/cocktails/cosmopolitan.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Водка (или цитрусовая водка)",
@@ -3252,7 +3254,8 @@
       "liqueurs": [
         "cointreau"
       ],
-      "img": "./assets/img_22.webp",
+      "img": "./assets/cocktails/sidecar.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Коньяк VSOP",
@@ -3290,7 +3293,8 @@
       "liqueurs": [
         "cointreau"
       ],
-      "img": "./assets/img_13.webp",
+      "img": "./assets/cocktails/cointreau-fizz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Cointreau",
@@ -3327,7 +3331,8 @@
       "liqueurs": [
         "cointreau"
       ],
-      "img": "./assets/img_1.webp",
+      "img": "./assets/cocktails/white-lady.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Сухой джин (London Dry)",
@@ -3368,7 +3373,8 @@
       "liqueurs": [
         "baileys"
       ],
-      "img": "./assets/img_20.webp",
+      "img": "./assets/cocktails/baileys-espresso-martini.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Baileys Original Irish Cream",
@@ -3406,7 +3412,8 @@
       "liqueurs": [
         "baileys"
       ],
-      "img": "./assets/img_21.webp",
+      "img": "./assets/cocktails/mudslide.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Baileys Original Irish Cream",
@@ -3447,7 +3454,8 @@
       "liqueurs": [
         "baileys"
       ],
-      "img": "./assets/img_20.webp",
+      "img": "./assets/cocktails/baileys-flat-white.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Baileys Original Irish Cream",
@@ -3484,7 +3492,8 @@
       "liqueurs": [
         "baileys"
       ],
-      "img": "./assets/img_21.webp",
+      "img": "./assets/cocktails/irish-dream-blend.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Baileys Original Irish Cream",
@@ -3525,7 +3534,8 @@
       "liqueurs": [
         "baileys"
       ],
-      "img": "./assets/img_21.webp",
+      "img": "./assets/cocktails/baileys-old-fashioned-velvet.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Ирландский виски",
@@ -3563,7 +3573,8 @@
       "liqueurs": [
         "passoa"
       ],
-      "img": "./assets/img_2.webp",
+      "img": "./assets/cocktails/pornstar-martini.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Ванильная водка",
@@ -3613,7 +3624,8 @@
       "liqueurs": [
         "passoa"
       ],
-      "img": "./assets/img_27.webp",
+      "img": "./assets/cocktails/passoa-spritz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Passoã Passion Fruit",
@@ -3650,7 +3662,8 @@
       "liqueurs": [
         "passoa"
       ],
-      "img": "./assets/img_7.webp",
+      "img": "./assets/cocktails/passion-margarita.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Текила Бланко",
@@ -3691,7 +3704,8 @@
       "liqueurs": [
         "passoa"
       ],
-      "img": "./assets/img_27.webp",
+      "img": "./assets/cocktails/passoa-mojito.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Белый ром",
@@ -3736,7 +3750,8 @@
       "liqueurs": [
         "passoa"
       ],
-      "img": "./assets/img_2.webp",
+      "img": "./assets/cocktails/tropical-daiquiri-blend.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Белый ром",
@@ -3781,7 +3796,8 @@
       "liqueurs": [
         "aperol"
       ],
-      "img": "./assets/img_12.webp",
+      "img": "./assets/cocktails/aperol-spritz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Prosecco D.O.C. (3 части)",
@@ -3818,7 +3834,8 @@
       "liqueurs": [
         "aperol"
       ],
-      "img": "./assets/img_22.webp",
+      "img": "./assets/cocktails/paper-plane.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Бурбон",
@@ -3859,7 +3876,8 @@
       "liqueurs": [
         "aperol"
       ],
-      "img": "./assets/img_12.webp",
+      "img": "./assets/cocktails/naked-and-famous.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Мескаль (дымный)",
@@ -3900,7 +3918,8 @@
       "liqueurs": [
         "aperol"
       ],
-      "img": "./assets/img_12.webp",
+      "img": "./assets/cocktails/aperol-sour.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Aperol",
@@ -3945,7 +3964,8 @@
       "liqueurs": [
         "aperol"
       ],
-      "img": "./assets/img_22.webp",
+      "img": "./assets/cocktails/aperol-negroni.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Сухой джин",
@@ -3982,7 +4002,8 @@
       "liqueurs": [
         "jagermeister"
       ],
-      "img": "./assets/img_6.webp",
+      "img": "./assets/cocktails/jager-mule.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jägermeister Original",
@@ -4019,7 +4040,8 @@
       "liqueurs": [
         "jagermeister"
       ],
-      "img": "./assets/img_6.webp",
+      "img": "./assets/cocktails/deer-and-tonic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jägermeister Original",
@@ -4056,7 +4078,8 @@
       "liqueurs": [
         "jagermeister"
       ],
-      "img": "./assets/img_22.webp",
+      "img": "./assets/cocktails/jager-old-fashioned.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Ржаной виски или бурбон",
@@ -4097,7 +4120,8 @@
       "liqueurs": [
         "jagermeister"
       ],
-      "img": "./assets/img_6.webp",
+      "img": "./assets/cocktails/jager-sour.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jägermeister Original",
@@ -4138,7 +4162,8 @@
       "liqueurs": [
         "jagermeister"
       ],
-      "img": "./assets/img_2.webp",
+      "img": "./assets/cocktails/surfer-on-acid.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jägermeister Original",
@@ -4175,7 +4200,8 @@
       "liqueurs": [
         "bols-triple-sec"
       ],
-      "img": "./assets/img_22.webp",
+      "img": "./assets/cocktails/long-island.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Водка",
@@ -4232,7 +4258,8 @@
       "liqueurs": [
         "bols-triple-sec"
       ],
-      "img": "./assets/img_1.webp",
+      "img": "./assets/cocktails/kamikaze.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Водка",
@@ -4269,7 +4296,8 @@
       "liqueurs": [
         "bols-triple-sec"
       ],
-      "img": "./assets/img_1.webp",
+      "img": "./assets/cocktails/corpse-reviver-2.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Сухой джин",
@@ -4314,7 +4342,8 @@
       "liqueurs": [
         "bols-triple-sec"
       ],
-      "img": "./assets/img_7.webp",
+      "img": "./assets/cocktails/daiquiri-no-2.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Белый кубинский ром",
@@ -4359,7 +4388,8 @@
       "liqueurs": [
         "bols-triple-sec"
       ],
-      "img": "./assets/img_22.webp",
+      "img": "./assets/cocktails/between-the-sheets.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Коньяк",
@@ -4400,7 +4430,8 @@
       "liqueurs": [
         "bols-cassis"
       ],
-      "img": "./assets/img_8.webp",
+      "img": "./assets/cocktails/kir-royale.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Bols Crème de Cassis",
@@ -4433,7 +4464,8 @@
       "liqueurs": [
         "bols-cassis"
       ],
-      "img": "./assets/img_5.webp",
+      "img": "./assets/cocktails/el-diablo.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Текила Репосадо",
@@ -4474,7 +4506,8 @@
       "liqueurs": [
         "bols-cassis"
       ],
-      "img": "./assets/img_8.webp",
+      "img": "./assets/cocktails/kir-classic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Сухое белое вино (Алиготе / Совиньон Блан)",
@@ -4507,7 +4540,8 @@
       "liqueurs": [
         "bols-cassis"
       ],
-      "img": "./assets/img_5.webp",
+      "img": "./assets/cocktails/parisian.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Сухой джин",
@@ -4544,7 +4578,8 @@
       "liqueurs": [
         "bols-cassis"
       ],
-      "img": "./assets/img_5.webp",
+      "img": "./assets/cocktails/cassis-bramble-twist.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Сухой джин",
@@ -4587,7 +4622,8 @@
         "cointreau",
         "bols-triple-sec"
       ],
-      "img": "./assets/img_21.webp",
+      "img": "./assets/cocktails/b52-layered.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Кофейный ликёр (Kahlúa)",
@@ -4626,7 +4662,8 @@
         "aperol",
         "passoa"
       ],
-      "img": "./assets/img_12.webp",
+      "img": "./assets/cocktails/venetian-passion-spritz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Aperol",
@@ -4669,7 +4706,8 @@
         "jagermeister",
         "cointreau"
       ],
-      "img": "./assets/img_6.webp",
+      "img": "./assets/cocktails/black-forest-citrus.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jägermeister Original",
@@ -4712,7 +4750,8 @@
         "aperol",
         "bols-cassis"
       ],
-      "img": "./assets/img_8.webp",
+      "img": "./assets/cocktails/crimson-sunset-fizz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Aperol",
@@ -4754,7 +4793,8 @@
       "liqueurs": [
         "olmeca-silver"
       ],
-      "img": "./assets/img_14.webp",
+      "img": "./assets/cocktails/olmeca-paloma.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Silver",
@@ -4795,7 +4835,8 @@
       "liqueurs": [
         "olmeca-silver"
       ],
-      "img": "./assets/img_24.webp",
+      "img": "./assets/cocktails/olmeca-tequila-sunrise.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Silver",
@@ -4832,7 +4873,8 @@
       "liqueurs": [
         "olmeca-silver"
       ],
-      "img": "./assets/img_23.webp",
+      "img": "./assets/cocktails/olmeca-ranch-water.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Silver",
@@ -4869,7 +4911,8 @@
       "liqueurs": [
         "olmeca-silver"
       ],
-      "img": "./assets/img_19.webp",
+      "img": "./assets/cocktails/olmeca-mexican-mule.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Silver",
@@ -4906,7 +4949,8 @@
       "liqueurs": [
         "olmeca-silver"
       ],
-      "img": "./assets/img_3.webp",
+      "img": "./assets/cocktails/olmeca-batanga.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Silver",
@@ -4947,7 +4991,8 @@
       "liqueurs": [
         "olmeca-gold"
       ],
-      "img": "./assets/img_7.webp",
+      "img": "./assets/cocktails/olmeca-gold-margarita.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Gold",
@@ -4988,7 +5033,8 @@
       "liqueurs": [
         "olmeca-gold"
       ],
-      "img": "./assets/img_24.webp",
+      "img": "./assets/cocktails/olmeca-gold-matador.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Gold",
@@ -5025,7 +5071,8 @@
       "liqueurs": [
         "olmeca-gold"
       ],
-      "img": "./assets/img_9.webp",
+      "img": "./assets/cocktails/olmeca-gold-tequila-sour.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Gold",
@@ -5070,7 +5117,8 @@
       "liqueurs": [
         "olmeca-gold"
       ],
-      "img": "./assets/img_19.webp",
+      "img": "./assets/cocktails/olmeca-gold-el-burro.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Gold",
@@ -5111,7 +5159,8 @@
       "liqueurs": [
         "olmeca-gold"
       ],
-      "img": "./assets/img_26.webp",
+      "img": "./assets/cocktails/olmeca-gold-brave-bull.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Olmeca Gold",
@@ -5144,7 +5193,8 @@
       "liqueurs": [
         "espolon-blanco"
       ],
-      "img": "./assets/img_7.webp",
+      "img": "./assets/cocktails/espolon-tommys-margarita.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Espolòn Blanco",
@@ -5182,7 +5232,8 @@
       "liqueurs": [
         "espolon-blanco"
       ],
-      "img": "./assets/img_14.webp",
+      "img": "./assets/cocktails/espolon-siesta.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Espolòn Blanco",
@@ -5227,7 +5278,8 @@
       "liqueurs": [
         "espolon-blanco"
       ],
-      "img": "./assets/img_14.webp",
+      "img": "./assets/cocktails/espolon-cantarito.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Espolòn Blanco",
@@ -5276,7 +5328,8 @@
       "liqueurs": [
         "espolon-blanco"
       ],
-      "img": "./assets/img_7.webp",
+      "img": "./assets/cocktails/espolon-spicy-margarita.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Espolòn Blanco",
@@ -5321,7 +5374,8 @@
       "liqueurs": [
         "espolon-blanco"
       ],
-      "img": "./assets/img_14.webp",
+      "img": "./assets/cocktails/espolon-paloma-fresca.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Espolòn Blanco",
@@ -5366,7 +5420,8 @@
       "liqueurs": [
         "absolut-vodka"
       ],
-      "img": "./assets/img_19.webp",
+      "img": "./assets/cocktails/absolut-moscow-mule.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Absolut Vodka",
@@ -5403,7 +5458,8 @@
       "liqueurs": [
         "absolut-vodka"
       ],
-      "img": "./assets/img_11.webp",
+      "img": "./assets/cocktails/absolut-bloody-mary.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Absolut Vodka",
@@ -5448,7 +5504,8 @@
       "liqueurs": [
         "absolut-vodka"
       ],
-      "img": "./assets/img_20.webp",
+      "img": "./assets/cocktails/absolut-espresso-martini.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Absolut Vodka",
@@ -5489,7 +5546,8 @@
       "liqueurs": [
         "absolut-vodka"
       ],
-      "img": "./assets/img_21.webp",
+      "img": "./assets/cocktails/absolut-white-russian.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Absolut Vodka",
@@ -5526,7 +5584,8 @@
       "liqueurs": [
         "absolut-vodka"
       ],
-      "img": "./assets/img_1.webp",
+      "img": "./assets/cocktails/absolut-vodka-martini.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Absolut Vodka",
@@ -5559,7 +5618,8 @@
       "liqueurs": [
         "jim-beam-bourbon"
       ],
-      "img": "./assets/img_26.webp",
+      "img": "./assets/cocktails/jb-old-fashioned.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam White Label",
@@ -5600,7 +5660,8 @@
       "liqueurs": [
         "jim-beam-bourbon"
       ],
-      "img": "./assets/img_9.webp",
+      "img": "./assets/cocktails/jb-whiskey-sour.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam White Label",
@@ -5641,7 +5702,8 @@
       "liqueurs": [
         "jim-beam-bourbon"
       ],
-      "img": "./assets/img_26.webp",
+      "img": "./assets/cocktails/jb-boulevardier.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam White Label",
@@ -5678,7 +5740,8 @@
       "liqueurs": [
         "jim-beam-bourbon"
       ],
-      "img": "./assets/img_19.webp",
+      "img": "./assets/cocktails/jb-mint-julep.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam White Label",
@@ -5719,7 +5782,8 @@
       "liqueurs": [
         "jim-beam-bourbon"
       ],
-      "img": "./assets/img_23.webp",
+      "img": "./assets/cocktails/jb-highball.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam White Label",
@@ -5752,7 +5816,8 @@
       "liqueurs": [
         "jim-beam-apple"
       ],
-      "img": "./assets/img_23.webp",
+      "img": "./assets/cocktails/jba-apple-tonic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Apple",
@@ -5785,7 +5850,8 @@
       "liqueurs": [
         "jim-beam-apple"
       ],
-      "img": "./assets/img_23.webp",
+      "img": "./assets/cocktails/jba-apple-fizz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Apple",
@@ -5822,7 +5888,8 @@
       "liqueurs": [
         "jim-beam-apple"
       ],
-      "img": "./assets/img_19.webp",
+      "img": "./assets/cocktails/jba-apple-mule.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Apple",
@@ -5859,7 +5926,8 @@
       "liqueurs": [
         "jim-beam-apple"
       ],
-      "img": "./assets/img_9.webp",
+      "img": "./assets/cocktails/jba-apple-sour.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Apple",
@@ -5900,7 +5968,8 @@
       "liqueurs": [
         "jim-beam-apple"
       ],
-      "img": "./assets/img_24.webp",
+      "img": "./assets/cocktails/jba-apple-spritz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Apple",
@@ -5941,7 +6010,8 @@
       "liqueurs": [
         "jim-beam-honey"
       ],
-      "img": "./assets/img_23.webp",
+      "img": "./assets/cocktails/jbh-honey-ginger.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Honey",
@@ -5978,7 +6048,8 @@
       "liqueurs": [
         "jim-beam-honey"
       ],
-      "img": "./assets/img_9.webp",
+      "img": "./assets/cocktails/jbh-gold-rush.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Honey",
@@ -6015,7 +6086,8 @@
       "liqueurs": [
         "jim-beam-honey"
       ],
-      "img": "./assets/img_23.webp",
+      "img": "./assets/cocktails/jbh-honey-lemonade.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Honey",
@@ -6052,7 +6124,8 @@
       "liqueurs": [
         "jim-beam-honey"
       ],
-      "img": "./assets/img_26.webp",
+      "img": "./assets/cocktails/jbh-hot-toddy.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Honey",
@@ -6093,7 +6166,8 @@
       "liqueurs": [
         "jim-beam-honey"
       ],
-      "img": "./assets/img_3.webp",
+      "img": "./assets/cocktails/jbh-honey-tea.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam Honey",
@@ -6130,7 +6204,8 @@
       "liqueurs": [
         "jack-daniels"
       ],
-      "img": "./assets/img_3.webp",
+      "img": "./assets/cocktails/jd-jack-coke.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jack Daniel’s Old No. 7",
@@ -6163,7 +6238,8 @@
       "liqueurs": [
         "jack-daniels"
       ],
-      "img": "./assets/img_23.webp",
+      "img": "./assets/cocktails/jd-lynchburg-lemonade.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jack Daniel’s Old No. 7",
@@ -6208,7 +6284,8 @@
       "liqueurs": [
         "jack-daniels"
       ],
-      "img": "./assets/img_19.webp",
+      "img": "./assets/cocktails/jd-tennessee-mule.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jack Daniel’s Old No. 7",
@@ -6245,7 +6322,8 @@
       "liqueurs": [
         "jack-daniels"
       ],
-      "img": "./assets/img_9.webp",
+      "img": "./assets/cocktails/jd-new-york-sour.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jack Daniel’s Old No. 7",
@@ -6286,7 +6364,8 @@
       "liqueurs": [
         "jack-daniels"
       ],
-      "img": "./assets/img_26.webp",
+      "img": "./assets/cocktails/jd-godfather.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jack Daniel’s Old No. 7",
@@ -6321,7 +6400,8 @@
         "campari",
         "martini-rosso"
       ],
-      "img": "./assets/img_s6_negroni.webp",
+      "img": "./assets/cocktails/negroni-classic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Beefeater London Dry Gin",
@@ -6359,7 +6439,8 @@
       "liqueurs": [
         "beefeater-gin"
       ],
-      "img": "./assets/img_s6_martini.webp",
+      "img": "./assets/cocktails/dry-martini.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Beefeater London Dry Gin",
@@ -6393,7 +6474,8 @@
       "liqueurs": [
         "beefeater-gin"
       ],
-      "img": "./assets/img_s6_gin.webp",
+      "img": "./assets/cocktails/gin-and-tonic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Beefeater London Dry Gin",
@@ -6431,7 +6513,8 @@
       "liqueurs": [
         "beefeater-gin"
       ],
-      "img": "./assets/img_s6_gin.webp",
+      "img": "./assets/cocktails/tom-collins.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Beefeater London Dry Gin",
@@ -6473,7 +6556,8 @@
       "liqueurs": [
         "beefeater-gin"
       ],
-      "img": "./assets/img_s6_martini.webp",
+      "img": "./assets/cocktails/french-75.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Beefeater London Dry Gin",
@@ -6515,7 +6599,8 @@
       "liqueurs": [
         "havana-club-3"
       ],
-      "img": "./assets/img_s6_mojito.webp",
+      "img": "./assets/cocktails/mojito-classic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Havana Club Añejo 3 Años",
@@ -6561,7 +6646,8 @@
       "liqueurs": [
         "havana-club-3"
       ],
-      "img": "./assets/img_s6_martini.webp",
+      "img": "./assets/cocktails/daiquiri-classic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Havana Club Añejo 3 Años",
@@ -6599,7 +6685,8 @@
       "liqueurs": [
         "havana-club-3"
       ],
-      "img": "./assets/img_s6_rum.webp",
+      "img": "./assets/cocktails/cuba-libre.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Havana Club Añejo 3 Años",
@@ -6638,7 +6725,8 @@
         "havana-club-3",
         "cointreau"
       ],
-      "img": "./assets/img_s6_mojito.webp",
+      "img": "./assets/cocktails/mai-tai-atlas.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Havana Club Añejo 3 Años",
@@ -6681,7 +6769,8 @@
       "liqueurs": [
         "havana-club-3"
       ],
-      "img": "./assets/img_s6_martini.webp",
+      "img": "./assets/cocktails/hemingway-special.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Havana Club Añejo 3 Años",
@@ -6728,7 +6817,8 @@
         "martini-rosso",
         "jim-beam-bourbon"
       ],
-      "img": "./assets/img_s6_manhattan.webp",
+      "img": "./assets/cocktails/manhattan-classic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam White Label (или ржаной виски)",
@@ -6767,7 +6857,8 @@
         "martini-rosso",
         "campari"
       ],
-      "img": "./assets/img_s6_negroni.webp",
+      "img": "./assets/cocktails/americano-classic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Martini Rosso",
@@ -6806,7 +6897,8 @@
         "martini-rosso",
         "campari"
       ],
-      "img": "./assets/img_s6_negroni.webp",
+      "img": "./assets/cocktails/negroni-sbagliato.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Martini Rosso",
@@ -6844,7 +6936,8 @@
       "liqueurs": [
         "martini-rosso"
       ],
-      "img": "./assets/img_s6_vermouth.webp",
+      "img": "./assets/cocktails/martini-rosso-tonic.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Martini Rosso",
@@ -6879,7 +6972,8 @@
         "martini-rosso",
         "campari"
       ],
-      "img": "./assets/img_s6_vermouth.webp",
+      "img": "./assets/cocktails/milano-torino.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Campari Bitter (Милан)",
@@ -6915,7 +7009,8 @@
         "martini-rosso",
         "jim-beam-bourbon"
       ],
-      "img": "./assets/img_s6_negroni.webp",
+      "img": "./assets/cocktails/boulevardier-campari.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Jim Beam White Label (бурбон)",
@@ -6953,7 +7048,8 @@
       "liqueurs": [
         "campari"
       ],
-      "img": "./assets/img_s6_campari.webp",
+      "img": "./assets/cocktails/garibaldi.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Campari Bitter",
@@ -6987,7 +7083,8 @@
       "liqueurs": [
         "campari"
       ],
-      "img": "./assets/img_s6_campari.webp",
+      "img": "./assets/cocktails/campari-spritz.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Просекко / Брют",
@@ -7026,7 +7123,8 @@
         "campari",
         "havana-club-3"
       ],
-      "img": "./assets/img_s6_negroni.webp",
+      "img": "./assets/cocktails/jungle-bird.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Havana Club Añejo 3 Años (или тёмный ром)",
@@ -7072,7 +7170,8 @@
         "campari",
         "beefeater-gin"
       ],
-      "img": "./assets/img_s6_campari.webp",
+      "img": "./assets/cocktails/enzoni.webp",
+      "editorialImage": true,
       "ingredients": [
         {
           "name": "Beefeater London Dry Gin",

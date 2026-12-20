@@ -699,9 +699,14 @@ function renderQuickPicker() {
       const calc = calcCocktailCostAndVolume(c, servings);
       const volText = calc.totalMl >= 1000 ? `${(calc.totalMl / 1000).toFixed(2)} л` : `${calc.totalMl} мл`;
 
-      document.getElementById('cocktailModalBody').innerHTML = `
+      const recipeBody=document.getElementById('cocktailModalBody');
+      const sameRecipe=recipeBody.dataset.active===c.id && recipeBody.closest('#cocktailModal').classList.contains('flex');
+      const expanded=sameRecipe ? Array.from(recipeBody.querySelectorAll('details[open]'),el=>el.dataset.panel) : [];
+      const scroll=recipeBody.parentElement.scrollTop;
+      recipeBody.dataset.active=c.id;
+      recipeBody.innerHTML = `
         <div class="recipe-actions">
-          <strong>${c.name}</strong>
+          <strong>LIQUEUR ATLAS</strong>
           ${favoriteRecipeButton(c)}
           <button type="button" id="shareCocktailBtn" aria-label="Поделиться ссылкой на коктейль" title="Поделиться рецептом" class="absolute top-3 right-14 w-10 h-10 rounded-full bg-[#1A1816]/75 text-white flex items-center justify-center hover:bg-[#1A1816] backdrop-blur-sm">
             <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -712,32 +717,22 @@ function renderQuickPicker() {
         </div>
         <button type="button" class="recipe-photo" data-photo="${c.id}" aria-label="Увеличить изображение подачи">
           <img decoding="async" src="${c.img}" alt="${c.editorialImage ? 'Иллюстрация подачи' : c.name}">
-          <span>${c.status}${c.editorialImage ? ' · иллюстрация подачи' : ''}</span>${arrowUp}
+          ${arrowUp}
         </button>
-        <div class="p-5 sm:p-7 space-y-5">
-          <div class="flex items-start justify-between gap-3">
+        <div class="p-5 sm:p-7 space-y-5 recipe-body">
+          <div class="recipe-lead">
             <div>
-              <h3 class="font-serif-ed text-3xl font-semibold">${c.name}</h3>
-              <p class="text-xs text-[#6B655E] mt-1">${c.flavor}</p>
+              <p class="kicker">${c.method} · ${c.difficulty}</p>
+              <h3 class="font-serif-ed">${c.name}</h3>
+              <p>${tasteLine(c)}</p>
             </div>
-            <button type="button" id="openBartenderModeBtn" class="px-3.5 py-2 rounded-full bg-[#1A1816] text-[#FAF7F2] text-xs font-semibold hover:opacity-90 shrink-0 inline-flex items-center gap-1.5">
-              <span>Бармен</span>
-            </button>
+            <button type="button" id="openBartenderModeBtn">Бармен <span aria-hidden="true">↗</span></button>
           </div>
-          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-            <div class="p-2.5 rounded-xl bg-white border border-[#E5DDD0]"><div class="text-[10px] text-[#6B655E]">Метод и время</div><div class="font-semibold">${c.method} · ${prepTime(c)}</div></div>
-            <div class="p-2.5 rounded-xl bg-white border border-[#E5DDD0]"><div class="text-[10px] text-[#6B655E]">Крепость</div><div class="font-semibold">~${c.abv}% ABV</div></div>
-            <div class="p-2.5 rounded-xl bg-white border border-[#E5DDD0]"><div class="text-[10px] text-[#6B655E]">Сложность</div><div class="font-semibold">${c.difficulty}</div></div>
-            <div class="p-2.5 rounded-xl bg-white border border-[#E5DDD0]"><div class="text-[10px] text-[#6B655E]">Бокал</div><div class="font-semibold">${c.glass}</div></div>
+          <div class="recipe-summary">
+            <span>${prepTime(c)}</span><span>≈ ${knownNumber(c.abv,'%')}</span><span>${c.glass}</span>
           </div>
-
-          ${c.sourceUrl ? `<a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer" class="inline-flex text-sm font-medium underline underline-offset-4">${c.status === 'Рецепт IBA' ? 'Первоисточник: IBA' : 'Для сравнения: оригинал IBA'} ↗</a>` : ''}
-
-          ${mixFromRecipe(c,servings)}
-          <!-- STAGE 3: Portion & Cost Calculator Box -->
-          <div class="p-4 rounded-2xl bg-white border border-[#E5DDD0] space-y-3">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <div class="text-xs uppercase tracking-wider font-semibold text-[#6B655E]">Калькулятор порций и стоимости</div>
+          <div class="choose-servings">
+            <strong>Порции</strong>
               <div class="serving-controls flex items-center gap-1">
                 ${[1, 2, 4, 6, 8].map(n => `
                   <button type="button" data-serv-set="${n}" class="w-8 h-8 rounded-full text-xs font-semibold transition-colors ${servings === n ? 'bg-[#1A1816] text-white' : 'bg-[#F2ECE1] text-[#524C46] hover:bg-[#E5DDD0]'}">${n}</button>
@@ -746,6 +741,13 @@ function renderQuickPicker() {
                 <span aria-live="polite" class="w-7 text-center text-xs font-bold">${servings}</span>
                 <button type="button" id="servPlusBtn" aria-label="Увеличить число порций" class="w-8 h-8 rounded-full border border-[#D7CEC0] text-xs font-bold hover:border-[#1A1816]">+</button>
               </div>
+          </div>
+          <details class="recipe-fold" data-panel="cost">
+            <summary>Пропорции и стоимость</summary>
+            ${mixFromRecipe(c,servings)}
+          <div class="p-4 rounded-2xl bg-white border border-[#E5DDD0] space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="text-xs uppercase tracking-wider font-semibold text-[#6B655E]">Калькулятор порций и стоимости</div>
             </div>
             <div class="grid grid-cols-3 gap-2 pt-1">
               <div class="p-2.5 rounded-xl bg-[#FAF7F2] border border-[#EDE6DA]">
@@ -764,6 +766,8 @@ function renderQuickPicker() {
             <p class="text-[10px] text-[#6B655E] leading-snug">${calc.unverifiedCost ? 'Для этого рецепта цены ингредиентов не проверены.' : 'Примерная стоимость по ценам каталога за ноябрь и декабрь 2026 г. Для прочих ингредиентов использованы средние ориентиры.' + (c.ingredients.some(i=>i.drinkId==='molinari-sambuca') ? ' Цена Molinari взята для версии 40%.' : '')}</p>
           </div>
 
+            ${typeof renderDilutionCard==='function'?renderDilutionCard(c):''}
+          </details>
           ${c.multiNote ? `<div class="p-3.5 rounded-xl bg-[#FBF5E6] border border-[#E7D3A3] text-xs text-[#5C4516]"><b>Почему сочетание работает:</b> ${c.multiNote}</div>` : ''}
           <div class="space-y-2">
             <div class="flex items-center justify-between gap-2">
@@ -775,9 +779,8 @@ function renderQuickPicker() {
                 <button type="button" id="copyRecipeListBtn" class="text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#F2ECE1] hover:bg-[#1A1816] hover:text-white transition-colors ml-1">Копия</button>
               </div>
             </div>
-            ${typeof renderDilutionCard === 'function' ? renderDilutionCard(c) : ''}
-            <div id="animatedGlassHolder">${buildStepAwareGlassSVG(c, curStep, totalSteps)}</div>
             ${renderCocktailIngredientTiles(c, servings)}
+            <div id="animatedGlassHolder">${buildStepAwareGlassSVG(c, curStep, totalSteps)}</div>
           </div>
           <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
@@ -799,9 +802,18 @@ function renderQuickPicker() {
               }).join('')}
             </ol>
           </div>
-          ${typeof renderJournalModalBox === 'function' ? renderJournalModalBox(c.id) : ''}
+          <details class="recipe-fold" data-panel="journal">
+            <summary>Мои заметки</summary>
+            ${renderJournalModalBox(c.id)}
+          </details>
+          <div class="recipe-credit">
+            ${c.sourceUrl ? `<a href="${c.sourceUrl}" target="_blank" rel="noopener noreferrer">${c.status} ↗</a>` : c.status}
+            <span>Иллюстрация подачи · ИИ</span>
+          </div>
         </div>`;
 
+      recipeBody.querySelectorAll('details').forEach(el=>{el.open=expanded.includes(el.dataset.panel);});
+      if(sameRecipe)recipeBody.parentElement.scrollTop=scroll;
       document.getElementById('closeCocktailModalBtn').onclick = () => closeCocktailModal();
       const shareCockBtn = document.getElementById('shareCocktailBtn');
       if (shareCockBtn) {
@@ -1157,11 +1169,16 @@ function renderQuickPicker() {
       </g>`;
     }
 
-    function buildAnimatedGlassSVG(c, finalStep) {
+    function buildAnimatedGlassSVG(c, finalStep, live=false, ratio=1) {
       const gType = detectGlassType(c.glass);
       const [rimX, rimY] = glassRims[gType];
       const left = `${220-rimX} ${rimY}`, right = `${rimX} ${rimY}`;
       const col = getCocktailLiquidColors(c);
+      if(!col.layered){
+        col.c1=recipeLight(c);
+        col.c2=shadeCocktail(col.c1);
+      }
+      col.fizz=c.ingredients.some(i=>/содов|газиров|кола|тоник|имбирн.*(эль|пиво)|шампан|просекко|prosecco|игрист|брют/i.test(i.name));
       const uid = 'g_' + c.id.replace(/[^a-z0-9]/gi, '') + '_' + Math.floor(Math.random() * 9999);
 
       let clipPath = '', glassOutline = '', pourX = 110, fillY = 82, fillH = 85, streamH = 115, hasIce = false;
@@ -1201,6 +1218,11 @@ function renderQuickPicker() {
         fillY = 114; fillH = 78; streamH = 152; hasIce = true;
       }
 
+      const hot=/термостойк|айриш-бокал/i.test(c.glass);
+      if(hot) {
+        hasIce=false;
+        glassOutline+='<path d="M149 76 C194 65 197 142 149 146" stroke="#1A1816" opacity=".8" fill="none" stroke-width="4"/>';
+      }
       let liquidMarkup = '';
       if (col.layered) {
         const lh = Math.round(fillH / 3);
@@ -1210,16 +1232,18 @@ function renderQuickPicker() {
           <rect x="40" y="${fillY}" width="140" height="${lh + 2}" fill="${col.layers[2]}" class="pour-layer-3"/>`;
       } else {
         liquidMarkup = `
-          <g class="pour-rise">
+          <g>
             <rect x="40" y="${fillY}" width="140" height="${fillH + 20}" fill="url(#${uid}_grad)"/>
             <path d="M40 ${fillY} Q75 ${fillY - 6} 110 ${fillY} T180 ${fillY} L180 ${fillY + 14} L40 ${fillY + 14} Z" fill="${col.c1}" opacity="0.7" class="liquid-wave"/>
           </g>`;
       }
 
       const iceMarkup = hasIce ? `
-        <g opacity="0.52" class="ice-float">
-          <rect x="86" y="${fillY + 14}" width="26" height="24" rx="5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" transform="rotate(-10 99 ${fillY + 26})"/>
-          <rect x="108" y="${fillY + 28}" width="24" height="22" rx="5" fill="#FFFFFF" stroke="#FFFFFF" stroke-width="1.2" transform="rotate(14 120 ${fillY + 39})"/>
+        <g class="ice-float">
+          ${[[-23,3,-13],[1,17,14],[-16,32,18]].map(([x,y,a])=>`<g transform="translate(${110+x},${fillY+y}) rotate(${a} 12 12)">
+            <rect width="24" height="23" rx="5" fill="#defdff" fill-opacity=".29" stroke="#fff" stroke-opacity=".67" stroke-width="1.15"/>
+            <path d="M3 11V5Q3 3 6 3H17M18 20H21V16" stroke="#fff" stroke-opacity=".77" stroke-width="1.4" fill="none"/>
+          </g>`).join('')}
         </g>` : '';
 
       const bubblesMarkup = col.fizz ? `
@@ -1231,11 +1255,12 @@ function renderQuickPicker() {
         </g>` : '';
 
       const streamColor = col.layered ? col.layers[2] : col.c1;
+      const offset=live ? fillH+5 : (1-ratio)*fillH;
 
       return `
-        <div class="relative rounded-2xl bg-gradient-to-b from-[#FAF7F2] to-[#F1EAE0] border border-[#E5DDD0] p-4 flex flex-col sm:flex-row items-center gap-4 overflow-hidden">
+        <div class="mix-stage relative rounded-2xl bg-gradient-to-b from-[#FAF7F2] to-[#F1EAE0] border border-[#E5DDD0] p-4 flex flex-col sm:flex-row items-center gap-4 overflow-hidden">
           <div class="relative shrink-0 w-[180px] h-[190px] flex items-center justify-center">
-            <svg viewBox="0 0 220 220" class="w-full h-full overflow-visible">
+            <svg viewBox="0 0 220 220" class="mix-art w-full h-full overflow-visible" aria-hidden="true" data-depth="${fillH}" style="--drop:${offset}px">
               <defs>
                 <clipPath id="${uid}_clip">${clipPath}</clipPath>
                 <linearGradient id="${uid}_grad" x1="0" y1="0" x2="0" y2="1">
@@ -1246,12 +1271,14 @@ function renderQuickPicker() {
               <!-- Soft shadow under glass -->
               <ellipse cx="110" cy="208" rx="46" ry="7" fill="#1A1816" opacity="0.08"/>
               <!-- Animated Pouring Stream -->
-              <rect x="${pourX - 2.5}" y="2" width="5" height="${streamH}" rx="2.5" fill="${streamColor}" class="pour-stream"/>
+              <rect x="${pourX - 2.5}" y="2" width="5" height="${live ? fillY+fillH-2 : Math.max(streamH,fillY+offset)}" rx="2.5" fill="${streamColor}" class="pour-stream"/>
               <!-- Liquid & Ice clipped inside glass -->
               <g clip-path="url(#${uid}_clip)">
-                ${liquidMarkup}
-                ${iceMarkup}
-                ${bubblesMarkup}
+                <g class="drink-level">
+                  ${liquidMarkup}
+                  ${iceMarkup}
+                  ${bubblesMarkup}
+                </g>
               </g>
               <!-- Glass specular highlight -->
               <path d="M78 ${fillY + 6} L78 ${fillY + fillH - 12}" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" opacity="0.5"/>
@@ -1260,7 +1287,7 @@ function renderQuickPicker() {
               ${buildGlassRim(c.garnish, rimX, rimY, finalStep)}
             </svg>
           </div>
-          <div class="flex-1 text-center sm:text-left space-y-2">
+          ${live ? '' : `<div class="flex-1 text-center sm:text-left space-y-2">
             <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white border border-[#E5DDD0] text-[10px] uppercase tracking-[0.14em] text-[#6B655E]">
               <span>Подача · ${c.glass}</span>
             </div>
@@ -1270,13 +1297,13 @@ function renderQuickPicker() {
             <button type="button" id="replayPourBtn" class="px-3 py-1.5 rounded-full bg-white border border-[#D7CEC0] hover:border-[#1A1816] text-xs font-medium transition-colors inline-flex items-center gap-1.5">
               <span>Повторить налив ↻</span>
             </button>
-          </div>
+          </div>`}
         </div>`;
     }
 
     function renderCocktailIngredientTiles(c, servings) {
       return `
-        <div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+        <div class="ingredient-menu grid grid-cols-2 sm:grid-cols-3 gap-2.5">
           ${c.ingredients.map(i => {
             const vis = pickIngredientVisual(i.name);
             const scaled = formatScaledAmount(i.amount, servings);
@@ -1330,7 +1357,7 @@ function renderQuickPicker() {
         const link = e.target.closest('a');
         if (link && (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || !window.__ATLAS_READY__)) return;
         e.preventDefault();
-        openCocktailModal(cockBtn.dataset.openCocktail);
+        openCocktailModal(cockBtn.dataset.openCocktail,{origin:cockBtn});
         return;
       }
 
@@ -1510,10 +1537,9 @@ function renderQuickPicker() {
 
     // 2. Step-by-step Interactive Glass Pouring SVG
     function buildStepAwareGlassSVG(c, curStep, totalSteps) {
-      const baseHtml = buildAnimatedGlassSVG(c, curStep === totalSteps);
-      const ratio = Math.max(0.22, Math.min(1, curStep / Math.max(1, totalSteps)));
-      let out = baseHtml.replace(/stroke="#1A1816"/g, 'stroke="#1A1816" class="svg-glass-stroke"');
-      out = out.replace('class="pour-rise"', `class="pour-rise" style="transform:scaleY(${ratio.toFixed(2)});"`);
+      const ratio = Math.min(1, curStep / Math.max(1, totalSteps));
+      let out = buildAnimatedGlassSVG(c,curStep===totalSteps,false,ratio)
+        .replace(/stroke="#1A1816"/g,'stroke="#1A1816" class="svg-glass-stroke"');
       out = out.replace(
         '<span>Повторить налив ↻</span>',
         `<span>Шаг ${curStep} из ${totalSteps} · сначала ↻</span>`
@@ -1688,7 +1714,7 @@ function renderQuickPicker() {
     function applySpeakeasyTheme(isDark, rerender) {
       document.documentElement.classList.toggle('speakeasy-mode', isDark);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#101412' : '#fbf8f3');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#09130f' : '#f8f4ec');
       document.getElementById('themeToggleBtn').setAttribute('aria-pressed', String(isDark));
       setAmbientAccent(state.view === 'detail' && state.activeLiqueurId ? (getLiqueur(state.activeLiqueurId)?.accent || null) : null);
       if (rerender) {
@@ -2018,6 +2044,14 @@ function renderQuickPicker() {
           <button type="button" id="closeBartenderBtn" aria-label="Закрыть режим бармена" class="w-11 h-11 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center text-xl">✕</button>
         </div>
 
+        <div class="live-pour" id="livePour" style="--flame:${recipeLight(c)}">
+          ${buildAnimatedGlassSVG(c,true,true)}
+          <div>
+            <p class="kicker">В бокале</p>
+            <output id="btMeasure" aria-live="polite"></output>
+            <p id="btProgress"></p>
+          </div>
+        </div>
         <!-- Timer Box -->
         <div class="bar-timer">
           <div class="text-center sm:text-left">
@@ -2065,6 +2099,7 @@ function renderQuickPicker() {
       document.getElementById('closeBartenderBtn').onclick = () => {
         stopBartenderTimer();
         modal.classList.add('hidden'); modal.classList.remove('flex');
+        document.getElementById('openBartenderModeBtn')?.focus({preventScroll:true});
       };
       document.querySelectorAll('[data-bt-preset]').forEach(b => {
         b.onclick = () => {
@@ -2103,12 +2138,14 @@ function renderQuickPicker() {
           }, 1000);
         }
       };
+      const updateDrink=bindLivePour(body,c,servings);
       body.querySelectorAll('[data-bt-ing]').forEach(btn => {
         btn.onclick = () => {
           btn.setAttribute('aria-pressed',String(btn.getAttribute('aria-pressed')!=='true'));
           btn.classList.toggle('opacity-45');
           btn.classList.toggle('line-through');
           btn.classList.toggle('border-[#6ED4B0]');
+          updateDrink(btn.getAttribute('aria-pressed')==='true');
         };
       });
 

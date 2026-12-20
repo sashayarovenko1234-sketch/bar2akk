@@ -1,8 +1,10 @@
 // ==================== LIQUEUR & SPIRITS ATLAS — 3D STUDIO & GLSL SHADERS (js/three-studio.js) ====================
 // ==================== REALISTIC PROCEDURAL 3D BOTTLES (THREE.JS) ====================
 import * as THREE from './vendor/three.module.min.js';
+import { buildPhotoBottle } from './bottle-profiles.js?v=38';
 export { initThreeBottle, destroyThree };
 
+    let threeCtx = null;
     let threeInitTimer = null;
 
     let pendingThreeLiqueur = null;
@@ -1306,7 +1308,7 @@ export { initThreeBottle, destroyThree };
       return { amb: 0xffffff, ambI: 0.85, key: 0xfff6ea, keyI: 2.15, fill: 0xeef4ff, fillI: 1.15, rim: 0xffffff, rimI: 1.65, bloom: 0.20 };
     }
 
-    function initThreeBottle(l) {
+    function initThreeBottle(l,photo) {
       const container = document.getElementById('threeContainer');
       const T = typeof THREE !== 'undefined' ? THREE : null;
       if (!container) return;
@@ -1329,6 +1331,7 @@ export { initThreeBottle, destroyThree };
         const setBtnState = (el, active) => {
           if (!el) return;
           el.className = `px-2.5 py-1 rounded-full text-[11px] font-medium border transition-colors ${active ? activeCls : idleCls}`;
+          el.setAttribute('aria-pressed',String(active));
         };
         setBtnState(fxBar.querySelector('#threeCausticsBtn'), threeCausticsEnabled);
         setBtnState(fxBar.querySelector('#threeFrostBtn'), threeFrostEnabled);
@@ -1346,10 +1349,10 @@ export { initThreeBottle, destroyThree };
           wrap.appendChild(fxBar);
         }
         fxBar.innerHTML = `
-          <button type="button" id="threeCausticsBtn">✨ Каустика</button>
-          <button type="button" id="threeFrostBtn">❄ Иней / капли</button>
+          <button type="button" id="threeCausticsBtn">Блики</button>
+          <button type="button" id="threeFrostBtn">Иней</button>
           <button type="button" data-three-light="studio">Студия</button>
-          <button type="button" data-three-light="bar">Неон-бар</button>
+          <button type="button" data-three-light="bar">Бар</button>
           <button type="button" data-three-light="sunset">Закат</button>`;
         syncFxButtons();
 
@@ -1377,10 +1380,11 @@ export { initThreeBottle, destroyThree };
       const w = container.clientWidth || 340;
       const h = container.clientHeight || 360;
       const scene = new THREE.Scene();
-      const getSceneBgHex = (darkFlag, mode) => darkFlag ? 0x181512 : (mode === 'sunset' ? 0xf6ebe0 : 0xf4eee4);
+      const getSceneBgHex = (darkFlag, mode) => darkFlag ? (mode==='sunset'?0x271b14:mode==='bar'?0x08121e:0x0b1913) : (mode === 'sunset' ? 0xf6ebe0 : 0xf4eee4);
       scene.background = new THREE.Color(getSceneBgHex(document.documentElement.classList.contains('speakeasy-mode') || threeLightMode === 'bar', threeLightMode));
       const camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 100);
-      camera.position.set(0, 0.22, 6.1);
+      const initialZoom=6.45;
+      camera.position.set(0, 0.1, initialZoom);
 
       const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
       renderer.setSize(w, h);
@@ -1407,7 +1411,9 @@ export { initThreeBottle, destroyThree };
       backRim.position.set(0, 4, -6);
       scene.add(backRim);
 
-      const bottleGroup = buildBottleMeshGroup(l, envRT.texture);
+      const bottleGroup = l.bottlePhotoSource
+        ? buildPhotoBottle(l,photo,envRT.texture)
+        : buildBottleMeshGroup(l, envRT.texture);
 
       // Classify meshes, upgrade liquids to GLSL Beer-Lambert shader, and assign explicit renderOrder
       const liquidMeshes = [];
@@ -1523,13 +1529,14 @@ export { initThreeBottle, destroyThree };
       let isDragging = false;
       let prevX = 0, prevY = 0;
       let targetRotY = 0.22, targetRotX = 0.05;
-      let targetZoom = 6.1;
-      let autoSpin = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      let targetZoom = initialZoom;
+      const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
+      let autoSpin = !motion.matches;
       let pinchStartDist = 0;
-      let pinchStartZoom = 6.1;
+      let pinchStartZoom = initialZoom;
 
       const onPointerDown = e => {
-        if (e.pointerType === 'touch' && !e.isPrimary) return;
+        if (!e.isPrimary || e.button !== 0) return;
         isDragging = true;
         autoSpin = false;
         prevX = e.clientX;
@@ -1577,12 +1584,24 @@ export { initThreeBottle, destroyThree };
       };
 
       const dom = renderer.domElement;
+      dom.tabIndex=0;
+      dom.setAttribute('aria-label',l.shortName+' · 3D-модель. Стрелки поворачивают бутылку.');
+      const onKey=e=>{
+        if(!['ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.key))return;
+        e.preventDefault();
+        autoSpin=false;
+        syncSpinBtn();
+        if(e.key==='ArrowLeft'||e.key==='ArrowRight')targetRotY+=e.key==='ArrowLeft'?-.32:.32;
+        else targetRotX=Math.max(-.45,Math.min(.45,targetRotX+(e.key==='ArrowUp'?-.1:.1)));
+      };
+      dom.addEventListener('keydown',onKey);
       dom.addEventListener('pointerdown', onPointerDown);
       dom.addEventListener('wheel', onWheel, { passive: false });
       dom.addEventListener('touchstart', onTouchStart, { passive: true });
       dom.addEventListener('touchmove', onTouchMove, { passive: false });
       window.addEventListener('pointermove', onPointerMove);
       window.addEventListener('pointerup', onPointerUp);
+      window.addEventListener('pointercancel', onPointerUp);
       window.addEventListener('resize', onResize);
 
       const zoomInBtn = document.getElementById('threeZoomIn');
@@ -1592,16 +1611,16 @@ export { initThreeBottle, destroyThree };
 
       function syncSpinBtn() {
         if (!spinBtn) return;
-        spinBtn.classList.toggle('bg-[#1A1816]', autoSpin);
-        spinBtn.classList.toggle('text-white', autoSpin);
-        spinBtn.classList.toggle('bg-white/90', !autoSpin);
+        spinBtn.setAttribute('aria-pressed',String(autoSpin));
       }
       syncSpinBtn();
 
       if (zoomInBtn) zoomInBtn.onclick = () => { targetZoom = Math.max(3.8, targetZoom - 0.6); };
       if (zoomOutBtn) zoomOutBtn.onclick = () => { targetZoom = Math.min(8.2, targetZoom + 0.6); };
       if (spinBtn) spinBtn.onclick = () => { autoSpin = !autoSpin; syncSpinBtn(); };
-      if (resetBtn) resetBtn.onclick = () => { targetRotY = 0.22; targetRotX = 0.05; targetZoom = 6.1; autoSpin = true; syncSpinBtn(); };
+      if (resetBtn) resetBtn.onclick = () => { targetRotY = 0; targetRotX = 0; targetZoom = initialZoom; autoSpin = false; syncSpinBtn(); };
+      const onMotion=()=>{if(motion.matches){autoSpin=false;syncSpinBtn();}};
+      motion.addEventListener('change',onMotion);
 
       // Pause 3D rendering automatically when scrolled out of view or tab is hidden (saves iPhone battery)
       let isInViewport = true;
@@ -1614,13 +1633,18 @@ export { initThreeBottle, destroyThree };
       }
 
       const cleanup = () => {
+        motion.removeEventListener('change',onMotion);
+        dom.removeEventListener('keydown',onKey);
         dom.removeEventListener('pointerdown', onPointerDown);
         dom.removeEventListener('wheel', onWheel);
         dom.removeEventListener('touchstart', onTouchStart);
         dom.removeEventListener('touchmove', onTouchMove);
         window.removeEventListener('pointermove', onPointerMove);
         window.removeEventListener('pointerup', onPointerUp);
+        window.removeEventListener('pointercancel', onPointerUp);
         window.removeEventListener('resize', onResize);
+        [zoomInBtn,zoomOutBtn,spinBtn,resetBtn].forEach(b=>{if(b)b.onclick=null;});
+        wrap.querySelector('#threeFxBar')?.remove();
       };
 
       threeCtx = { renderer, composer, scene, envRT, raf: 0, cleanup, io, updateFX };
@@ -1628,16 +1652,20 @@ export { initThreeBottle, destroyThree };
       let prevRotY = targetRotY;
       let wobbleVel = 0;
       let wobbleAngle = 0;
+      let lastFrame=performance.now();
       function animate() {
         if (!threeCtx) return;
         threeCtx.raf = requestAnimationFrame(animate);
         if (document.hidden || !isInViewport) return;
 
-        if (autoSpin) targetRotY += 0.007;
-        const dy = (targetRotY - bottleGroup.rotation.y) * 0.1;
+        const now=performance.now(),dt=Math.min(50,now-lastFrame);
+        lastFrame=now;
+        if (autoSpin) targetRotY += dt*.00032;
+        const ease=motion.matches ? 1 : 1-Math.exp(-dt/105);
+        const dy = (targetRotY - bottleGroup.rotation.y) * ease;
         bottleGroup.rotation.y += dy;
-        bottleGroup.rotation.x += (targetRotX - bottleGroup.rotation.x) * 0.1;
-        camera.position.z += (targetZoom - camera.position.z) * 0.12;
+        bottleGroup.rotation.x += (targetRotX - bottleGroup.rotation.x) * ease;
+        camera.position.z += (targetZoom - camera.position.z) * ease;
 
         // Spring-damped liquid slosh physics when spinning bottle
         const angularAccel = (bottleGroup.rotation.y - prevRotY);
@@ -1645,7 +1673,8 @@ export { initThreeBottle, destroyThree };
         wobbleVel += (-angularAccel * 1.45 - wobbleAngle * 0.14);
         wobbleVel *= 0.86;
         wobbleAngle = Math.max(-0.14, Math.min(0.14, wobbleAngle + wobbleVel));
-        const tSec = performance.now() * 0.001;
+        if(motion.matches)wobbleAngle=wobbleVel=0;
+        const tSec = motion.matches ? 0 : now * 0.001;
         for (let i = 0; i < liquidMeshes.length; i++) {
           liquidMeshes[i].rotation.z = wobbleAngle * 0.55;
         }

@@ -8,28 +8,29 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="LIQUEUR ATLAS" />
-  <meta name="theme-color" content="#101412" />
+  <meta name="theme-color" content="#09130f" />
   <meta name="description" content="Интерактивная энциклопедия 30 напитков и 300 коктейлей с фото бутылок, гостевой барной картой, режимом бармена и ценами Владивостока." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="LIQUEUR & SPIRITS ATLAS — Интерактивная энциклопедия и бар" />
   <meta property="og:description" content="30 напитков, 300 рецептов коктейлей, реальные фото бутылок, режим бармена и персональный домашний бар." />
-  <link rel="canonical" href="https://sashayarovenko1234-sketch.github.io/13-06/" />
-  <meta property="og:url" content="https://sashayarovenko1234-sketch.github.io/13-06/" />
-  <meta property="og:image" content="https://sashayarovenko1234-sketch.github.io/13-06/assets/bottle_jagermeister.webp" />
-  <meta property="og:image:alt" content="Бутылка Jägermeister" />
-  <meta name="twitter:image" content="https://sashayarovenko1234-sketch.github.io/13-06/assets/bottle_jagermeister.webp" />
-  <meta name="twitter:card" content="summary" />
+  <link rel="canonical" href="https://sashayarovenko1234-sketch.github.io/bar2akk/" />
+  <meta property="og:url" content="https://sashayarovenko1234-sketch.github.io/bar2akk/" />
+  <meta property="og:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/cocktails/atlas-kahlua-03.webp" />
+  <meta property="og:image:alt" content="Café Tonic в вечернем баре" />
+  <meta name="twitter:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/cocktails/atlas-kahlua-03.webp" />
+  <meta name="twitter:card" content="summary_large_image" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/apple-touch-icon.png" />
   <link rel="manifest" href="./manifest.json" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='32' fill='%231A1816'/%3E%3Ctext x='32' y='43' text-anchor='middle' font-family='Georgia,serif' font-size='34' fill='%23FAF7F2'%3EL%3C/text%3E%3C/svg%3E" />
-  <link rel="preload" href="./assets/atlas-lounge.webp" as="image">
+  <link rel="preload" href="./assets/cocktails/atlas-kahlua-03.webp" as="image" fetchpriority="high">
   <link rel="preload" href="./assets/fonts/manrope.woff" as="font" type="font/woff" crossorigin>
   <script defer src="./js/vendor/gsap-3.13.0.min.js"></script>
   <script defer src="./js/vendor/chart-4.4.1.min.js"></script>
   <script defer src="./js/vendor/atlas-icons.min.js"></script>
   <link rel="stylesheet" href="./css/styles.css?v=35" />
   <link rel="stylesheet" href="./css/night.css?v=35">
-  <link rel="stylesheet" href="./css/lounge.css?v=37">
+  <link rel="stylesheet" href="./css/lounge.css?v=38">
+  <link rel="stylesheet" href="./css/salon.css?v=38">
 </head>
 <body class="antialiased selection:bg-[#E5DDD0] selection:text-[#1A1816]">
   <canvas id="webglAmbientCanvas" aria-hidden="true"></canvas>
@@ -74,8 +75,9 @@
 
     <!-- ==================== SECTION 1: HOME ==================== -->
     <section id="view-home" class="view-section active space-y-10 sm:space-y-14">
-      <section id="showcase" aria-label="Выбор атласа" aria-roledescription="Карусель" tabindex="0">
+      <section id="showcase" aria-label="Коктейли и напитки вечера" aria-roledescription="Карусель" tabindex="0">
         <div class="scene" aria-hidden="true"></div>
+        <div class="cover-light" aria-hidden="true"></div>
         <div id="coverSlide" aria-live="polite" aria-atomic="true"></div>
         <div class="slide-controls">
           <button type="button" data-slide="-1" aria-label="Предыдущий напиток"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
@@ -83,7 +85,7 @@
           <button type="button" data-slide="1" aria-label="Следующий напиток"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
       </section>
-      <label class="night-search"><i data-lucide="search"></i><input id="discover" type="search" aria-label="Поиск по атласу" placeholder="Напиток, коктейль или ингредиент"></label>
+      <label class="night-search"><i data-lucide="search"></i><input id="discover" type="search" aria-label="Поиск по атласу" placeholder="Найти напиток, коктейль или ингредиент"></label>
       <div id="matches" hidden></div>
       <div id="home-collection" class="space-y-4" aria-labelledby="homeCollectionTitle">
         <div class="collection-heading"><h2 id="homeCollectionTitle" tabindex="-1" class="font-serif-ed text-3xl sm:text-4xl font-semibold">Коллекция</h2><button id="allDrinks">Все 30 <svg width="20" height="16" viewBox="0 0 20 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button></div>
@@ -91,11 +93,13 @@
         <div id="homeLiqueurGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       </div>
 
-      <button type="button" class="night-cover" data-open-cocktail="negroni-classic">
-        <span class="kicker">Классика бара</span>
-        <span class="cover-title font-serif-ed">Negroni</span>
-        <span class="cover-link">Рецепт <i data-lucide="arrow-up-right"></i></span>
-      </button>
+      <section id="houseSelection" aria-labelledby="eveningTitle">
+        <div class="collection-heading">
+          <h2 class="section-title font-serif-ed" id="eveningTitle">Коктейльная карта</h2>
+          <button type="button" data-nav="cocktails">Все 300 <span aria-hidden="true">→</span></button>
+        </div>
+        <div id="houseRecipes"></div>
+      </section>
       <div id="homePicks"></div>
       <button id="homeShelf" data-nav="mybar" class="bar-shelf-stage"></button>
       <!-- Quick Editorial Cards -->
@@ -848,9 +852,10 @@
     </div>
   </div>
 
-  <script src="./js/app.js?v=37"></script>
-  <script src="./js/bar-tools.js?v=37"></script>
+  <script src="./js/app.js?v=38"></script>
+  <script src="./js/bar-tools.js?v=38"></script>
   <script src="./js/night.js?v=35"></script>
-  <script src="./js/lounge.js?v=37"></script>
+  <script src="./js/lounge.js?v=38"></script>
+  <script src="./js/salon.js?v=38"></script>
 </body>
 </html>

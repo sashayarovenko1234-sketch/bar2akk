@@ -4,8 +4,8 @@
   "description": "30 напитков и 300 рецептов коктейлей: мобильный атлас, сравнение и домашний бар.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#101412",
-  "theme_color": "#101412",
+  "background_color": "#09130f",
+  "theme_color": "#09130f",
   "lang": "ru",
   "icons": [
     {
