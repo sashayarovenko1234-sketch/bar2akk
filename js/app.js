@@ -636,8 +636,8 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         toggle.disabled = true;
         try {
           const bottlePhoto=photo.querySelector('img');
-          bottleStudio = await import('./three-studio.js?v=41');
-          if (l.bottlePhotoSource) await bottlePhoto.decode();
+          bottleStudio = await import('./three-studio.js?v=42');
+          await bottlePhoto.decode();
           if (!toggle.isConnected || state.view !== 'detail') return;
           panel.hidden = false;
           bottleStudio.initThreeBottle(l,bottlePhoto);

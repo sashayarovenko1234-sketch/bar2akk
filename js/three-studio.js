@@ -1,7 +1,8 @@
 // ==================== LIQUEUR & SPIRITS ATLAS — 3D STUDIO & GLSL SHADERS (js/three-studio.js) ====================
 // ==================== REALISTIC PROCEDURAL 3D BOTTLES (THREE.JS) ====================
 import * as THREE from './vendor/three.module.min.js';
-import { buildPhotoBottle } from './bottle-profiles.js?v=41';
+import { buildPhotoBottle } from './bottle-profiles.js?v=42';
+import { canvasStudio } from './canvas-studio.js?v=42';
 export { initThreeBottle, destroyThree };
 
     let threeCtx = null;
@@ -1093,7 +1094,7 @@ export { initThreeBottle, destroyThree };
           }
         `,
         fragmentShader: `
-          precision mediump float;
+          precision highp float;
           varying vec2 vUv;
           uniform float uTime;
           uniform float uRot;
@@ -1107,7 +1108,7 @@ export { initThreeBottle, destroyThree };
             if (r > 1.0) discard;
 
             // Soft contact shadow directly under bottle base
-            float shadow = smoothstep(0.68, 0.06, r) * mix(0.32, 0.55, uDark);
+            float shadow = (1.0 - smoothstep(0.06, 0.68, r)) * mix(0.32, 0.55, uDark);
 
             // Animated optical refractive caustics ring projected around bottle base
             float angle = atan(p.y, p.x) + uRot * 1.15;
@@ -1121,7 +1122,7 @@ export { initThreeBottle, destroyThree };
             vec3 shadowCol = mix(vec3(0.10, 0.09, 0.08), vec3(0.02, 0.02, 0.02), uDark);
 
             vec3 finalCol = mix(shadowCol, causticTint, clamp(caustic * 2.2, 0.0, 1.0));
-            float finalAlpha = clamp(shadow + caustic * mix(0.62, 0.92, uDark), 0.0, 0.92) * smoothstep(1.0, 0.65, r);
+            float finalAlpha = clamp(shadow + caustic * mix(0.62, 0.92, uDark), 0.0, 0.92) * (1.0 - smoothstep(0.65, 1.0, r));
             gl_FragColor = vec4(finalCol, finalAlpha);
           }
         `
@@ -1170,7 +1171,7 @@ export { initThreeBottle, destroyThree };
           }
         `,
         fragmentShader: `
-          precision mediump float;
+          precision highp float;
           uniform float uTime;
           uniform float uTop;
           uniform float uBottom;
@@ -1231,7 +1232,7 @@ export { initThreeBottle, destroyThree };
           }
         `,
         fragmentShader: `
-          precision mediump float;
+          precision highp float;
           uniform vec3 uRimColor;
           uniform float uIntensity;
           varying vec3 vN;
@@ -1267,7 +1268,7 @@ export { initThreeBottle, destroyThree };
           }
         `,
         fragmentShader: `
-          precision mediump float;
+          precision highp float;
           uniform float uTime;
           uniform float uFrost;
           uniform vec3 uLightDir;
@@ -1295,7 +1296,7 @@ export { initThreeBottle, destroyThree };
             vec2 mGrid = fract(uv * 5.0) - 0.5;
             vec2 mId = floor(uv * 5.0);
             float mRnd = hash21(mId);
-            float microDrop = smoothstep(0.32, 0.08, length(mGrid - (vec2(mRnd, fract(mRnd * 17.3)) - 0.5) * 0.45));
+            float microDrop = (1.0 - smoothstep(0.08, 0.32, length(mGrid - (vec2(mRnd, fract(mRnd * 17.3)) - 0.5) * 0.45)));
 
             // Layer 2: Slowly trickling larger condensation beads
             vec2 dropUv = uv * vec2(1.4, 0.75);
@@ -1307,7 +1308,7 @@ export { initThreeBottle, destroyThree };
             float dropRnd = hash21(tId);
             float wobbleX = sin(trickleY * 2.5 + dropRnd * 6.28) * 0.14;
             vec2 dPos = vec2(tF.x - wobbleX, tF.y * 1.45);
-            float mainDrop = smoothstep(0.24, 0.05, length(dPos)) * step(0.42, dropRnd);
+            float mainDrop = (1.0 - smoothstep(0.05, 0.24, length(dPos))) * step(0.42, dropRnd);
 
             // Specular highlight on droplet dome + frosted rim
             float fresnel = pow(1.0 - clamp(dot(N, V), 0.0, 1.0), 2.4);
@@ -1444,16 +1445,23 @@ export { initThreeBottle, destroyThree };
       const initialZoom=6.45;
       camera.position.set(0, 0.1, initialZoom);
 
-      const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true, powerPreference: 'high-performance' });
-      renderer.setSize(w, h);
-      renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
-      if (THREE.SRGBColorSpace) renderer.outputColorSpace = THREE.SRGBColorSpace;
+      const canvas=document.createElement('canvas');
+      const options={antialias:true,alpha:true,powerPreference:'high-performance'};
+      const gl=canvas.getContext('webgl2',options);
+      const renderer=gl ? new THREE.WebGLRenderer({...options,context:gl,canvas}) : canvasStudio();
+      renderer.setSize(w,h);
+      if(gl){
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1,2));
+        renderer.toneMapping=THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure=1.05;
+        renderer.outputColorSpace=THREE.SRGBColorSpace;
+      }
       container.appendChild(renderer.domElement);
+      const note=wrap.querySelector('p');
+      note.textContent=(gl?'':'Облегчённая 3D-модель. ')+'Поверните модель пальцем или стрелками на клавиатуре.';
 
-      const envRT = createStudioEnv(renderer);
-      scene.environment = envRT.texture;
+      const envRT=gl ? createStudioEnv(renderer) : null;
+      scene.environment=envRT?.texture || null;
 
       // Dynamic 3-point studio / bar / sunset lighting (updated live without recreating WebGL)
       const lightCfg = getThreeLightPreset(threeLightMode);
@@ -1472,8 +1480,8 @@ export { initThreeBottle, destroyThree };
       bounce.position.set(-.35,-1.1,-1.25);
       scene.add(bounce);
 
-      const bottleGroup = l.bottlePhotoSource
-        ? buildPhotoBottle(l,photo,envRT.texture)
+      const bottleGroup = !gl || l.bottlePhotoSource
+        ? buildPhotoBottle(l,photo,scene.environment)
         : buildBottleMeshGroup(l, envRT.texture);
 
       // Classify meshes, upgrade liquids to GLSL Beer-Lambert shader, and assign explicit renderOrder
@@ -1525,13 +1533,13 @@ export { initThreeBottle, destroyThree };
         frostShells.push(frostShell);
       });
       scene.add(bottleGroup);
-      tryLoadExternalGlb(l, envRT.texture, bottleGroup);
+      if(gl)tryLoadExternalGlb(l,envRT.texture,bottleGroup);
 
       // Postprocessing: EffectComposer + UnrealBloomPass + OutputPass (when r164 addons are loaded)
       let composer = null;
       let bloomPass = null;
       const addons = window.__THREE_ADDONS__;
-      if (addons && addons.EffectComposer && addons.RenderPass && addons.UnrealBloomPass) {
+      if (gl && addons && addons.EffectComposer && addons.RenderPass && addons.UnrealBloomPass) {
         try {
           composer = new addons.EffectComposer(renderer);
           composer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1587,10 +1595,10 @@ export { initThreeBottle, destroyThree };
 
       let isDragging = false;
       let prevX = 0, prevY = 0;
-      let targetRotY = 0.22, targetRotX = 0.05;
+      let targetRotY = gl ? 0.22 : 0, targetRotX = gl ? 0.05 : 0;
       let targetZoom = initialZoom;
       const motion=window.matchMedia('(prefers-reduced-motion: reduce)');
-      let autoSpin = !motion.matches;
+      let autoSpin = Boolean(gl) && !motion.matches;
       let pinchStartDist = 0;
       let pinchStartZoom = initialZoom;
 
@@ -1752,7 +1760,9 @@ export { initThreeBottle, destroyThree };
           causticsDisc.material.uniforms.uRot.value = bottleGroup.rotation.y;
         }
 
-        if (composer) {
+        if (!gl) {
+          renderer.render(scene,camera,bottleGroup,threeLightMode,threeCausticsEnabled,threeFrostEnabled,now);
+        } else if (composer) {
           composer.render();
         } else {
           renderer.render(scene, camera);

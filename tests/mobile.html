@@ -39,8 +39,8 @@ th,td{font-weight:400;padding:4px;border-bottom:1px solid #324038}
 <table><thead><tr><th>Экран</th><th>375 × 812</th><th>430 × 932</th></tr></thead><tbody></tbody></table>
 </details>
 <div class="pair">
-<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../?edition=41#home"></iframe></article>
-<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../?edition=41#home"></iframe></article>
+<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../?edition=42#home"></iframe></article>
+<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../?edition=42#home"></iframe></article>
 </div>
 </main>
 <script>
@@ -52,6 +52,7 @@ const cases=[
   ['Умный бар','smart','#smartGrid article'],
   ['Напитки','catalog','#catalogGrid article'],
   ['Карточка напитка','liqueur/cointreau','#detailContent .profile-fold'],
+  ['Студия 3D','liqueur/cointreau','#threeContainer canvas','#studioToggle'],
   ['Коктейли','cocktails','#cocktailsGrid article'],
   ['Фильтры','cocktails','#recipeFilters','#filterSwitch'],
   ['Рецепт','cocktail/margarita','#cocktailModal .recipe-lead'],
@@ -78,7 +79,7 @@ cases.forEach(([label],i)=>picker.add(new Option(label,i)));
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function show(frame,[label,hash,selector,action]){
   // Use a clean page per test so dialogs, scroll and selection do not leak between cases.
-  const path=new URL('../?edition=41',location.href);
+  const path=new URL('../?edition=42',location.href);
   path.hash=hash;
   const load=url=>new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('timeout')),15000);
@@ -93,6 +94,9 @@ async function show(frame,[label,hash,selector,action]){
   // Header buttons exist before the catalog arrives. Wait for the first rendered card too.
   for(let i=0;i<90&&(!query('#houseRecipes article')||!visible(query(action||selector)));i++)await delay(60);
   if(action)query(action)?.click();
+  if(selector==='#threeContainer canvas'){
+    for(let i=0;i<100&&!visible(query(selector));i++)await delay(60);
+  }
   await Promise.race([doc.fonts.ready,delay(2500)]);
   await delay(460);
   const target=query(selector),width=doc.documentElement.clientWidth;

@@ -26,17 +26,26 @@ function measure(image,id) {
     while(left<w && rgba[start+4*left+3]<120)left++;
     if(axis)right=2*axis-left;
     else while(right>left && rgba[start+4*right+3]<120)right--;
+    // The white side panels on the Espolòn packshot are part of the
+    // backdrop. Bound the clear shoulder by its actual width.
+    if(id==='espolon-blanco'){
+      const v=y/h;
+      if(v<.21||v>.78)continue;
+      const radius=w*(v<.324 ? .065:v<.42 ? .065+(v-.324)*1.01:.162);
+      left=Math.max(left,Math.round(w*.5-radius));
+      right=Math.min(right,Math.round(w*.5+radius));
+    }
     if(right-left<6)continue;
     rows.push({y,center:(left+right)/2,radius:(right-left)/2});
   }
-  if(rows.length<h*.6)throw new Error('Bottle outline unavailable');
+  if(rows.length<h*.42)throw new Error('Bottle outline unavailable');
   return {rows,rgba,w};
 }
 
 export function buildPhotoBottle(l,image,envMap) {
   const {rows,rgba,w}=measure(image,l.id);
   const h=rows.length,segments=72,texWidth=segments*10;
-  const tint=glassTints[l.id]??0x60381d;
+  const tint=glassTints[l.id]??(parseInt(l.accent?.slice(1),16)||0x60381d);
   const rear=[tint>>16,(tint>>8)&255,tint&255];
   const canvas=document.createElement('canvas');
   canvas.width=texWidth; canvas.height=h;
@@ -46,7 +55,7 @@ export function buildPhotoBottle(l,image,envMap) {
   const mw=texWidth/4,mh=Math.ceil(h/4);
   const surface=new Uint8Array(mw*mh*4);
   const ramp=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
-  const square=l.id==='disaronno',faceted=l.id==='st-germain';
+  const square=/^(disaronno|cointreau|jim-beam-.*|beefeater-gin|jagermeister|jack-daniels)$/.test(l.id),faceted=l.id==='st-germain';
   const power=square?7:2;
   // Keep the square shoulders and the facets of the two decanters.
   function ring(t) {

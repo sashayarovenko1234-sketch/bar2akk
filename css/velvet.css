@@ -60,6 +60,7 @@ html.speakeasy-mode #atlasHeader {
 #showcase .cover-copy h1 {font-size:min(calc(var(--size)*.87),106px);line-height:1;letter-spacing:-.046em;margin:.19em 0 .16em;font-weight:500}
 #showcase .cover-notes {font-size:clamp(15px,1.52vw,19px);font-weight:450;letter-spacing:.004em;color:#f5eee2}
 #showcase .cover-facts {margin-top:11px;color:#edcf9f;font-variant-numeric:tabular-nums;font-weight:550}
+.recipe-link-text {font-weight:inherit}
 .cover-cta {display:inline-flex;gap:12px;align-items:center;margin-top:25px;vertical-align:bottom}
 #showcase .cover-link-main {margin:0;min-height:48px;color:#122019;background:var(--foil);box-shadow:inset 0 1px 1px #fff5dc,0 4px 20px -8px #d8a14e77;text-shadow:none}
 #showcase .cover-more {vertical-align:bottom}
@@ -99,7 +100,7 @@ html.speakeasy-mode #atlasHeader {
   #showcase .cover-frame :is(.recipe-heart,.save-drink) {top:auto;bottom:3.6%;right:3.8%}
   #showcase .slide-controls {bottom:3.6%;gap:10px}
   #showcase #slideCount i {width:47px}
-  #showcase .tilt-switch {bottom:auto;top:3.6%;left:auto;right:3.8%}
+  #showcase .tilt-switch {bottom:3.6%;top:auto;left:calc(var(--inset) + 209px);right:auto;width:44px;height:44px}
 }
 @media(max-width:480px) {
   #showcase .cover-link-main span {display:none}
@@ -107,6 +108,9 @@ html.speakeasy-mode #atlasHeader {
 }
 @media(max-width:355px) {
   #showcase .cover-link-main {padding-inline:11px}
+  #showcase .slide-controls {gap:6px}
+  #showcase #slideCount i {width:33px}
+  #showcase .tilt-switch {left:calc(var(--inset) + 180px)}
   #showcase .cover-copy .kicker:before {display:none}
   #showcase .cover-copy h1 {font-size:var(--size)}
 }

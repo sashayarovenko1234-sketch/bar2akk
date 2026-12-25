@@ -63,7 +63,7 @@ function drawCover(index,direction) {
         <h1 class="font-serif-ed" style="--size:${size}vw">${title}</h1>
         <p class="cover-notes">${item.notes}</p>
         <p class="cover-facts">${facts}</p>
-        <div class="cover-cta"><a class="cover-link-main" href="${link}" ${action}="${item.id}">${drink?'О напитке':'<span>Открыть </span>рецепт'} ${arrowUp}</a>
+        <div class="cover-cta"><a class="cover-link-main" href="${link}" ${action}="${item.id}">${drink?'О напитке':'<b class="recipe-link-text"><span>Открыть </span>рецепт</b>'} ${arrowUp}</a>
         ${recipe?`<button type="button" class="watch-recipe" data-watch="${recipe.id}" aria-label="Смотреть приготовление · ${title}">${Pour.icon('play')}</button>`:''}</div>
         ${drink?`<button class="cover-more" data-recipes="${item.id}">Коктейли</button>`:''}
       </div>
