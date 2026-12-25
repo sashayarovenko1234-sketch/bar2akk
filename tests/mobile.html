@@ -39,8 +39,8 @@ th,td{font-weight:400;padding:4px;border-bottom:1px solid #324038}
 <table><thead><tr><th>Экран</th><th>375 × 812</th><th>430 × 932</th></tr></thead><tbody></tbody></table>
 </details>
 <div class="pair">
-<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../index.html#smart"></iframe></article>
-<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../index.html#smart"></iframe></article>
+<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../?edition=41#home"></iframe></article>
+<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../?edition=41#home"></iframe></article>
 </div>
 </main>
 <script>
@@ -48,13 +48,14 @@ const frames=[...document.querySelectorAll('iframe')];
 const picker=document.querySelector('select'),run=document.querySelector('#run'),result=document.querySelector('#result');
 const report=document.querySelector('#report'),tbody=document.querySelector('tbody');
 const cases=[
-  ['Умный бар','smart','#smartGrid article'],
   ['Главная','home','#coverSlide h1'],
+  ['Умный бар','smart','#smartGrid article'],
   ['Напитки','catalog','#catalogGrid article'],
   ['Карточка напитка','liqueur/cointreau','#detailContent .profile-fold'],
   ['Коктейли','cocktails','#cocktailsGrid article'],
   ['Фильтры','cocktails','#recipeFilters','#filterSwitch'],
   ['Рецепт','cocktail/margarita','#cocktailModal .recipe-lead'],
+  ['Приготовление','cocktail/atlas-kahlua-03','.pour-screen canvas','.pour-preview'],
   ['Замены','cocktail/margarita?swap=1.bols-triple-sec','.swap-panel select','.swap-panel summary'],
   ['Бармен','cocktail/atlas-kahlua-03','#bartenderModalBody [data-bt-ing]','#openBartenderModeBtn'],
   ['Фото','cocktail/negroni-classic','#lightboxModal','#cocktailModal .recipe-photo'],
@@ -77,7 +78,7 @@ cases.forEach(([label],i)=>picker.add(new Option(label,i)));
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function show(frame,[label,hash,selector,action]){
   // Use a clean page per test so dialogs, scroll and selection do not leak between cases.
-  const path=new URL('../index.html',location.href);
+  const path=new URL('../?edition=41',location.href);
   path.hash=hash;
   const load=url=>new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('timeout')),15000);

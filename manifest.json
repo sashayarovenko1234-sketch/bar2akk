@@ -4,18 +4,18 @@
   "description": "30 напитков и 300 рецептов коктейлей: мобильный атлас, сравнение и домашний бар.",
   "start_url": "./index.html",
   "display": "standalone",
-  "background_color": "#09130f",
-  "theme_color": "#09130f",
+  "background_color": "#071612",
+  "theme_color": "#071612",
   "lang": "ru",
   "icons": [
     {
-      "src": "./assets/apple-touch-icon.png",
-      "sizes": "180x180",
+      "src": "./assets/atlas-192.png",
+      "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "./assets/icon-512.png",
+      "src": "./assets/atlas-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"

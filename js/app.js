@@ -256,7 +256,11 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
           const recipe = [...COCKTAILS, ...ARCHIVE_COCKTAILS].find(c => c.id === recipeId);
           const onDrink = state.view === 'detail' && recipe?.mainLiqueur === state.detailId;
           if (!onDrink && state.view !== 'cocktails') navigateTo('cocktails', null, { skipHash: true });
-          if (recipe) openCocktailModal(recipeId, { skipHash: true, swap:new URLSearchParams(query).get('swap') });
+          if (recipe) {
+            const params=new URLSearchParams(query);
+            openCocktailModal(recipeId, { skipHash: true, swap:params.get('swap') });
+            if(params.get('play')==='1')document.querySelector('#cocktailModalBody .pour-preview')?.click();
+          }
           return;
         }
         if (section === 'guest') {
@@ -632,7 +636,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         toggle.disabled = true;
         try {
           const bottlePhoto=photo.querySelector('img');
-          bottleStudio = await import('./three-studio.js?v=38');
+          bottleStudio = await import('./three-studio.js?v=41');
           if (l.bottlePhotoSource) await bottlePhoto.decode();
           if (!toggle.isConnected || state.view !== 'detail') return;
           panel.hidden = false;
@@ -1070,6 +1074,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         return;
       }
       stopRecipeTransition();
+      Pour.stop();
       modal.classList.add('hidden');
       modal.classList.remove('flex');
       if (document.getElementById('bartenderModal').classList.contains('flex')) document.getElementById('closeBartenderBtn')?.click();
@@ -1292,5 +1297,3 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         else if (currentModalCocktailId) closeCocktailModal();
       }
     });
-
-        

@@ -1,7 +1,7 @@
 // ==================== LIQUEUR & SPIRITS ATLAS — 3D STUDIO & GLSL SHADERS (js/three-studio.js) ====================
 // ==================== REALISTIC PROCEDURAL 3D BOTTLES (THREE.JS) ====================
 import * as THREE from './vendor/three.module.min.js';
-import { buildPhotoBottle } from './bottle-profiles.js?v=38';
+import { buildPhotoBottle } from './bottle-profiles.js?v=41';
 export { initThreeBottle, destroyThree };
 
     let threeCtx = null;
@@ -26,6 +26,7 @@ export { initThreeBottle, destroyThree };
       const disposedMats = new Set();
       const disposedTex = new Set();
       if (threeCtx.scene) {
+        if (threeCtx.scene.background?.isTexture) threeCtx.scene.background.dispose();
         threeCtx.scene.traverse(obj => {
           if (obj.geometry && !disposedGeos.has(obj.geometry)) {
             disposedGeos.add(obj.geometry);
@@ -36,7 +37,7 @@ export { initThreeBottle, destroyThree };
             mats.forEach(m => {
               if (!m || disposedMats.has(m)) return;
               disposedMats.add(m);
-              ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap', 'clearcoatNormalMap'].forEach(prop => {
+              ['map', 'bumpMap', 'normalMap', 'roughnessMap', 'metalnessMap', 'alphaMap', 'emissiveMap', 'clearcoatNormalMap', 'clearcoatMap', 'clearcoatRoughnessMap'].forEach(prop => {
                 const t = m[prop];
                 if (t && t !== sharedEnvTex && !disposedTex.has(t)) {
                   disposedTex.add(t);
@@ -74,7 +75,7 @@ export { initThreeBottle, destroyThree };
       }
       const envScene = new THREE.Scene();
       const isDark = document.documentElement.classList.contains('speakeasy-mode');
-      envScene.background = new THREE.Color(isDark ? 0x1a1612 : 0xf2ece2);
+      envScene.background = new THREE.Color(isDark ? 0x092720 : 0xf2ece2);
 
       // Studio softboxes & crisp rim strips for photorealistic glass specular highlights
       const softboxMat1 = new THREE.MeshBasicMaterial({ color: isDark ? 0xffe6bd : 0xffffff });
@@ -111,7 +112,23 @@ export { initThreeBottle, destroyThree };
       panelBack.position.set(0, 1, -8.5);
       envScene.add(panelBack);
 
-      const rt = pmrem.fromScene(envScene, 0.035);
+      // Paired backlights put a warm and a cold edge on the turning glass.
+      // Values over 1 are intentional in the linear HDR environment.
+      for (const [x,y,z,width,height,hex,power] of [
+        [-6,0,-2,.47,13,0xace2d3,3.8],[-5.7,0,-2.8,.22,10,0x77c0b3,2.1],
+        [6,.3,-1.7,.54,14,0xffdb9c,4.2],[5.8,0,-2.6,.18,12,0xffb258,3.2],
+        [-2,1.3,6,.45,8,0xffebdc,1.35],[1,-4,-1,8,3,0xfa9630,.48]
+      ]) {
+        const color = new THREE.Color(hex).multiplyScalar(power);
+        const card = new THREE.Mesh(new THREE.PlaneGeometry(width,height),new THREE.MeshBasicMaterial({color}));
+        card.position.set(x,y,z);
+        card.lookAt(0,0,0);
+        envScene.add(card);
+      }
+      const rt = pmrem.fromScene(envScene, 0.018);
+      const surfaces = new Set();
+      envScene.children.forEach(card => { card.geometry.dispose(); surfaces.add(card.material); });
+      surfaces.forEach(material => material.dispose());
       pmrem.dispose();
       return rt;
     }
@@ -525,9 +542,9 @@ export { initThreeBottle, destroyThree };
       const labelMat = new THREE.MeshStandardMaterial({
         map: labelTex,
         bumpMap: labelBump,
-        bumpScale: 0.012,
-        roughness: 0.36,
-        metalness: 0.14,
+        bumpScale: 0.007,
+        roughness: 0.68,
+        metalness: 0.015,
         envMap: envMap,
         envMapIntensity: 0.95
       });
@@ -540,15 +557,14 @@ export { initThreeBottle, destroyThree };
           roughness: Math.max(0.03, rough * 0.75),
           metalness: 0.0,
           ior: 1.52,
-          thickness: isDarkTinted ? 0.62 : 0.48,
+          thickness: isDarkTinted ? 0.32 : 0.16,
           attenuationColor: new THREE.Color(hex),
-          attenuationDistance: isDarkTinted ? 0.75 : 1.4,
-          clearcoat: 1.0,
-          clearcoatRoughness: 0.03,
-          reflectivity: 1.0,
+          attenuationDistance: isDarkTinted ? 0.44 : 1.8,
+          clearcoat: trans ? 0.48 : 0.25,
+          clearcoatRoughness: 0.038,
           transmission: transVal,
           envMap: envMap,
-          envMapIntensity: 1.65,
+          envMapIntensity: 1.22,
           transparent: false,
           opacity: 1.0
         });
@@ -557,10 +573,12 @@ export { initThreeBottle, destroyThree };
         return mat;
       };
 
-      const makeMetalMat = (hex, rough) => new THREE.MeshStandardMaterial({
+      const makeMetalMat = (hex, rough) => new THREE.MeshPhysicalMaterial({
         color: new THREE.Color(hex),
-        roughness: rough,
-        metalness: 0.82,
+        roughness: Math.max(rough,0.22),
+        metalness: 0.88,
+        clearcoat: 0.26,
+        clearcoatRoughness: 0.2,
         envMap: envMap,
         envMapIntensity: 1.25
       });
@@ -1114,11 +1132,15 @@ export { initThreeBottle, destroyThree };
       return mesh;
     }
 
-    function makeLiquidShaderMaterial(baseColor, accentColor) {
+    function makeLiquidShaderMaterial(baseColor, accentColor, geometry) {
+      geometry.computeBoundingBox();
+      const bounds = geometry.boundingBox;
       return new THREE.ShaderMaterial({
         transparent: false,
         depthWrite: true,
         uniforms: {
+          uTop: { value: bounds.max.y },
+          uBottom: { value: bounds.min.y },
           uTime: { value: 0 },
           uWobbleX: { value: 0 },
           uWobbleZ: { value: 0 },
@@ -1131,12 +1153,13 @@ export { initThreeBottle, destroyThree };
           uniform float uTime;
           uniform float uWobbleX;
           uniform float uWobbleZ;
+          uniform float uTop;
           varying vec3 vNormal;
           varying vec3 vViewPos;
           varying vec3 vLocalPos;
           void main() {
             vec3 pos = position;
-            float topMask = smoothstep(0.12, 0.88, pos.y);
+            float topMask = smoothstep(uTop - 0.4, uTop, pos.y);
             float wave = (sin(pos.x * 8.0 + uTime * 2.5) * cos(pos.z * 8.0 - uTime * 2.1)) * 0.018;
             pos.y += (pos.x * uWobbleX + pos.z * uWobbleZ + wave) * topMask;
             vLocalPos = pos;
@@ -1148,6 +1171,9 @@ export { initThreeBottle, destroyThree };
         `,
         fragmentShader: `
           precision mediump float;
+          uniform float uTime;
+          uniform float uTop;
+          uniform float uBottom;
           uniform vec3 uDeepColor;
           uniform vec3 uMidColor;
           uniform vec3 uRimColor;
@@ -1160,24 +1186,26 @@ export { initThreeBottle, destroyThree };
             vec3 V = normalize(vViewPos);
             vec3 L = normalize(uLightDir);
 
-            // Fresnel + Beer-Lambert backlit translucency (SSS)
-            float ndotv = clamp(dot(N, V), 0.0, 1.0);
-            float fresnel = pow(1.0 - ndotv, 2.35);
-            float backLight = pow(clamp(dot(-L, V), 0.0, 1.0), 3.0) * 0.48;
-            float diff = clamp(dot(N, L), 0.0, 1.0);
-
-            // Vertical depth absorption (darker at base, brighter near top meniscus)
-            float hGrad = clamp((vLocalPos.y + 1.35) / 2.2, 0.0, 1.0);
-            vec3 col = mix(uDeepColor, uMidColor, 0.34 + hGrad * 0.66);
-            col = mix(col, uRimColor, fresnel * 0.68 + backLight * 0.52);
-
-            // Crisp specular liquid highlight + meniscus gleam
-            vec3 H = normalize(L + V);
-            float spec = pow(clamp(dot(N, H), 0.0, 1.0), 52.0);
-            float meniscus = smoothstep(0.70, 0.86, vLocalPos.y) * 0.28;
-            col += vec3(1.0, 0.97, 0.92) * (spec * 0.58 + meniscus + diff * 0.14);
-
-            gl_FragColor = vec4(col, 1.0);
+            // Approximate optical path through a round cross section. Near
+            // the edges a shorter path lets more backlight pass through.
+            float nv = clamp(dot(N,V),0.0,1.0);
+            float fresnel = 0.021 + 0.979*pow(1.0-nv,5.0);
+            vec3 ray = refract(-V,N,1.0/1.35);
+            float height = clamp((vLocalPos.y-uBottom)/max(0.01,uTop-uBottom),0.0,1.0);
+            float thickness = mix(0.13,1.0,nv)*(1.12-0.18*height);
+            vec3 extinction = -log(max(uMidColor,vec3(0.023)));
+            vec3 transmitted = exp(-thickness*extinction);
+            float focus = 0.5+0.5*sin(18.0*ray.x+6.0*ray.z+3.0*height+0.65*sin(uTime*1.6));
+            float caustic = pow(focus,6.0)*(1.0-smoothstep(0.03,0.32,height));
+            float meniscus = 1.0-smoothstep(0.003,0.025,abs(uTop-vLocalPos.y));
+            vec3 H = normalize(L+V);
+            float spec = pow(clamp(dot(N,H),0.0,1.0),96.0);
+            vec3 col = mix(uDeepColor,transmitted,0.57+0.26*height);
+            col += uRimColor*(caustic*0.52+fresnel*0.65+meniscus*0.21);
+            col += vec3(1.0,0.97,0.92)*(spec*0.78+0.035*max(dot(N,L),0.0));
+            gl_FragColor = vec4(col,1.0);
+            #include <tonemapping_fragment>
+            #include <colorspace_fragment>
           }
         `
       });
@@ -1298,6 +1326,35 @@ export { initThreeBottle, destroyThree };
     let threeFrostEnabled = false;
     let threeLightMode = 'studio';
 
+    // A small light sweep behind the bottle in the same colour as its
+    // detail page. Only redrawn when a lighting preset changes.
+    function studioBackdrop(accent) {
+      const canvas=document.createElement('canvas');
+      canvas.width=512;canvas.height=512;
+      const ctx=canvas.getContext('2d');
+      const map=new THREE.CanvasTexture(canvas);
+      map.colorSpace=THREE.SRGBColorSpace;
+      map.generateMipmaps=false;
+      map.minFilter=THREE.LinearFilter;
+      function set(mode,dark) {
+        const base=mode==='sunset'?(dark?'#2a1812':'#ede1cf'):dark?'#041310':'#f6efe3';
+        ctx.fillStyle=base;ctx.fillRect(0,0,512,512);
+        function glow(x,y,w,h,color,alpha){
+          ctx.save();ctx.translate(x,y);ctx.scale(w,h);
+          const grad=ctx.createRadialGradient(0,0,0,0,0,1);
+          grad.addColorStop(0,color);grad.addColorStop(1,base);
+          ctx.fillStyle=grad;ctx.globalAlpha=alpha;
+          ctx.beginPath();ctx.arc(0,0,1,0,Math.PI*2);ctx.fill();ctx.restore();
+        }
+        glow(259,291,300,332,mode==='sunset'?'#ff8b38':accent,mode==='bar' ? .5:.23);
+        glow(142,154,163,340,mode==='bar'?'#4bdfc9':'#ffe9c3',dark ? .13:.34);
+        glow(256,458,198,26,accent,.16);
+        glow(256,450,98,15,'#000000',dark ? .72:.38);
+        map.needsUpdate=true;
+      }
+      return {map,set};
+    }
+
     function getThreeLightPreset(mode) {
       if (mode === 'bar') {
         return { amb: 0xffe4c4, ambI: 0.65, key: 0xffaa44, keyI: 2.6, fill: 0x4f7cff, fillI: 1.65, rim: 0xff6b35, rimI: 2.1, bloom: 0.40 };
@@ -1380,8 +1437,9 @@ export { initThreeBottle, destroyThree };
       const w = container.clientWidth || 340;
       const h = container.clientHeight || 360;
       const scene = new THREE.Scene();
-      const getSceneBgHex = (darkFlag, mode) => darkFlag ? (mode==='sunset'?0x271b14:mode==='bar'?0x08121e:0x0b1913) : (mode === 'sunset' ? 0xf6ebe0 : 0xf4eee4);
-      scene.background = new THREE.Color(getSceneBgHex(document.documentElement.classList.contains('speakeasy-mode') || threeLightMode === 'bar', threeLightMode));
+      const backdrop=studioBackdrop(l.accent || '#c08346');
+      backdrop.set(threeLightMode,document.documentElement.classList.contains('speakeasy-mode')||threeLightMode==='bar');
+      scene.background=backdrop.map;
       const camera = new THREE.PerspectiveCamera(32, w / h, 0.1, 100);
       const initialZoom=6.45;
       camera.position.set(0, 0.1, initialZoom);
@@ -1410,13 +1468,15 @@ export { initThreeBottle, destroyThree };
       const backRim = new THREE.DirectionalLight(lightCfg.rim, lightCfg.rimI);
       backRim.position.set(0, 4, -6);
       scene.add(backRim);
+      const bounce=new THREE.PointLight(l.accent || '#ffbd75',threeLightMode==='bar'?3.1:1.55,3.4,2);
+      bounce.position.set(-.35,-1.1,-1.25);
+      scene.add(bounce);
 
       const bottleGroup = l.bottlePhotoSource
         ? buildPhotoBottle(l,photo,envRT.texture)
         : buildBottleMeshGroup(l, envRT.texture);
 
       // Classify meshes, upgrade liquids to GLSL Beer-Lambert shader, and assign explicit renderOrder
-      const liquidMeshes = [];
       const liquidShaderMats = [];
       const glassMeshes = [];
       const accentCol = new THREE.Color(l.accent || '#D99B52');
@@ -1424,17 +1484,17 @@ export { initThreeBottle, destroyThree };
         if (!obj.isMesh || !obj.material) return;
         const mat = obj.material;
         if (mat.userData && mat.userData.isLiquid) {
-          const liqShader = makeLiquidShaderMaterial(mat.color, accentCol);
+          const liqShader = makeLiquidShaderMaterial(mat.color, accentCol, obj.geometry);
           mat.dispose();
           obj.material = liqShader;
           obj.renderOrder = 1;
-          liquidMeshes.push(obj);
           liquidShaderMats.push(liqShader);
         } else if (mat.userData && mat.userData.isGlass) {
           obj.renderOrder = 2;
+          mat.userData.baseCoat=mat.clearcoatRoughness;
           if (threeFrostEnabled) {
-            mat.roughness = Math.min(0.28, (mat.userData.baseRoughness || 0.05) + 0.14);
-            mat.clearcoatRoughness = 0.22;
+            mat.roughness = Math.min(1, mat.roughness + 0.14);
+            mat.clearcoatRoughness = mat.clearcoatRoughnessMap ? .91 : .22;
           }
           glassMeshes.push(obj);
         } else {
@@ -1498,10 +1558,9 @@ export { initThreeBottle, destroyThree };
       // Live uniform & material updater (zero WebGL recreation!)
       const updateFX = () => {
         const isDarkNow = document.documentElement.classList.contains('speakeasy-mode') || threeLightMode === 'bar';
-        if (scene.background && scene.background.setHex) {
-          scene.background.setHex(getSceneBgHex(isDarkNow, threeLightMode));
-        }
+        backdrop.set(threeLightMode,isDarkNow);
         const cfg = getThreeLightPreset(threeLightMode);
+        bounce.intensity=threeLightMode==='bar'?3.1:1.55;
         ambLight.color.setHex(cfg.amb); ambLight.intensity = cfg.ambI;
         keyLight.color.setHex(cfg.key); keyLight.intensity = cfg.keyI;
         fillLight.color.setHex(cfg.fill); fillLight.intensity = cfg.fillI;
@@ -1521,8 +1580,8 @@ export { initThreeBottle, destroyThree };
         frostShells.forEach(s => { s.visible = threeFrostEnabled; });
         glassMeshes.forEach(gm => {
           const baseR = gm.material.userData.baseRoughness || 0.05;
-          gm.material.roughness = threeFrostEnabled ? Math.min(0.28, baseR + 0.14) : baseR;
-          gm.material.clearcoatRoughness = threeFrostEnabled ? 0.22 : 0.03;
+          gm.material.roughness = threeFrostEnabled ? Math.min(1, baseR + 0.14) : baseR;
+          gm.material.clearcoatRoughness = threeFrostEnabled ? (gm.material.clearcoatRoughnessMap ? .91 : .22) : gm.material.userData.baseCoat;
         });
       };
 
@@ -1649,7 +1708,7 @@ export { initThreeBottle, destroyThree };
 
       threeCtx = { renderer, composer, scene, envRT, raf: 0, cleanup, io, updateFX };
 
-      let prevRotY = targetRotY;
+      let lastSpeed = 0;
       let wobbleVel = 0;
       let wobbleAngle = 0;
       let lastFrame=performance.now();
@@ -1667,20 +1726,22 @@ export { initThreeBottle, destroyThree };
         bottleGroup.rotation.x += (targetRotX - bottleGroup.rotation.x) * ease;
         camera.position.z += (targetZoom - camera.position.z) * ease;
 
-        // Spring-damped liquid slosh physics when spinning bottle
-        const angularAccel = (bottleGroup.rotation.y - prevRotY);
-        prevRotY = bottleGroup.rotation.y;
-        wobbleVel += (-angularAccel * 1.45 - wobbleAngle * 0.14);
-        wobbleVel *= 0.86;
-        wobbleAngle = Math.max(-0.14, Math.min(0.14, wobbleAngle + wobbleVel));
+        // Inertial slosh is excited by changes in angular velocity, not by
+        // a constant spin. Use short time steps on 30/60/120 Hz displays.
+        const seconds=Math.max(.001,dt/1000);
+        const speed=dy/seconds;
+        wobbleVel-=Math.min(5,Math.max(-5,speed-lastSpeed))*.28;
+        lastSpeed=speed;
+        const substeps=Math.ceil(seconds*120),step=seconds/substeps;
+        for(let i=0;i<substeps;i++){
+          wobbleVel+=(-115*wobbleAngle-5.8*wobbleVel)*step;
+          wobbleAngle=Math.max(-.12,Math.min(.12,wobbleAngle+wobbleVel*step));
+        }
         if(motion.matches)wobbleAngle=wobbleVel=0;
         const tSec = motion.matches ? 0 : now * 0.001;
-        for (let i = 0; i < liquidMeshes.length; i++) {
-          liquidMeshes[i].rotation.z = wobbleAngle * 0.55;
-        }
         for (let i = 0; i < liquidShaderMats.length; i++) {
           liquidShaderMats[i].uniforms.uTime.value = tSec;
-          liquidShaderMats[i].uniforms.uWobbleX.value = wobbleAngle * 1.9;
+          liquidShaderMats[i].uniforms.uWobbleX.value = wobbleAngle * 1.35;
           liquidShaderMats[i].uniforms.uWobbleZ.value = bottleGroup.rotation.x * 0.48;
         }
         if (threeFrostEnabled) {

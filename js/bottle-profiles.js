@@ -41,6 +41,11 @@ export function buildPhotoBottle(l,image,envMap) {
   const canvas=document.createElement('canvas');
   canvas.width=texWidth; canvas.height=h;
   const ctx=canvas.getContext('2d'),out=ctx.createImageData(texWidth,h);
+  // A single linear texture carries clearcoat (R), roughness (G) and
+  // metallic cap foil (B). Match the label to the visible side of the wrap.
+  const mw=texWidth/4,mh=Math.ceil(h/4);
+  const surface=new Uint8Array(mw*mh*4);
+  const ramp=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
   const square=l.id==='disaronno',faceted=l.id==='st-germain';
   const power=square?7:2;
   // Keep the square shoulders and the facets of the two decanters.
@@ -62,6 +67,19 @@ export function buildPhotoBottle(l,image,envMap) {
       const {x,blend}=lookup[i],p=source(x),q=4*(y*texWidth+i);
       for(let k=0;k<3;k++)out.data[q+k]=rgba[p+k]*(1-blend)+back[k]*blend;
       out.data[q+3]=255;
+      if(!(i%4||y%4)){
+        const index=((mh-1-y/4)*mw+i/4)*4,t=y/h;
+        const cap=1-ramp(.105,.12,t),front=(1-blend)*(1-ramp(.82,1,Math.abs(x)));
+        const edge=Math.abs(rgba[p+1]-rgba[source(x*.965)+1]);
+        const light=Math.max(rgba[p],rgba[p+1],rgba[p+2])/255;
+        const band=ramp(.36,.43,t)*(1-ramp(.84,.9,t))*front;
+        const print=band*Math.min(1,.55+.25*light+edge/180);
+        const grain=Math.sin(y*63+i*37)*.025;
+        surface[index]=255*(.93-.74*print-.51*cap);
+        surface[index+1]=255*(.18+.59*print+.29*cap+grain);
+        surface[index+2]=255*cap*.47;
+        surface[index+3]=255;
+      }
     }
   }
   ctx.putImageData(out,0,0);
@@ -92,8 +110,15 @@ export function buildPhotoBottle(l,image,envMap) {
     });
   }
   geometry.computeVertexNormals();
+  const finish=new THREE.DataTexture(surface,mw,mh,THREE.RGBAFormat);
+  finish.magFilter=THREE.LinearFilter;
+  finish.minFilter=THREE.LinearMipmapLinearFilter;
+  finish.generateMipmaps=true;
+  finish.needsUpdate=true;
   const material=new THREE.MeshPhysicalMaterial({
-    map:texture,roughness:.42,clearcoat:.65,clearcoatRoughness:.11,envMap,envMapIntensity:.46
+    map:texture,ior:1.52,roughness:.8,roughnessMap:finish,
+    metalness:.76,metalnessMap:finish,clearcoat:.74,clearcoatMap:finish,
+    clearcoatRoughness:.34,clearcoatRoughnessMap:finish,envMap,envMapIntensity:.55
   });
   material.userData.isGlass=true;
   material.userData.baseRoughness=material.roughness;

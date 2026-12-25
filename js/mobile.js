@@ -36,7 +36,7 @@ function onSwipe(el,action) {
   el.addEventListener('pointerdown',e=>{
     reset();
     if(e.isPrimary===false||e.button!==0||e.clientX<22||e.clientX>innerWidth-22)return;
-    if(e.target.closest('button:not(.recipe-photo),input,select,textarea,summary,[contenteditable],canvas,.overflow-x-auto,video'))return;
+    if(e.target.closest('button:not(.recipe-photo),input,select,textarea,summary,[contenteditable],.pour-screen,canvas,.overflow-x-auto,video'))return;
     if(e.pointerType==='mouse'&&!e.target.closest('.recipe-photo,#showcase,.winelab-stage'))return;
     blockUntil=0;
     start={id:e.pointerId,x:e.clientX,y:e.clientY,time:e.timeStamp,target:e.target};

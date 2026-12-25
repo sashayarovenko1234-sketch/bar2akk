@@ -653,7 +653,7 @@ function renderQuickPicker() {
       recipeBody.dataset.active=c.id;
       recipeBody.innerHTML = `
         <div class="recipe-actions">
-          <strong>LIQUEUR ATLAS</strong>
+          <strong>Liqueur <em>Atlas</em></strong>
           ${favoriteRecipeButton(c)}
           <button type="button" id="shareCocktailBtn" aria-label="Поделиться ссылкой на коктейль" title="Поделиться рецептом" class="absolute top-3 right-14 w-10 h-10 rounded-full bg-[#1A1816]/75 text-white flex items-center justify-center hover:bg-[#1A1816] backdrop-blur-sm">
             <i data-lucide="share-2" class="w-4 h-4"></i>
@@ -668,6 +668,7 @@ function renderQuickPicker() {
           ${arrowUp}
         </button>
         ${recipePager(c)}
+        ${Pour.controls()}
         </div>
         <div class="p-5 sm:p-7 space-y-5 recipe-body">
           <div class="recipe-lead">
@@ -766,6 +767,7 @@ function renderQuickPicker() {
 
       recipeBody.querySelectorAll('details').forEach(el=>{el.open=expanded.includes(el.dataset.panel);});
       bindSwaps(c,servings,curStep);
+      Pour.mount(recipeBody,c,curStep);
       if(sameRecipe)recipeBody.parentElement.scrollTop=scroll;
       document.getElementById('closeCocktailModalBtn').onclick = () => closeCocktailModal();
       const shareCockBtn = document.getElementById('shareCocktailBtn');
@@ -2035,6 +2037,7 @@ function renderQuickPicker() {
         disp.textContent = `00:${String(Math.max(0, btSecondsLeft)).padStart(2, '0')}`;
       };
       document.getElementById('closeBartenderBtn').onclick = () => {
+        Pour.stopLive();
         stopBartenderTimer();
         modal.classList.add('hidden'); modal.classList.remove('flex');
         document.getElementById('openBartenderModeBtn')?.focus({preventScroll:true});
@@ -2531,7 +2534,7 @@ function renderQuickPicker() {
       if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
       const holder = document.getElementById('animatedGlassHolder');
-      if (!holder) return;
+      if (!holder || holder.querySelector('.mix-optics')) return;
       const box = holder.firstElementChild;
       if (!box) return;
 

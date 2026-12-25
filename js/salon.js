@@ -34,7 +34,7 @@ function drawCover(index,direction) {
   const facts=drink
     ? item.type+' · '+knownNumber(drink.general.abv,'%')
     : '≈ '+knownNumber(recipe.abv,'%')+' <i></i> '+prepTime(recipe).replace('≈ ','');
-  const image=drink ? drink.bottleImg : recipe.img;
+  const image=drink ? drink.bottleImg : './assets/room/'+item.id+'.webp';
   const prev=slide.querySelector('.cover-frame');
   const motion=!reducedMotion.matches && !!slide.animate;
   // Retire outgoing slides even if another swipe interrupts the first transition.
@@ -63,7 +63,8 @@ function drawCover(index,direction) {
         <h1 class="font-serif-ed" style="--size:${size}vw">${title}</h1>
         <p class="cover-notes">${item.notes}</p>
         <p class="cover-facts">${facts}</p>
-        <a class="cover-link-main" href="${link}" ${action}="${item.id}">${drink?'О напитке':'Открыть рецепт'} ${arrowUp}</a>
+        <div class="cover-cta"><a class="cover-link-main" href="${link}" ${action}="${item.id}">${drink?'О напитке':'<span>Открыть </span>рецепт'} ${arrowUp}</a>
+        ${recipe?`<button type="button" class="watch-recipe" data-watch="${recipe.id}" aria-label="Смотреть приготовление · ${title}">${Pour.icon('play')}</button>`:''}</div>
         ${drink?`<button class="cover-more" data-recipes="${item.id}">Коктейли</button>`:''}
       </div>
       ${recipe?favoriteRecipeButton(recipe):`<button type="button" class="save-drink" data-save-drink="${item.id}" aria-label="Избранное · ${title}" aria-pressed="${savedDrinks.has(item.id)}">${heart}</button>`}
@@ -133,22 +134,31 @@ function stopRecipeTransition() {
 }
 function animateRecipeOpen(origin,modal) {
   stopRecipeTransition();
-  if(!origin || reducedMotion.matches || !origin.animate)return;
+  if(reducedMotion.matches)return;
+  const lead=modal.querySelector('.recipe-lead');
+  lead?.animate?.([{opacity:0,transform:'translateY(17px)'},{opacity:1,transform:'none'}],
+    {duration:420,delay:140,easing:'cubic-bezier(.15,.83,.3,1)',fill:'backwards'});
+  const photo=modal.querySelector('.photo-frame');
+  photo?.animate?.([{opacity:.55,clipPath:'inset(5% 7% 9% round 28px)'},{opacity:1,clipPath:'inset(0 round 0px)'}],
+    {duration:540,easing:'cubic-bezier(.16,.88,.25,1)'});
+  if(!origin || !origin.animate)return;
   const source=origin.closest('.cover-frame')?.querySelector('.cover-art img') || origin.querySelector('img');
   const target=modal.querySelector('.recipe-photo img');
   if(!source || !target || !source.complete || !source.naturalWidth)return;
   const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
   if(!from.width || !from.height || !to.width || !to.height)return;
-  const x=from.left+from.width/2-to.left-to.width/2;
+  const wide=origin.closest('.cover-cocktail');
+  const cx=wide ? (from.width<from.height*1.5 ? .77 : .69) : .5;
+  const x=from.left+from.width*cx-to.left-to.width/2;
   const y=from.top+from.height/2-to.top-to.height/2;
-  const scale=Math.min(from.width/to.width,from.height/to.height);
-  const ghost=source.cloneNode();
+  const scale=Math.min(from.width/to.width,from.height/to.height)*(wide ? .58 : 1);
+  const ghost=(wide?target:source).cloneNode();
   ghost.className='flying-glass';
   Object.assign(ghost.style,{left:to.left+'px',top:to.top+'px',width:to.width+'px',height:to.height+'px'});
   document.body.append(ghost);
   target.style.opacity='0';
   const flight=ghost.animate([
-    {transform:`translate(${x}px,${y}px) scale(${scale})`,borderRadius:'16px'},
+    {transform:`translate(${x}px,${y}px) scale(${scale})`,opacity:wide ? .2:1,borderRadius:wide?'50%':'16px'},
     {transform:'none',borderRadius:'0px'}
   ],{duration:420,easing:'cubic-bezier(.2,.8,.2,1)'});
   recipeFlight=flight;
@@ -178,6 +188,7 @@ function bindLivePour(body,c,servings) {
   const isRange=c.ingredients.some(ing=>parseAmount(ing.amount).type==='range');
   const depth=Number(svg.dataset.depth);
   const stream=svg.querySelector('.pour-stream');
+  const surface=Pour.live(box,c);
   let previous=0;
   function refresh(adding) {
     const checked=buttons.map(b=>b.getAttribute('aria-pressed')==='true');
@@ -195,6 +206,7 @@ function bindLivePour(body,c,servings) {
         {transform:'scaleY(1)',opacity:.85,offset:.66},{transform:'scaleY(1)',opacity:0}],
         {duration:540,easing:'ease-in-out'});
     }
+    surface(level,checked,complete,adding);
     previous=level;
     box.querySelector('#btMeasure').textContent=total ?
       (isRange?'≈ ':'')+knownNumber(Math.round(ml*servings*10)/10)+' / '+knownNumber(Math.round(total*servings*10)/10)+' мл'

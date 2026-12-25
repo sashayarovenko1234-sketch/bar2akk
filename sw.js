@@ -1,18 +1,20 @@
 const CACHE_PREFIX='liqueur-atlas:'+self.registration.scope+':';
-const CACHE_NAME=CACHE_PREFIX+'v40';
+const CACHE_NAME=CACHE_PREFIX+'v41';
 const MEDIA=CACHE_PREFIX+'photos-v38';
 const CORE_ASSETS=[
-  './','./index.html','./manifest.json',
+  './','./index.html','./manifest.json?v=41',
   './js/vendor/atlas-icons.min.js',
-  './css/styles.css?v=35','./css/night.css?v=35','./css/lounge.css?v=38','./css/salon.css?v=38','./css/smart.css?v=40',
+  './css/styles.css?v=35','./css/night.css?v=35','./css/lounge.css?v=38','./css/salon.css?v=38','./css/smart.css?v=40','./css/velvet.css?v=41',
   './data/catalog.json?v=38','./data/expansion.json?v=38',
-  ...['bar-tools','night','lounge','salon','mobile'].map(file=>'./js/'+file+'.js?v=39'),
-  ...['app','pantry','smart'].map(file=>'./js/'+file+'.js?v=40'),
+  ...['night','lounge'].map(file=>'./js/'+file+'.js?v=39'),
+  ...['app','bar-tools','salon','mobile','pour'].map(file=>'./js/'+file+'.js?v=41'),
+  ...['pantry','smart'].map(file=>'./js/'+file+'.js?v=40'),
   './assets/fonts/manrope.woff','./assets/fonts/inter-cyrillic.woff2','./assets/fonts/inter-latin.woff2',
   './assets/fonts/cormorant-garamond-cyrillic.woff2','./assets/fonts/cormorant-garamond-latin.woff2',
-  './assets/apple-touch-icon.png','./assets/icon-512.png'
+  './assets/atlas.svg',...['180','192','512'].map(n=>'./assets/atlas-'+n+'.png')
 ];
 const covers=[
+  ...['atlas-kahlua-03','atlas-midori-04','negroni-classic','margarita','lounge'].map(id=>'./assets/room/'+id+'.webp'),
   ...['cointreau','aperol','baileys','passoa'].map(id=>'./assets/bottle_'+id+'.webp'),
   ...['atlas-kahlua-03','atlas-midori-04','negroni-classic','margarita'].map(id=>'./assets/cocktails/'+id+'.webp')
 ];
@@ -52,7 +54,7 @@ self.addEventListener('fetch',event=>{
   const url=new URL(req.url),scope=new URL(self.registration.scope);
   const entry=url.pathname===scope.pathname||url.pathname===new URL('./index.html',scope).pathname;
   if(req.mode==='navigate'&&entry){
-    event.respondWith(fetch(req).then(response=>{
+    event.respondWith(fetch(req,{cache:'no-cache'}).then(response=>{
       if(!response.ok)throw new Error('Offline');
       return response;
     }).catch(async()=>await (await caches.open(CACHE_NAME)).match('./index.html')||Response.error()));
