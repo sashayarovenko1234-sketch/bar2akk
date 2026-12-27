@@ -132,8 +132,10 @@ window.addEventListener('atlas-navigate', ({detail}) => {
     {duration:390,easing:'cubic-bezier(.2,.8,.2,1)'});
   if (detail.view === 'detail') {
     section.querySelector('.winelab-bottle-img')?.animate([
-      {transform:'translateY(20px) scale(.8)',opacity:.2},{transform:'none',opacity:1}
-    ],{duration:570,easing:'cubic-bezier(.2,.8,.2,1)'});
+      {transform:'translateY(24px) scale(.69)',opacity:.12},
+      {transform:'scale(1.055)',opacity:1,offset:.7},
+      {transform:'none',opacity:1}
+    ],{duration:640,easing:'cubic-bezier(.18,.7,.25,1)'});
   }
 });
 
@@ -141,7 +143,7 @@ let switchingDrink = false;
 let pageTurn;
 function transitionTo(view){
   if(view===state.view||switchingDrink||!document.startViewTransition||reducedMotion.matches)return false;
-  const order=['home','catalog','detail','cocktails','smart','mybar','compare','prices','guide','guest'];
+  const order=['home','catalog','detail','cocktails','collection','smart','mybar','compare','prices','guide','guest'];
   const root=document.documentElement;
   pageTurn?.skipTransition();
   root.dataset.turn=order.indexOf(view)<order.indexOf(state.view)?'back':'next';
@@ -153,27 +155,42 @@ function transitionTo(view){
   return true;
 }
 function openDrink(button) {
-  const img = button.querySelector('img');
+  const img = button.querySelector('img') || button.closest('.cover-bottle')?.querySelector('img');
   const open = () => navigateTo('detail', button.dataset.openDetail);
-  if (!img || !document.startViewTransition || reducedMotion.matches || switchingDrink) {
+  if (!img?.naturalWidth || !document.startViewTransition || reducedMotion.matches || switchingDrink) {
     open();
     return;
   }
   switchingDrink = true;
+  document.documentElement.dataset.zoom = 'bottle';
   img.style.viewTransitionName = 'bottle';
   let target;
-  const transition = document.startViewTransition(() => {
+  const transition = document.startViewTransition(async () => {
     img.style.viewTransitionName = '';
     open();
     target = document.querySelector('.winelab-bottle-img');
-    if (target) target.style.viewTransitionName = 'bottle';
+    if (target) {
+      target.style.viewTransitionName = 'bottle';
+      // The detail art is already in cache. Let its intrinsic width settle before capture.
+      if (target.decode) await target.decode().catch(()=>{});
+    }
   });
   transition.finished.finally(() => {
     img.style.viewTransitionName = '';
     if (target) target.style.viewTransitionName = '';
+    delete document.documentElement.dataset.zoom;
     switchingDrink = false;
   });
 }
+
+// Original cutouts include a 37px transparent margin on an 820px plate.
+// Align the reflected base with the glass edge on both generations of photos.
+document.addEventListener('load',event=>{
+  const img=event.target;
+  if(img instanceof HTMLImageElement && img.matches('.atlas-bottle-tile img,.winelab-bottle-img,.cover-bottle img')){
+    img.parentElement.classList.toggle('padded-bottle',img.naturalHeight===820);
+  }
+},true);
 
 function flyBottle(id, source) {
   const drink = getLiqueur(id);

@@ -82,6 +82,7 @@ const Gallery=(()=>{
     const menu=trigger?.dataset.gallery;
     const id=routeId||currentModalCocktailId;
     if(menu==='results')items=matches.slice();
+    else if(menu==='collection')items=Stories.recipes(state.collectionId);
     else if(inside){
       if(state.view==='cocktails'&&selection(id))items=matches.slice();
       else items=recipeSequence(id).map(entry=>{

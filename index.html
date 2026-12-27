@@ -15,9 +15,9 @@
   <meta property="og:description" content="50 напитков, 500 рецептов коктейлей, реальные фото бутылок, режим бармена и персональный домашний бар." />
   <link rel="canonical" href="https://sashayarovenko1234-sketch.github.io/bar2akk/" />
   <meta property="og:url" content="https://sashayarovenko1234-sketch.github.io/bar2akk/" />
-  <meta property="og:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/atlas-patron-silver-02.webp" />
-  <meta property="og:image:alt" content="Silver Paloma в вечернем баре" />
-  <meta name="twitter:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/atlas-patron-silver-02.webp" />
+  <meta property="og:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/sunset.webp" />
+  <meta property="og:image:alt" content="Тропический закат · Nassau Cooler у моря" />
+  <meta name="twitter:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/sunset.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/atlas-180.png" />
   <link rel="manifest" href="./manifest.json?v=45" />
@@ -25,7 +25,7 @@
   <script>
     const heroPreload=document.createElement('link');
     heroPreload.rel='preload';heroPreload.as='image';heroPreload.fetchPriority='high';
-    heroPreload.href='./assets/'+(document.documentElement.classList.contains('speakeasy-mode')?'room':'terrace')+'/atlas-patron-silver-02.webp';
+    heroPreload.href='./assets/'+(document.documentElement.classList.contains('speakeasy-mode')?'room':'terrace')+'/sunset.webp';
     document.head.append(heroPreload);
   </script>
   <link rel="preload" href="./assets/fonts/manrope.woff" as="font" type="font/woff" crossorigin>
@@ -39,6 +39,7 @@
   <link rel="stylesheet" href="./css/smart.css?v=40">
   <link rel="stylesheet" href="./css/velvet.css?v=42">
   <link rel="stylesheet" href="./css/edition.css?v=45">
+  <link rel="stylesheet" href="./css/cinema.css?v=46">
 </head>
 <body class="antialiased selection:bg-[#E5DDD0] selection:text-[#1A1816]">
   <canvas id="webglAmbientCanvas" aria-hidden="true"></canvas>
@@ -89,14 +90,14 @@
 
     <!-- ==================== SECTION 1: HOME ==================== -->
     <section id="view-home" class="view-section active space-y-10 sm:space-y-14">
-      <section id="showcase" aria-label="Коктейли и напитки" aria-roledescription="Карусель" tabindex="0">
+      <section id="showcase" aria-label="Подборки, коктейли и напитки" aria-roledescription="Карусель" tabindex="0">
         <div class="scene" aria-hidden="true"></div>
         <div class="cover-light" aria-hidden="true"></div>
         <div id="coverSlide" aria-live="polite" aria-atomic="true"></div>
         <div class="slide-controls">
-          <button type="button" data-slide="-1" aria-label="Предыдущий напиток"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+          <button type="button" data-slide="-1" aria-label="Предыдущая обложка"><svg viewBox="0 0 24 24"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
           <span id="slideCount" aria-hidden="true"></span>
-          <button type="button" data-slide="1" aria-label="Следующий напиток"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+          <button type="button" data-slide="1" aria-label="Следующая обложка"><svg viewBox="0 0 24 24"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
         </div>
       </section>
       <label class="night-search"><i data-lucide="search"></i><input id="discover" type="search" aria-label="Поиск по атласу" placeholder="Напиток, коктейль, ингредиент"></label>
@@ -107,6 +108,11 @@
         <div class="flex flex-wrap gap-2" data-categories="cat-filter"></div>
         <div id="homeLiqueurGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       </div>
+
+      <section id="homeStories" aria-labelledby="storiesHeading">
+        <h2 class="story-heading" id="storiesHeading">Подборки</h2>
+        <nav class="story-links" aria-label="Тематические подборки"></nav>
+      </section>
 
       <section id="houseSelection" aria-labelledby="eveningTitle">
         <div class="collection-heading">
@@ -146,6 +152,8 @@
         </button>
       </div>
     </section>
+
+    <section id="view-collection" class="view-section" aria-labelledby="storyTitle"></section>
 
     <!-- ==================== SECTION 2: CATALOG ==================== -->
     <section id="view-catalog" class="view-section section-watermark overflow-hidden space-y-6"><svg class="bg-botanical -top-6 -right-8 w-64 h-64 sm:w-80 sm:h-80" viewBox="0 0 240 240" fill="none" aria-hidden="true"><circle cx="135" cy="115" r="68" stroke="currentColor" stroke-width="1.6"/><circle cx="135" cy="115" r="52" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4"/><path d="M135 63v104M83 115h104M98 78l74 74M172 78l-74 74" stroke="currentColor" stroke-width="1"/><path d="M135 47c12-22 36-28 52-18-10 18-30 26-52 18zM67 150c-18 14-36 12-46 0 12-14 30-16 46 0z" stroke="currentColor" stroke-width="1.5"/></svg>
@@ -938,15 +946,16 @@
     </div>
   </div>
 
-  <script src="./js/app.js?v=45"></script>
+  <script src="./js/app.js?v=46"></script>
   <script src="./js/bar-tools.js?v=45"></script>
-  <script src="./js/night.js?v=45"></script>
+  <script src="./js/night.js?v=46"></script>
   <script src="./js/lounge.js?v=45"></script>
-  <script src="./js/salon.js?v=45"></script>
+  <script src="./js/cinema.js?v=46"></script>
+  <script src="./js/salon.js?v=46"></script>
   <script src="./js/pantry.js?v=45"></script>
   <script src="./js/smart.js?v=45"></script>
   <script src="./js/mobile.js?v=45"></script>
   <script src="./js/pour.js?v=45"></script>
-  <script src="./js/edition.js?v=45"></script>
+  <script src="./js/edition.js?v=46"></script>
 </body>
 </html>

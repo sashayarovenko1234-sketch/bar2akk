@@ -7,7 +7,7 @@ const coverRecipes = [
   {id:'margarita', title:'Margarita', notes:'Текила, лайм и морская соль', light:'#e6c46c'}
 ];
 const houseRecipeIds = ['atlas-patron-silver-02','atlas-makers-mark-01','atlas-roku-01','atlas-chambord-02'];
-const coverItems = [...coverRecipes,...spotlight.map(([id,type,notes,light,hue])=>({id,type,notes,light,hue}))];
+const coverItems = [...Stories.list,...coverRecipes,...spotlight.map(([id,type,notes,light,hue])=>({id,type,notes,light,hue}))];
 const houseNotes=new Map(coverRecipes.map(r=>[r.id,r.notes]));
 function tasteLine(c) {
   return houseNotes.get(c.id) || c.flavor;
@@ -33,13 +33,14 @@ function recipeLight(c) {
 function drawCover(index,direction) {
   const item=coverItems[index], box=nightEl('showcase'), slide=nightEl('coverSlide');
   const drink=item.type ? getLiqueur(item.id) : null;
-  const recipe=drink ? null : COCKTAILS.find(c=>c.id===item.id);
+  const story=!!item.ids;
+  const recipe=drink||story ? null : COCKTAILS.find(c=>c.id===item.id);
   const title=drink ? drink.shortName : item.title;
   const action=drink ? 'data-open-detail' : 'data-open-cocktail';
   const link='#'+(drink?'liqueur':'cocktail')+'/'+item.id;
   const facts=drink
     ? item.type+' · '+knownNumber(drink.general.abv,'%')
-    : '≈ '+knownNumber(recipe.abv,'%')+' <i></i> '+prepTime(recipe).replace('≈ ','');
+    : story ? '' : '≈ '+knownNumber(recipe.abv,'%')+' <i></i> '+prepTime(recipe).replace('≈ ','');
   const evening=document.documentElement.classList.contains('speakeasy-mode');
   const image=drink ? drink.bottleImg : './assets/'+(evening?'room':'terrace')+'/'+item.id+'.webp';
   const prev=slide.querySelector('.cover-frame');
@@ -55,12 +56,12 @@ function drawCover(index,direction) {
       {duration:255,fill:'forwards',easing:'ease-out'});
     out.onfinish=out.oncancel=()=>prev.remove();
   }
-  box.dataset.kind=drink?'bottle':'cocktail';
+  box.dataset.kind=story?'story':drink?'bottle':'cocktail';
   box.style.setProperty('--shift',(item.hue||0)+'deg');
   box.style.setProperty('--cover-ink',item.light);
   document.documentElement.style.setProperty('--featured',item.light);
   const size=title.length>13?7.2:title.length>10?8.7:10.1;
-  slide.innerHTML=`
+  slide.innerHTML=story?Stories.cover(item):`
     <div class="cover-frame ${drink?'cover-bottle':'cover-cocktail'}">
       <a class="cover-art" href="${link}" ${action}="${item.id}" aria-hidden="true" tabindex="-1" draggable="false">
         <img src="${image}" alt="" fetchpriority="high" draggable="false">
@@ -76,10 +77,11 @@ function drawCover(index,direction) {
       </div>
       ${recipe?favoriteRecipeButton(recipe):`<button type="button" class="save-drink" data-save-drink="${item.id}" aria-label="Избранное · ${title}" aria-pressed="${savedDrinks.has(item.id)}">${heart}</button>`}
     </div>`;
+  Stories.sync();
   nightEl('slideCount').innerHTML=pad(index+1)+'<i style="--position:'+((index+1)*100/coverItems.length)+'%"></i>'+pad(coverItems.length);
   if(motion) {
     const easing='cubic-bezier(.18,.8,.25,1)';
-    slide.querySelector('.cover-art img').animate([
+    slide.querySelector(story?'.story-art':'.cover-art img').animate([
       {opacity:0,transform:'translateX('+direction*36+'px) scale(1.055)'},{opacity:1,transform:'none'}
     ],{duration:540,easing});
     slide.querySelectorAll('.cover-copy>*').forEach((el,i)=>el.animate([
@@ -123,12 +125,12 @@ function animateRecipeOpen(origin,modal) {
   photo?.animate?.([{opacity:.55,clipPath:'inset(5% 7% 9% round 28px)'},{opacity:1,clipPath:'inset(0 round 0px)'}],
     {duration:540,easing:'cubic-bezier(.16,.88,.25,1)'});
   if(!origin || !origin.animate)return;
-  const source=origin.closest('.cover-frame')?.querySelector('.cover-art img') || origin.querySelector('img');
+  const source=origin.closest('.cover-frame')?.querySelector('.cover-art img,.story-art img') || origin.querySelector('img');
   const target=modal.querySelector('.recipe-photo img');
   if(!source || !target || !source.complete || !source.naturalWidth)return;
   const from=source.getBoundingClientRect(),to=target.getBoundingClientRect();
   if(!from.width || !from.height || !to.width || !to.height)return;
-  const wide=origin.closest('.cover-cocktail');
+  const wide=origin.closest('.cover-cocktail,.story-frame');
   const cx=wide ? (from.width<from.height*1.5 ? .77 : .69) : .5;
   const x=from.left+from.width*cx-to.left-to.width/2;
   const y=from.top+from.height/2-to.top-to.height/2;
