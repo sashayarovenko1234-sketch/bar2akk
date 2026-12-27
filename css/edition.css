@@ -49,14 +49,14 @@
 .cinema-main {display:grid;grid-template-columns:42% 58%;min-height:0;position:relative;align-items:center;isolation:isolate}
 .cinema-photo {
   position:absolute;inset:0 -4% 0 36%;display:grid;place-items:center;z-index:-1;
-  translate:var(--drag-x,0) 0;grid-template:100%/100%;
-  mask-image:radial-gradient(ellipse 66% 64%,#000 55%,transparent 93%);
-  -webkit-mask-image:radial-gradient(ellipse 66% 64%,#000 55%,transparent 93%);
+  translate:var(--drag-x,0) 0;grid-template:100%/100%;container-type:size;
 }
 .cinema-photo img {
-  display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
-  mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);
-  -webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);
+  display:block;width:100%;height:100%;max-width:none;object-fit:contain;pointer-events:none;
+  width:min(100cqw,100cqh);height:min(100cqw,100cqh);
+  --halo:radial-gradient(ellipse 52% 64%,#000 70%,transparent 96%),linear-gradient(transparent,#000 4% 90%,transparent);
+  -webkit-mask-image:var(--halo);-webkit-mask-composite:source-in;
+  mask-image:var(--halo);mask-composite:intersect;
 }
 .cinema-copy {padding-left:4%;min-width:0;translate:calc(var(--drag-x,0px) * .46) 0}
 .cinema-caption {display:grid;gap:clamp(12px,2vh,21px)}
@@ -91,12 +91,12 @@
   .cinema-head .round-control,.cinema-nav .round-control {height:44px;width:44px}
   .cinema-rule {margin:0 2px}
   .cinema-main {grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
-  .cinema-photo {grid-area:1/1;inset:-3% calc(-1 * var(--safe-pad)) -5%}
-  .cinema-photo img {
-    width:100%;height:100%;
-    mask-image:radial-gradient(ellipse closest-side,#000 77%,transparent 100%);
-    -webkit-mask-image:radial-gradient(ellipse closest-side,#000 77%,transparent 100%);
+  /* The photo belongs to the free space above the live, wrapping caption. */
+  .cinema-photo {
+    position:relative;grid-area:1/1/2/2;align-self:stretch;min-height:0;
+    inset:auto;margin:0 calc(-1 * var(--safe-pad)) 10px;
   }
+  #atlasGallery.only-photo .cinema-photo {margin-bottom:0}
   .cinema-copy {grid-row:2;display:grid;justify-items:center;text-align:center;padding:0 0 12px}
   .cinema-caption {gap:10px;justify-items:center}
   .cinema-spirit {font-size:10px;letter-spacing:.19em}
@@ -124,7 +124,7 @@
 @media(orientation:landscape) and (max-height:590px) {
   .cinema-shell {min-height:338px;gap:3px;padding:6px max(34px,env(safe-area-inset-left))}
   .cinema-main {grid-template-columns:49% 51%;grid-template-rows:100%}
-  .cinema-photo {inset:-15% -3% -8% 44%}
+  .cinema-photo {position:absolute;grid-area:auto;margin:0;inset:-8% -3% -6% 44%}
   .cinema-copy {grid-row:1;justify-items:start;text-align:left}
   .cinema-caption {justify-items:start}
   #atlasGallery h2 {font-size:39px}
@@ -168,10 +168,11 @@
   isolation:isolate;position:relative;background:transparent;overflow:visible;
 }
 .bottle-slot:before {
-  content:"";position:absolute;inset:1% -35% 12%;
+  content:"";position:absolute;inset:4% -35% 12%;pointer-events:none;
   background:radial-gradient(ellipse 42% 52% at 50% 64%,color-mix(in srgb,var(--hue) 53%,#ffd486) 0%,transparent 100%),
-    linear-gradient(180deg,#ffc66c99,transparent 85%);
-  opacity:0;mix-blend-mode:screen;filter:blur(7px);clip-path:polygon(35% 0,65% 0,96% 100%,4% 100%);
+    conic-gradient(from 156deg at 50% -23%,transparent,#ffda85a6 18deg,#ffe399bf 24deg,#ffda85a6 30deg,transparent 48deg);
+  opacity:0;mix-blend-mode:screen;filter:blur(8px);
+  -webkit-mask-image:linear-gradient(transparent,#000 5% 74%,transparent);mask-image:linear-gradient(transparent,#000 5% 74%,transparent);
 }
 .bottle-shadow {position:absolute;left:-18%;width:136%;height:10%;top:calc(var(--base) - 5%);background:radial-gradient(#000c 9%,transparent 68%)}
 #myBarShelfBottles .bottle-slot[aria-pressed=true] {--base:86%;--scale:1.16;z-index:3}
@@ -239,6 +240,12 @@ html body #view-home #homeShelf {
   #cabinetLabel button {justify-content:center}
   #cabinetLabel .cabinet-open svg {display:block}
 }
+@media(min-width:365px) and (max-width:520px) {
+  #myBarShelfBottles:has(>.bottle-slot:nth-child(5):last-child) {padding-inline:3.5%}
+  #myBarShelfBottles:has(>.bottle-slot:nth-child(5):last-child) .bottle-slot {
+    flex-basis:20%;min-width:0;--height:calc(65% * var(--lift));
+  }
+}
 /* Flavour profiles. Keep hue, line style and the scale in the key consistent. */
 #tastePlot {
   --trace:color-mix(in srgb,var(--first) 38%,#ffe4ac);
@@ -267,7 +274,7 @@ html:not(.speakeasy-mode) #tastePlot {
 #tastePlot .profile-axis>div:first-child {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
 #tastePlot .profile-axis button {font-size:clamp(11px,3vw,13px);padding:0 2px;min-height:40px}
 #tastePlot .profile-axis output {color:var(--ink);font-variant-numeric:tabular-nums}
-#tastePlot .score-lines {display:grid;gap:4px;padding-block:2px 10px}
+#tastePlot .score-lines {display:grid;grid-template-columns:100%;gap:5px;padding-block:2px 10px}
 #tastePlot .score-lines i {height:4px;background:var(--line);border-radius:8px;overflow:hidden}
 #tastePlot .score-lines i:before {content:"";display:block;width:var(--level);height:100%;background:var(--trace);border-radius:inherit}
 #tastePlot .score-lines i+i:before {background:var(--second)}
@@ -290,7 +297,9 @@ html:not(.speakeasy-mode) #tastePlot {
 #tasteMapSvg path {fill:none;stroke-width:1;stroke:var(--line)}
 #tasteMapSvg .map-line {stroke:var(--sub);stroke-width:.8;stroke-opacity:.62}
 #tasteMapSvg .crosshair {stroke:var(--gold);stroke-dasharray:4 4}
+#tasteMapSvg .map-guide {stroke:var(--gold);stroke-width:1.2}
 #tasteMapSvg .map-dot {stroke:var(--surface);stroke-width:1.8}
+.speakeasy-mode #tasteMapSvg .map-dot {stroke:#f6e8c479;stroke-width:1.25}
 #tasteMapSvg .taste-dot:focus-visible {outline:none}
 #tasteMapSvg .taste-dot:is(:hover,:focus-visible) .map-dot {stroke:var(--ink);stroke-width:2.6}
 #tasteMapSvg .map-selection circle {stroke:var(--gold);stroke-width:1.5;fill:none}
@@ -321,6 +330,8 @@ html:not(.speakeasy-mode) #tastePlot {
   #tasteMapAxisSelect {width:100%}
   #view-compare #tasteMapInfo {padding:12px}
   #tasteMapSvg text {font-size:13px}
+  #tastePlot text {font-size:13.5px}
+  #tastePlot .profile-axis button {min-height:44px;font-size:clamp(11px,3.15vw,13px)}
 }
 /* Day service. Warm linen, bottle green, brushed brass and travertine. */
 html:not(.speakeasy-mode) {
@@ -427,9 +438,6 @@ html:not(.speakeasy-mode) #atlasGallery {
   --veil:color-mix(in srgb,var(--beam) 16%,var(--paper));--metal:#814614;
 }
 html:not(.speakeasy-mode) #atlasGallery::backdrop {background:var(--paper)}
-html:not(.speakeasy-mode) #atlasGallery:not(.only-photo) .cinema-photo {
-  container-type:size;mask:none;-webkit-mask:none;
-}
 html:not(.speakeasy-mode) #atlasGallery:not(.only-photo) .cinema-photo img {
   height:min(89cqw,92cqh);width:min(89cqw,92cqh);border-radius:49% 49% 4% 4%;
   -webkit-mask:none;mask:none;box-shadow:0 13px 44px -24px #291401ba;
@@ -453,9 +461,6 @@ html:not(.speakeasy-mode) #atlasGallery:not(.only-photo) .cinema-photo img {
   }
 }
 /* Keep controls anchored while moving through the menu. */
-@media(orientation:landscape) and (max-height:590px) {
-  .cinema-photo {grid-area:auto}
-}
 @media(prefers-reduced-motion:no-preference) {
   :root[data-turn] {--travel:clamp(20px,5vw,71px)}
   :root[data-turn=back] {--travel:clamp(-71px,-5vw,-20px)}

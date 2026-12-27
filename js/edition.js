@@ -321,6 +321,23 @@ const Palate=(()=>{
     sweet_acidity:['Сладость','Кислотность',l=>l.taste.scores.sweetness,l=>l.taste.scores.acidity],
     abv_intensity:['Крепость, %','Насыщенность',l=>l.general.abv,l=>l.taste.scores.flavorIntensity]
   };
+  // Use the nearest clear patch of the plot, keeping all other dots usable.
+  function placeLabel(points,cx,cy,w,right,bottom){
+    let best;
+    for(let dy=34;dy<bottom;dy+=12){
+      for(const y of [cy-dy,cy+dy]){
+        if(y<29||y>bottom-6)continue;
+        for(const shift of [0,-.25,.25,-.47,.47,-.7,.7]){
+          const x=Math.max(24+w/2,Math.min(right+12-w/2,cx+shift*w));
+          const overlaps=points.filter(p=>Math.abs(p.cx-x)<w/2+10&&Math.abs(p.cy-y)<24).length;
+          const cost=overlaps*1000+dy+Math.abs(x-cx)*.74;
+          if(!best||best.cost>cost)best={x,y,cost};
+        }
+      }
+      if(best&&best.cost<=dy+12)break;
+    }
+    return best;
+  }
   function map(){
     const svg=nightEl('tasteMapSvg'),info=nightEl('tasteMapInfo');
     const mode=nightEl('tasteMapAxisSelect').value||'sweet_bitter';
@@ -352,8 +369,7 @@ const Palate=(()=>{
       selectedTasteMapId=cur.id;
       const label=cur.shortName;
       const w=Math.min(width-20,Math.max(label.length*7.7+24,80));
-      const tagX=Math.max(w/2+6,Math.min(width-w/2-6,cx));
-      const tagY=cy<top+32?cy+34:cy-34;
+      const {x:tagX,y:tagY}=placeLabel(positions,cx,cy,w,right,bottom);
       const nx=v=>knownNumber(v,maxX===50?'%':' / 10');
       svg.setAttribute('viewBox',`0 0 ${width} ${height}`);
       svg.innerHTML=`<defs>
@@ -365,6 +381,7 @@ const Palate=(()=>{
           <text x="${left-17}" y="${mapY(v)+4}" text-anchor="middle">${v}</text>
           <text x="${mapX(v*maxX/10)}" y="${bottom+21}" text-anchor="middle">${v*maxX/10}</text>`).join('')}
         <path class="crosshair" d="M${left} ${y}H${x}V${bottom}"/>
+        <path class="map-guide" d="M${cx} ${cy}L${tagX} ${tagY}"/>
         ${positions.map(o=>o.x===o.cx&&o.y===o.cy?'':`<path class="map-line" d="M${o.x} ${o.y}L${o.cx} ${o.cy}"/>`).join('')}
         ${positions.map(o=>{
           const on=o===p;
