@@ -34,7 +34,8 @@ function drawCover(index,direction) {
   const facts=drink
     ? item.type+' · '+knownNumber(drink.general.abv,'%')
     : '≈ '+knownNumber(recipe.abv,'%')+' <i></i> '+prepTime(recipe).replace('≈ ','');
-  const image=drink ? drink.bottleImg : './assets/room/'+item.id+'.webp';
+  const evening=document.documentElement.classList.contains('speakeasy-mode');
+  const image=drink ? drink.bottleImg : './assets/'+(evening?'room':'terrace')+'/'+item.id+'.webp';
   const prev=slide.querySelector('.cover-frame');
   const motion=!reducedMotion.matches && !!slide.animate;
   // Retire outgoing slides even if another swipe interrupts the first transition.
@@ -59,7 +60,7 @@ function drawCover(index,direction) {
         <img src="${image}" alt="" fetchpriority="high" draggable="false">
       </a>
       <div class="cover-copy">
-        <p class="kicker">${drink?'Выбор атласа':'Коктейль вечера'}</p>
+        <p class="kicker">${drink?'Выбор атласа':evening?'Коктейль вечера':'Коктейль дня'}</p>
         <h1 class="font-serif-ed" style="--size:${size}vw">${title}</h1>
         <p class="cover-notes">${item.notes}</p>
         <p class="cover-facts">${facts}</p>
@@ -97,33 +98,7 @@ function formatBottleDetails(l) {
     else heading.parentElement.remove();
     section.append(block);
   }
-  const axesButtons=nightEl('tastePlot');
-  const update=()=>{
-    const svg=axesButtons.querySelector('svg');
-    if(!svg || svg.parentNode.querySelector('.profile-axis'))return;
-    const part=document.createElement('div');
-    part.className='profile-axis';
-    part.innerHTML='<div></div><output aria-live="polite"></output>';
-    const other=nightEl('profileCompare').value;
-    const pair=other?[l,getLiqueur(other)]:[l];
-    function pick(i) {
-      const axesList=part.querySelectorAll('button');
-      axesList.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)));
-      part.querySelector('output').textContent=pair.map(x=>x.shortName+'  '+knownNumber(valuesFor(x)[i])+' / 10').join('   ·   ');
-      svg.querySelectorAll('text').forEach((el,j)=>el.classList.toggle('is-axis',j===i));
-    }
-    axes.forEach((name,i)=>{
-      const b=document.createElement('button');
-      b.type='button'; b.textContent=name; b.onclick=()=>pick(i);
-      part.firstElementChild.append(b);
-      const label=svg.querySelectorAll('text')[i];
-      if(label)label.onclick=()=>pick(i);
-    });
-    svg.after(part); pick(0);
-  };
-  // bindProfile redraws the plot before the bubbled change event reaches its parent.
-  nightEl('tasteProfile').addEventListener('change', update);
-  queueMicrotask(update);
+
 }
 
 let recipeFlight;

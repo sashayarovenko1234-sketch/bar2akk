@@ -1,0 +1,486 @@
+/* A dedicated viewer with a filmstrip. Only the displayed picture and its
+   neighbours are mounted, even when the whole collection is selected. */
+@property --beam {syntax:"<color>";inherits:true;initial-value:#ed9d48}
+@property --shelf-tone {syntax:"<color>";inherits:true;initial-value:#ebaa63}
+#houseSelection .all-menu,.open-cinema {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:13px;font-weight:650;color:var(--gold)}
+#houseSelection .all-menu {margin:16px auto 0;display:flex;padding-inline:24px;border:1px solid var(--line);border-radius:24px}
+#view-cocktails .recipe-status {gap:8px;flex-wrap:wrap}
+#view-cocktails .recipe-status #browseGallery {
+  padding:0 12px;gap:7px;min-height:42px;border-radius:22px;border:1px solid var(--line);
+  margin-left:auto;color:var(--ink);background:var(--surface);
+}
+#browseGallery:disabled {display:none!important}
+#cocktailModalBody .photo-frame>.open-cinema {
+  position:absolute;top:11px;left:13px;gap:6px;min-height:42px;padding:0 13px;
+  color:#fff1d2;background:var(--glass);border-radius:26px;border:1px solid #fff3;font-size:12px;
+}
+#cocktailModalBody .photo-frame>.open-cinema svg {width:17px}
+.in-gallery,.in-gallery body {overflow:hidden!important;overscroll-behavior:none}
+#atlasGallery:not([open]),#atlasGallery [hidden] {display:none!important}
+#atlasGallery {
+  --pale:color-mix(in srgb,var(--beam) 42%,#fff5de);
+  --veil:color-mix(in srgb,var(--beam) 17%,#04120f);
+  --dusk:#06120f;--fg:#fff5e3;--dim:#e5e3d6;--metal:var(--pale);--etch:#fff7d438;
+  --safe-pad:max(16px,4.7vw);
+  inset:0;margin:0;padding:0;border:0;border-radius:0;max-width:none;max-height:none;box-sizing:border-box;
+  width:100%;height:100%;height:100dvh;color:var(--fg);background:var(--dusk);
+  overflow:auto;overscroll-behavior:contain;touch-action:pan-y pinch-zoom;
+  user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;
+}
+#atlasGallery::backdrop {background:#06120f}
+#atlasGallery:before {
+  content:"";position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse 52% 85% at 73% 49%,color-mix(in srgb,var(--beam) 32%,transparent),transparent),
+    radial-gradient(ellipse 46% 65% at 0% 115%,var(--veil),transparent);
+}
+#atlasGallery button {color:inherit;touch-action:manipulation}
+#atlasGallery button:focus-visible {outline-color:var(--metal)}
+#atlasGallery button svg,.cabinet-nav svg,.cabinet-stock svg {width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:1.55;stroke-linecap:round;stroke-linejoin:round}
+.cinema-shell {
+  height:100%;min-height:490px;max-width:1512px;padding:calc(18px + var(--safe-top)) var(--safe-pad) calc(26px + var(--safe-bottom));
+  position:relative;margin:auto;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:12px;
+}
+.cinema-head,.cinema-nav,.cinema-strip,.cinema-actions,.cinema-actions button {display:flex;align-items:center}
+.cinema-head {gap:15px;z-index:2}
+.cinema-rule {flex:1;background:linear-gradient(to right,var(--metal) var(--meter),var(--etch) var(--meter));height:1px;margin:0 7px}
+.cinema-count {font-variant-numeric:tabular-nums;letter-spacing:.13em;font-weight:600;font-size:12px;white-space:nowrap;color:var(--dim)}
+.round-control {width:46px;height:46px;flex:none;display:grid;place-items:center;border:1px solid var(--etch);background:color-mix(in srgb,var(--dusk) 66%,transparent);border-radius:50%}
+#atlasGallery .cinema-save[aria-pressed=true] svg {fill:var(--metal);color:var(--metal)}
+.cinema-main {display:grid;grid-template-columns:42% 58%;min-height:0;position:relative;align-items:center;isolation:isolate}
+.cinema-photo {
+  position:absolute;inset:0 -4% 0 36%;display:grid;place-items:center;z-index:-1;
+  translate:var(--drag-x,0) 0;grid-template:100%/100%;
+  mask-image:radial-gradient(ellipse 66% 64%,#000 55%,transparent 93%);
+  -webkit-mask-image:radial-gradient(ellipse 66% 64%,#000 55%,transparent 93%);
+}
+.cinema-photo img {
+  display:block;width:100%;height:100%;object-fit:contain;pointer-events:none;
+  mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);
+  -webkit-mask-image:radial-gradient(closest-side,#000 76%,transparent 100%);
+}
+.cinema-copy {padding-left:4%;min-width:0;translate:calc(var(--drag-x,0px) * .46) 0}
+.cinema-caption {display:grid;gap:clamp(12px,2vh,21px)}
+.cinema-spirit {
+  display:flex;align-items:center;gap:12px;text-transform:uppercase;letter-spacing:.23em;font-size:clamp(10px,1vw,13px);
+  color:var(--metal);font-weight:600;
+}
+.cinema-spirit:before {content:'';background:var(--metal);width:32px;height:1px}
+#atlasGallery h2 {font-size:clamp(50px,min(7.7vw,12vh),116px);font-weight:500;line-height:.96;letter-spacing:-.043em;text-wrap:balance;overflow-wrap:anywhere}
+#atlasGallery h2.long-title {font-size:clamp(38px,min(5.5vw,9.5vh),78px)}
+.cinema-notes {font-size:clamp(16px,1.42vw,21px);line-height:1.46;color:var(--dim);text-wrap:balance}
+.cinema-facts {font-size:15px;font-variant-numeric:tabular-nums;color:var(--metal);white-space:pre}
+.cinema-actions {margin-top:clamp(17px,4vh,42px);gap:10px}
+.cinema-actions button {justify-content:center;gap:9px;font-weight:650;border-radius:26px;min-height:48px;padding:0 18px;font-size:14px;white-space:nowrap}
+#atlasGallery .cinema-actions svg {width:17px;height:17px}
+#atlasGallery [data-cinema=recipe] {background:var(--foil);color:#082118;box-shadow:0 2px 18px -8px var(--beam)}
+#atlasGallery [data-cinema=play] {border:1px solid var(--etch)}
+.cinema-nav {gap:20px;justify-content:center;z-index:2}
+.cinema-strip {gap:8px}
+.cinema-mini {width:clamp(44px,6.6vh,73px);aspect-ratio:1;border-radius:15px;padding:3px;opacity:.65;border:1px solid transparent}
+.cinema-mini img {border-radius:11px;object-fit:cover;height:100%;width:100%;pointer-events:none}
+.cinema-mini[aria-current=true] {border-color:var(--metal);opacity:1;transform:translateY(-3px);box-shadow:0 4px 22px -9px var(--beam)}
+#atlasGallery.only-photo .cinema-copy {display:none}
+#atlasGallery.only-photo .cinema-photo {inset:0;mask:none;-webkit-mask:none}
+#atlasGallery.only-photo img {mask:none;-webkit-mask:none}
+#atlasGallery.only-photo [data-cinema=expand] {background:var(--metal);color:var(--dusk)}
+@media(max-width:900px),(orientation:portrait) {
+  #atlasGallery {--safe-pad:clamp(12px,4vw,27px)}
+  #atlasGallery:before {background:radial-gradient(ellipse 82% 45% at 50% 32%,color-mix(in srgb,var(--beam) 36%,transparent),transparent),linear-gradient(0deg,var(--veil),transparent 30%)}
+  .cinema-shell {min-height:585px;gap:9px;padding-block:calc(var(--safe-top) + 10px) calc(var(--safe-bottom) + 15px)}
+  .cinema-head {gap:9px}
+  .cinema-head .round-control,.cinema-nav .round-control {height:44px;width:44px}
+  .cinema-rule {margin:0 2px}
+  .cinema-main {grid-template-columns:100%;grid-template-rows:minmax(0,1fr) auto}
+  .cinema-photo {grid-area:1/1;inset:-3% calc(-1 * var(--safe-pad)) -5%}
+  .cinema-photo img {
+    width:100%;height:100%;
+    mask-image:radial-gradient(ellipse closest-side,#000 77%,transparent 100%);
+    -webkit-mask-image:radial-gradient(ellipse closest-side,#000 77%,transparent 100%);
+  }
+  .cinema-copy {grid-row:2;display:grid;justify-items:center;text-align:center;padding:0 0 12px}
+  .cinema-caption {gap:10px;justify-items:center}
+  .cinema-spirit {font-size:10px;letter-spacing:.19em}
+  .cinema-spirit:before,.cinema-spirit:after {content:"";width:20px;height:1px;background:var(--metal)}
+  #atlasGallery h2 {font-size:clamp(38px,11.8vw,72px);line-height:.98}
+  #atlasGallery h2.long-title {font-size:clamp(32px,9vw,54px)}
+  .cinema-notes {font-size:clamp(14px,3.8vw,18px);max-width:44ch}
+  .cinema-facts {font-size:13px}
+  .cinema-actions {margin-top:18px;gap:9px}
+  .cinema-actions button {min-height:46px;font-size:13px;padding:0 16px}
+  .cinema-nav {gap:clamp(4px,2vw,19px);justify-content:space-between;max-width:500px;justify-self:center;width:100%}
+  .cinema-strip {gap:4px}
+  .cinema-mini {width:clamp(37px,11.6vw,61px);border-radius:12px}
+  .cinema-mini img {border-radius:8px}
+}
+@media(max-width:365px) {
+  .cinema-actions button {gap:5px;padding:0 11px}
+  .cinema-strip {gap:1px}
+}
+@media(max-height:710px) {
+  .cinema-caption {gap:6px}
+  .cinema-actions {margin-top:12px}
+  .cinema-copy {padding-bottom:6px}
+}
+@media(orientation:landscape) and (max-height:590px) {
+  .cinema-shell {min-height:338px;gap:3px;padding:6px max(34px,env(safe-area-inset-left))}
+  .cinema-main {grid-template-columns:49% 51%;grid-template-rows:100%}
+  .cinema-photo {inset:-15% -3% -8% 44%}
+  .cinema-copy {grid-row:1;justify-items:start;text-align:left}
+  .cinema-caption {justify-items:start}
+  #atlasGallery h2 {font-size:39px}
+  #atlasGallery h2.long-title {font-size:31px}
+  .cinema-notes {font-size:13px}
+  .cinema-spirit:after {display:none}
+  .cinema-actions button {min-height:41px;padding:0 10px;gap:4px;font-size:12px}
+  .cinema-mini {width:39px}
+  .cinema-nav {justify-content:center}
+}
+/* Walnut niche. All bases sit on the same line, including the cutouts with
+   packaging. A second, clipped copy gives Safari and Firefox the same reflection. */
+#bottleCabinet {
+  border-radius:21px;border:1px solid var(--line);overflow:hidden;
+  background:radial-gradient(ellipse at 34% 98%,color-mix(in srgb,var(--shelf-tone) 10%,transparent),transparent 59%),var(--surface);
+  color:var(--ink);box-shadow:0 12px 30px -20px #0005;
+}
+.cabinet-head,.cabinet-nav,#cabinetLabel,.cabinet-open,.cabinet-stock {display:flex;align-items:center}
+.cabinet-head {padding:12px clamp(14px,2.2vw,26px);gap:14px}
+.cabinet-head h3 {font-size:clamp(28px,4.4vw,39px);line-height:1;font-weight:550;letter-spacing:-.03em}
+#shelfCountBadge {font-size:12px;color:var(--sub)}
+.cabinet-nav {margin-left:auto;gap:6px}
+.cabinet-nav button {display:grid;place-items:center;min-height:44px;width:44px;border-radius:50%;border:1px solid var(--line)}
+.cabinet-nav button:disabled {opacity:.25}
+.cabinet-room {
+  isolation:isolate;position:relative;
+  height:clamp(252px,39vw,412px);
+  background:#1e1108 url(../assets/terrace/cellar.webp) center center/100% 100% no-repeat;
+}
+.cabinet-room:before {content:'';position:absolute;inset:0;pointer-events:none;background:linear-gradient(90deg,#13090580,transparent 11% 89%,#13090580);z-index:5}
+#myBarShelfBottles {
+  height:100%;margin:0 auto;width:97%;display:flex;flex-flow:row nowrap;justify-content:flex-start;
+  overflow-x:auto;overflow-y:hidden;overscroll-behavior-x:contain;scroll-snap-type:x proximity;
+  scrollbar-width:none;gap:0;align-items:stretch;padding:0 3%;isolation:isolate;
+}
+#myBarShelfBottles>:first-child {margin-left:auto}
+#myBarShelfBottles>:last-child {margin-right:auto}
+#myBarShelfBottles .bottle-slot {
+  --base:84%;--height:calc(68% * var(--lift));--scale:1;
+  flex:0 0 clamp(80px,11.8vw,146px);height:100%;border:0;scroll-snap-align:center;
+  isolation:isolate;position:relative;background:transparent;overflow:visible;
+}
+.bottle-slot:before {
+  content:"";position:absolute;inset:1% -35% 12%;
+  background:radial-gradient(ellipse 42% 52% at 50% 64%,color-mix(in srgb,var(--hue) 53%,#ffd486) 0%,transparent 100%),
+    linear-gradient(180deg,#ffc66c99,transparent 85%);
+  opacity:0;mix-blend-mode:screen;filter:blur(7px);clip-path:polygon(35% 0,65% 0,96% 100%,4% 100%);
+}
+.bottle-shadow {position:absolute;left:-18%;width:136%;height:10%;top:calc(var(--base) - 5%);background:radial-gradient(#000c 9%,transparent 68%)}
+#myBarShelfBottles .bottle-slot[aria-pressed=true] {--base:86%;--scale:1.16;z-index:3}
+.bottle-slot[aria-pressed=true]:before {opacity:.74}
+.bottle-slot[aria-pressed=true] .bottle-shadow {
+  background:radial-gradient(ellipse,#0e0606bd 10%,#ffcf6a85 35%,transparent 72%);
+}
+.bottle-slot :is(.bottle-standing,.bottle-mirror) {
+  position:absolute;display:block;left:50%;width:100%;height:var(--height);
+  bottom:calc(100% - var(--base));transform-origin:50% 100%;translate:-50% 0;
+  pointer-events:none;transform:scale(var(--scale));filter:drop-shadow(-4px 5px 5px #09050295);
+}
+.bottle-slot .bottle-standing img,.bottle-slot .bottle-mirror img {
+  position:absolute;left:50%;height:100%;width:auto;max-width:none;translate:-50% var(--trim);object-fit:contain;display:block;
+  -webkit-user-drag:none;
+}
+.bottle-slot .bottle-mirror {
+  transform:scale(var(--scale),calc(-1 * var(--scale)));filter:blur(.7px);opacity:.45;
+  mask-image:linear-gradient(transparent 90%,black 100%);-webkit-mask-image:linear-gradient(transparent 90%,black 100%);
+}
+.bottle-slot[aria-pressed=true] .bottle-standing {filter:brightness(1.11) drop-shadow(0 0 9px #f4bf5355) drop-shadow(-7px 4px 6px #301411aa)}
+.bottle-slot[data-stock="hennessy-vs"] :is(.bottle-standing,.bottle-mirror) img {clip-path:inset(0 56% 0 0);translate:-22% var(--trim)}
+.bottle-slot[data-stock="espolon-blanco"] :is(.bottle-standing,.bottle-mirror) img {
+  height:162%;bottom:0;translate:-50% 22%;
+  clip-path:polygon(43% 21%,57% 21%,57% 32%,66% 42%,66% 78%,34% 78%,34% 42%,43% 32%);
+}
+#cabinetLabel {padding:16px clamp(14px,2.2vw,26px);gap:10px}
+#cabinetLabel>div {margin-right:auto;min-width:0}
+#cabinetLabel h4 {font-size:clamp(26px,4vw,35px);line-height:1.05;font-weight:550;letter-spacing:-.024em;text-wrap:pretty;overflow-wrap:anywhere}
+#cabinetLabel span {display:block;margin-top:5px;font-size:12px;color:var(--sub)}
+#cabinetLabel button,.cabinet-add {border:1px solid var(--line);border-radius:26px;font-size:13px;font-weight:650;gap:8px;min-height:44px;padding-inline:16px;flex:none}
+#cabinetLabel button svg {width:15px;height:15px;fill:none;stroke:currentColor}
+#cabinetLabel .cabinet-stock,.cabinet-add {background:var(--foil);color:#082118}
+.cabinet-stock svg {transform:rotate(90deg)}
+.cabinet-stock[aria-expanded=true] svg {transform:rotate(-90deg)}
+.cabinet-add {align-self:center;z-index:1}
+#bottleCabinet.is-empty .cabinet-room {height:172px}
+#bottleCabinet.is-empty #cabinetLabel {font-size:14px;justify-content:center;text-align:center}
+#view-mybar #stock {margin-top:12px;border-radius:17px}
+#myBarLiqueursGrid {scroll-margin-top:calc(114px + var(--safe-top))}
+#homeShelf {position:relative;overflow:hidden}
+html body #view-home #homeShelf {
+  background:linear-gradient(90deg,#0b0a06a8,transparent 75%),url(../assets/terrace/cellar.webp) center 67%/100% 140%!important;
+  color:#fff1d2;
+}
+@media(max-width:680px){
+  .cabinet-room {height:clamp(235px,65vw,312px);background-size:auto 100%}
+  #myBarShelfBottles {width:100%;padding-inline:7%}
+  #myBarShelfBottles .bottle-slot {flex-basis:clamp(72px,20vw,105px)}
+  .cabinet-head {padding:10px 12px;gap:9px}
+  .cabinet-head h3 {font-size:26px}
+  #shelfCountBadge {font-size:11px}
+  .cabinet-nav {gap:4px}
+  #cabinetLabel {gap:6px;padding:13px 10px 14px 14px}
+  #cabinetLabel h4 {font-size:23px}
+  #cabinetLabel button {font-size:12px;gap:5px;padding-inline:11px}
+  #cabinetLabel span {font-size:11px}
+  #cabinetLabel .cabinet-open svg {display:none}
+}
+@media(max-width:480px) {
+  .cabinet-head {gap:7px}
+  .cabinet-head h3 {font-size:24px}
+  #cabinetLabel {display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  #cabinetLabel>div {grid-column:span 2}
+  #cabinetLabel button {justify-content:center}
+  #cabinetLabel .cabinet-open svg {display:block}
+}
+/* Flavour profiles. Keep hue, line style and the scale in the key consistent. */
+#tastePlot {
+  --trace:color-mix(in srgb,var(--first) 38%,#ffe4ac);
+  --second:#8dddd3;
+}
+html:not(.speakeasy-mode) #tastePlot {
+  --trace:color-mix(in srgb,var(--first) 43%,#452309);
+  --second:#006760;
+}
+#tastePlot svg {display:block;max-width:460px;overflow:visible}
+#tastePlot .plot-grid {stroke:var(--line);stroke-width:1}
+#tastePlot .plot-grid:nth-of-type(odd) {fill:color-mix(in srgb,var(--trace) 3%,transparent)}
+#tastePlot .spoke {stroke:var(--line);stroke-width:1;cursor:pointer}
+#tastePlot .spoke.is-axis {stroke:var(--gold);stroke-dasharray:3 2}
+#tastePlot .plot-layer {color:var(--trace)}
+#tastePlot .plot-layer.contrast {color:var(--second)}
+#tastePlot .plot-layer .shape {
+  stroke:currentColor;stroke-width:2.1;stroke-linejoin:round;
+  fill:url(#tasteWash);fill-opacity:1;pointer-events:none;
+}
+#tastePlot .plot-layer .shape.other {stroke-dasharray:5 3;fill:currentColor;fill-opacity:.13}
+#tastePlot .plot-layer circle {stroke:currentColor;stroke-width:2;fill:var(--surface);cursor:pointer}
+#tastePlot .plot-layer circle.is-axis {fill:currentColor;stroke:var(--surface);r:5.6px;filter:drop-shadow(0 0 5px currentColor)}
+#tastePlot text {font:600 12px Manrope,sans-serif;fill:var(--sub)}
+#tastePlot text.is-axis,#tastePlot text:hover {fill:var(--trace);font-weight:800}
+#tastePlot .profile-axis>div:first-child {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+#tastePlot .profile-axis button {font-size:clamp(11px,3vw,13px);padding:0 2px;min-height:40px}
+#tastePlot .profile-axis output {color:var(--ink);font-variant-numeric:tabular-nums}
+#tastePlot .score-lines {display:grid;gap:4px;padding-block:2px 10px}
+#tastePlot .score-lines i {height:4px;background:var(--line);border-radius:8px;overflow:hidden}
+#tastePlot .score-lines i:before {content:"";display:block;width:var(--level);height:100%;background:var(--trace);border-radius:inherit}
+#tastePlot .score-lines i+i:before {background:var(--second)}
+#tastePlot .chart-key {margin:0;border-bottom:1px solid var(--line);color:var(--trace)}
+#tastePlot .chart-key.other {color:var(--second)}
+#tastePlot .chart-key summary {padding-block:12px;cursor:pointer}
+.taste-atlas {background:var(--paper);border:1px solid var(--line);border-radius:22px;padding:clamp(14px,2.1vw,30px)}
+.taste-atlas h3 {color:var(--ink);font-size:clamp(29px,4vw,40px);font-weight:550;letter-spacing:-.03em;line-height:1.07}
+#view-compare .taste-atlas h3+p {font-size:13px;line-height:1.5;max-width:51ch;margin:8px 0 0;color:var(--sub)!important}
+.taste-atlas>.grid {margin-top:22px}
+#view-compare #tasteMapAxisSelect,#tasteMapInfo select {
+  max-width:100%;min-width:0;min-height:44px;background:var(--surface)!important;color:var(--ink)!important;
+  border:1px solid var(--line)!important;font-size:13px;border-radius:13px;padding:7px 10px;
+}
+#view-compare #tasteMapSvg {
+  display:block;min-width:0;width:100%;height:auto;
+  border:none!important;background:transparent!important;overflow:visible;
+}
+#tasteMapSvg text {font:600 12px Manrope,sans-serif;fill:var(--sub)}
+#tasteMapSvg path {fill:none;stroke-width:1;stroke:var(--line)}
+#tasteMapSvg .map-line {stroke:var(--sub);stroke-width:.8;stroke-opacity:.62}
+#tasteMapSvg .crosshair {stroke:var(--gold);stroke-dasharray:4 4}
+#tasteMapSvg .map-dot {stroke:var(--surface);stroke-width:1.8}
+#tasteMapSvg .taste-dot:focus-visible {outline:none}
+#tasteMapSvg .taste-dot:is(:hover,:focus-visible) .map-dot {stroke:var(--ink);stroke-width:2.6}
+#tasteMapSvg .map-selection circle {stroke:var(--gold);stroke-width:1.5;fill:none}
+#tasteMapSvg .map-selection rect {fill:var(--gold)}
+#tasteMapSvg .map-selection text {fill:var(--paper);font-weight:750}
+#view-compare #tasteMapInfo {
+  min-width:0;padding:16px;border:1px solid var(--line)!important;
+  background:var(--surface)!important;color:var(--ink);border-radius:19px;
+}
+.map-choice {display:grid;grid-template-columns:23% minmax(0,1fr);align-items:center;gap:13px}
+.map-choice img {width:100%;height:118px;object-fit:contain;filter:drop-shadow(-3px 4px 4px #25140340)}
+.map-choice select {width:100%;font-weight:650}
+.map-values {display:flex;flex-wrap:wrap;gap:7px 14px;padding-top:12px;font-size:11px;color:var(--sub)}
+.map-values b {display:block;color:var(--ink);font-weight:700;font-size:15px}
+#tasteMapInfo .map-choice+p {border-top:1px solid var(--line);padding-top:17px;color:var(--sub);font-size:12px}
+#tasteMapInfo button {min-height:44px;width:100%;display:flex;gap:9px;align-items:center;padding:5px 0;text-align:left;font-size:13px;font-weight:600;margin:0}
+#tasteMapInfo button span {margin-left:auto;color:var(--sub);font-variant-numeric:tabular-nums}
+#tasteMapInfo i {display:block;width:9px;height:9px;border-radius:50%;box-shadow:0 0 0 1px var(--line)}
+#tasteMapInfo button[data-open-detail] {border-top:1px solid var(--line);justify-content:center;color:var(--gold);padding-top:13px;margin-top:8px}
+#tasteMapInfo button svg {width:16px;height:16px;fill:none;stroke:currentColor}
+@media(min-width:1024px){
+  .taste-atlas>.grid {display:grid;grid-template-columns:minmax(0,1.9fr) minmax(294px,1fr)}
+  .taste-atlas>.grid>* {grid-column:auto}
+}
+@media(max-width:659px) {
+  #view-compare .taste-atlas {padding:15px 10px 10px;margin-inline:-9px}
+  .taste-atlas>div:first-child {padding-inline:6px;gap:15px;align-items:stretch;flex-direction:column}
+  #tasteMapAxisSelect {width:100%}
+  #view-compare #tasteMapInfo {padding:12px}
+  #tasteMapSvg text {font-size:13px}
+}
+/* Day service. Warm linen, bottle green, brushed brass and travertine. */
+html:not(.speakeasy-mode) {
+  --paper:#f8f2e7;--surface:#fffbf3;--ink:#143b32;--sub:#625849;--gold:#88501f;
+  --line:#62492236;--rule:var(--line);--edge:var(--line);--brass:var(--gold);
+  --bg:var(--paper);--muted:var(--sub);--border:var(--line);
+  --tone:color-mix(in srgb,var(--current) 36%,#2b1d0d);
+  --sun-glass:linear-gradient(142deg,#fffdfaeb,#fffcf297);
+  --pine:linear-gradient(118deg,#244f41,#12382f 70%);
+  --day-shadow:0 12px 35px -22px #63381155;
+}
+html:not(.speakeasy-mode) body {
+  color:var(--ink);
+  background:radial-gradient(ellipse 75vw 61vh at 97% 5%,color-mix(in srgb,var(--current) 9%,transparent),transparent),var(--paper);
+}
+html:not(.speakeasy-mode) :is(#ambientGlow,#webglAmbientCanvas) {opacity:.16!important}
+html:not(.speakeasy-mode) #atlasHeader {
+  background:linear-gradient(109deg,#fffaf0ea,#fbf5e9ef 72%,color-mix(in srgb,var(--current) 7%,#fbf5e9ed))!important;
+  box-shadow:inset 0 -1px 0 #fffcf3,0 6px 26px -15px #47240236;
+}
+html:not(.speakeasy-mode) #atlasHeader .atlas-mark {filter:none}
+html:not(.speakeasy-mode) #atlasHeader :is(#quickMyBarTopBtn,#themeToggleBtn) {background:none!important;border-color:transparent!important}
+html:not(.speakeasy-mode) .card-ed {
+  color:var(--ink);border-color:var(--line);background:var(--surface);
+  box-shadow:var(--day-shadow);backdrop-filter:none;-webkit-backdrop-filter:none;
+}
+html:not(.speakeasy-mode) #showcase {
+  color:var(--ink);background:#efe2ca;
+  box-shadow:0 19px 42px -26px #6b3b1554;
+}
+html:not(.speakeasy-mode) #showcase .scene {background-color:#f3e7d0}
+html:not(.speakeasy-mode) #showcase[data-kind=bottle] .scene {background-image:url(../assets/terrace/lounge.webp)}
+html:not(.speakeasy-mode) #showcase:after,
+html:not(.speakeasy-mode) #showcase .cover-cocktail .cover-art:after {
+  background:linear-gradient(95deg,#fff8eb76,transparent 58%),linear-gradient(0deg,#eed7b262,transparent 18%),
+    radial-gradient(ellipse 37% 30% at 70% 91%,color-mix(in srgb,var(--cover-ink) 10%,transparent),transparent);
+}
+html:not(.speakeasy-mode) #showcase .cover-frame:before {opacity:.52}
+html:not(.speakeasy-mode) .cover-light {background:radial-gradient(ellipse at 62% 74%,color-mix(in srgb,var(--cover-ink) 15%,transparent),transparent 58%)}
+html:not(.speakeasy-mode) #showcase .cover-bottle .cover-art {filter:drop-shadow(-8px 7px 8px #4f2e1559)}
+html:not(.speakeasy-mode) #showcase .cover-bottle .cover-art:before {background:#6f351287}
+html:not(.speakeasy-mode) #showcase .cover-copy {color:#14382e;text-shadow:0 1px 12px #fff3d9cd}
+html:not(.speakeasy-mode) #showcase .cover-copy .kicker {color:#77451a}
+html:not(.speakeasy-mode) #showcase .cover-copy .kicker:before {background:linear-gradient(90deg,var(--cover-ink),var(--gold))}
+html:not(.speakeasy-mode) #showcase .cover-notes {color:#3a392b;font-weight:550}
+html:not(.speakeasy-mode) #showcase .cover-facts {color:#704016;font-weight:650}
+html:not(.speakeasy-mode) #showcase .cover-link-main,
+html:not(.speakeasy-mode) #atlasGallery [data-cinema=recipe],
+html:not(.speakeasy-mode) #cabinetLabel .cabinet-stock,
+html:not(.speakeasy-mode) #openBartenderModeBtn {
+  background:var(--pine);color:#fff7e2;box-shadow:inset 0 1px 0 #749485,0 6px 14px -7px #12382f61;
+}
+html:not(.speakeasy-mode) #showcase :is(.watch-recipe,.slide-controls button,.cover-frame .save-drink,.cover-frame .recipe-heart,.tilt-switch:not([aria-pressed=true])) {
+  color:var(--ink);background:var(--sun-glass);border:1px solid #815d2b42;
+  box-shadow:0 4px 14px -7px #63472855,inset 0 1px 0 #fff;
+}
+html:not(.speakeasy-mode) #showcase #slideCount {font-weight:750;color:#18342e;text-shadow:0 0 6px #fff}
+html:not(.speakeasy-mode) #showcase #slideCount i {background:linear-gradient(90deg,var(--ink) var(--position),#75553052 var(--position))}
+html:not(.speakeasy-mode) #showcase #slideCount i:before {background:var(--ink)}
+html:not(.speakeasy-mode) :is(.atlas-bottle-tile,#view-detail .winelab-stage) {
+  background:radial-gradient(ellipse 55% 52% at 50% 61%,color-mix(in srgb,var(--tint) 21%,transparent),transparent),
+    url(../assets/terrace/lounge.webp) 50% center/cover no-repeat,#f7edd1!important;
+  box-shadow:inset 0 0 0 1px #88663831,inset 0 -16px 21px -15px #5c330c25;
+}
+html:not(.speakeasy-mode) .atlas-bottle-tile img {filter:drop-shadow(-5px 6px 5px #4c2b184d)}
+html:not(.speakeasy-mode) .atlas-drink-card .save-drink {background:#fffaf08a}
+html:not(.speakeasy-mode) .smart-entry {
+  border-color:#93673557;
+  background:linear-gradient(120deg,#f6e5c4a8,transparent 65%),radial-gradient(ellipse 77% 150% at 112% 55%,color-mix(in srgb,var(--current) 15%,transparent),transparent),var(--surface);
+  box-shadow:inset 0 0 0 3px var(--surface),inset 0 0 0 4px #98734031;
+}
+html:not(.speakeasy-mode) .recipe-card {
+  color:var(--ink);border-color:var(--line);
+  background:radial-gradient(ellipse at right top,color-mix(in srgb,var(--flame) 10%,transparent),transparent 75%),var(--surface);
+  box-shadow:var(--day-shadow);
+}
+html:not(.speakeasy-mode) .recipe-card .recipe-thumb {
+  inset:4.7cqw 4.2cqw 14.5cqw auto;width:39.5%;overflow:hidden;
+  border-radius:60% 60% 5px 5px / 24cqw 24cqw 5px 5px;
+  outline:1px solid #ab783e72;outline-offset:3px;
+}
+html:not(.speakeasy-mode) .recipe-card .recipe-thumb img {
+  left:50%;height:100%;width:100%;object-fit:cover;max-height:none;mask:none;-webkit-mask:none;
+}
+html:not(.speakeasy-mode) .recipe-card .recipe-thumb:after {display:none}
+html:not(.speakeasy-mode) .recipe-card .recipe-info {min-height:54cqw}
+html:not(.speakeasy-mode) .recipe-card .recipe-heart {color:var(--ink);background:var(--sun-glass);border:1px solid #4f301419}
+html:not(.speakeasy-mode) .recipe-card :is(.recipe-info small,.recipe-meta) {color:var(--gold)}
+html:not(.speakeasy-mode) .recipe-card :is(.recipe-info p,.card-foot),
+html:not(.speakeasy-mode) #view-smart .recipe-card .card-foot .card-price {color:var(--sub)}
+html:not(.speakeasy-mode) .recipe-card .card-open {color:var(--ink);text-shadow:none}
+html:not(.speakeasy-mode) #cocktailModal {
+  background:#2923158c;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+}
+html:not(.speakeasy-mode) #cocktailModal>div {
+  background:radial-gradient(ellipse 92% 460px at 88% 300px,color-mix(in srgb,var(--tint) 9%,transparent),transparent),var(--surface)!important;
+  box-shadow:0 22px 65px #3821063d;
+}
+html:not(.speakeasy-mode) #cocktailModalBody .recipe-actions {
+  background:#fffbf1ed;backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);
+}
+html:not(.speakeasy-mode) #atlasGallery {
+  --dusk:var(--paper);--dim:#52432f;--fg:var(--ink);--etch:#66381949;
+  --veil:color-mix(in srgb,var(--beam) 16%,var(--paper));--metal:#814614;
+}
+html:not(.speakeasy-mode) #atlasGallery::backdrop {background:var(--paper)}
+html:not(.speakeasy-mode) #atlasGallery:not(.only-photo) .cinema-photo {
+  container-type:size;mask:none;-webkit-mask:none;
+}
+html:not(.speakeasy-mode) #atlasGallery:not(.only-photo) .cinema-photo img {
+  height:min(89cqw,92cqh);width:min(89cqw,92cqh);border-radius:49% 49% 4% 4%;
+  -webkit-mask:none;mask:none;box-shadow:0 13px 44px -24px #291401ba;
+  outline:1px solid #87522692;outline-offset:5px;
+}
+@media(max-width:1023px) {
+  html:not(.speakeasy-mode) .mobile-dock {
+    background:linear-gradient(145deg,#fffdf5de,#fff8ede8)!important;
+    box-shadow:inset 0 1px 0 #fff,0 7px 25px #3f240c2b;
+  }
+  html:not(.speakeasy-mode) .mobile-dock .tab-btn-mobile.active {
+    color:var(--ink)!important;
+    background:linear-gradient(156deg,#fff3ca12,transparent),color-mix(in srgb,var(--current) 14%,#f8f1e4);
+    box-shadow:inset 0 0 0 1px #64411c1a;
+  }
+}
+@media(max-width:680px) {
+  html:not(.speakeasy-mode) #showcase:after,
+  html:not(.speakeasy-mode) #showcase .cover-cocktail .cover-art:after {
+    background:linear-gradient(91deg,#fff8eac7 0%,#fff5df74 38%,transparent 61%),linear-gradient(0deg,#ead5ae72,transparent 19%);
+  }
+}
+/* Keep controls anchored while moving through the menu. */
+@media(orientation:landscape) and (max-height:590px) {
+  .cinema-photo {grid-area:auto}
+}
+@media(prefers-reduced-motion:no-preference) {
+  :root[data-turn] {--travel:clamp(20px,5vw,71px)}
+  :root[data-turn=back] {--travel:clamp(-71px,-5vw,-20px)}
+  :root[data-turn] #atlasHeader {view-transition-name:atlas-header}
+  :root[data-turn] .mobile-dock {view-transition-name:atlas-dock}
+  :root[data-turn]::view-transition-new(root) {animation:turn-in .4s var(--motion) both;mix-blend-mode:normal}
+  :root[data-turn]::view-transition-old(root) {animation:turn-out .29s var(--motion) both;mix-blend-mode:normal}
+  @keyframes turn-in {from {transform:translateX(var(--travel));opacity:0}}
+  @keyframes turn-out {to {transform:translateX(calc(-.52 * var(--travel))) scale(.985);opacity:0}}
+  #atlasGallery {transition:--beam .72s ease}
+  #atlasGallery[open] .cinema-shell {animation:gallery-in .42s var(--motion)}
+  @keyframes gallery-in {from {opacity:0;transform:translateY(12px)}}
+  #bottleCabinet {transition:--shelf-tone .85s ease}
+  .bottle-slot:before {transition:opacity .55s}
+  .bottle-standing,.bottle-mirror {transition:transform .47s var(--motion),bottom .47s var(--motion),filter .36s}
+  .bottle-shadow {transition:top .47s var(--motion)}
+  #tastePlot .score-lines i:before {transition:width .5s var(--motion)}
+  #tastePlot .plot-layer {transform-origin:center;animation:draw-profile .48s var(--motion)}
+  #tastePlot .plot-layer circle {transition:r .3s var(--motion),fill .3s}
+  #tasteMapSvg .map-selection,.map-choice img {animation:gallery-in .26s var(--motion)}
+  @keyframes draw-profile {from {opacity:0;transform:scale(.67)}}
+  @media(hover:hover) {
+    #atlasGallery .cinema-mini:hover {opacity:1}
+    .bottle-slot[aria-pressed=false]:hover:before {opacity:.33}
+    #myBarShelfBottles .bottle-slot[aria-pressed=false]:hover {--scale:1.04}
+    #tasteMapInfo button:hover,#cabinetLabel .cabinet-open:hover {color:var(--gold)}
+  }
+}

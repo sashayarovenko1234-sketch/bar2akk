@@ -229,6 +229,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       if (!window.__ATLAS_READY__) return;
       document.querySelectorAll('dialog.lounge-panel[open]').forEach(dialog=>dialog.close());
       const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
+      if (Gallery.route(raw)) return;
       // Returning from a recipe should keep filters, focus and scroll position.
       const parent = state.view === 'detail' ? 'liqueur/' + state.detailId : state.view;
       if (currentModalCocktailId && (raw === parent || (!raw && parent === 'home'))) {
@@ -754,32 +755,37 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       if (barChartInst) barChartInst.destroy();
 
       const radarCtx = document.getElementById('radarChart').getContext('2d');
+      const dim=document.documentElement.classList.contains('speakeasy-mode');
+      const ink=dim?'#efe4ce':'#473523';
+      const palette=dim?['#ecbe7e','#6ddccc','#f18e90','#92b8fb','#d5a4ec']:['#935020','#086a61','#a33751','#255da8','#704291'];
+      const series=i=>palette[i%palette.length];
       radarChartInst = new Chart(radarCtx, {
         type: 'radar',
         data: {
           labels: axes,
-          datasets: chosen.filter(hasProfile).map(l => ({
+          datasets: chosen.filter(hasProfile).map((l,i) => ({
             label: l.shortName,
             data: valuesFor(l),
-            borderColor: tint(l),
-            backgroundColor: l.accent + '26',
-            borderWidth: 2,
-            pointRadius: 3
+            borderColor:series(i),backgroundColor:series(i)+'29',borderWidth:2,
+            borderDash:i%2?[5,3]:[],pointRadius:3.3,pointHitRadius:12,
+            pointBackgroundColor:series(i),pointBorderColor:dim?'#10241e':'#fffbf3',pointBorderWidth:1.5,
+            pointHoverRadius:6,pointStyle:['circle','rectRot','triangle','rectRounded'][i%4]
           }))
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: reducedMotion.matches ? false : { duration:570,easing:'easeOutCubic' },
           scales: {
             r: {
               min: 0, max: 10,
               ticks: { stepSize: 2, display: false },
               grid: { color: document.documentElement.classList.contains('speakeasy-mode') ? 'rgba(255,255,255,0.12)' : '#E5DDD0' },
               angleLines: { color: document.documentElement.classList.contains('speakeasy-mode') ? 'rgba(255,255,255,0.12)' : '#E5DDD0' },
-              pointLabels: { color: document.documentElement.classList.contains('speakeasy-mode') ? '#EAE2D6' : '#524C46', font: { size: 11 } }
+              pointLabels: {color:ink,padding:7,font:{family:'Manrope',weight:600,size:11}}
             }
           },
-          plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 }, color: document.documentElement.classList.contains('speakeasy-mode') ? '#EAE2D6' : '#524C46' } } }
+          plugins: { legend: { position: 'bottom', labels:{usePointStyle:true,pointStyleWidth:9,padding:14,boxHeight:7,font:{family:'Manrope',size:12},color:ink} } }
         }
       });
 
@@ -799,13 +805,15 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
           datasets: [{
             label: document.getElementById('barMetricSelect').selectedOptions[0].text,
             data: chosen.map(metricGet),
-            backgroundColor: chosen.map(l => l.accent),
+            backgroundColor: chosen.map((l,i)=>series(i)),
+            maxBarThickness:56,
             borderRadius: 8
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          animation: reducedMotion.matches ? false : {duration:485,easing:'easeOutCubic'},
           plugins: {
             legend: { display: false },
             tooltip: {callbacks:{label:ctx=>{
@@ -1005,6 +1013,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         return true;
       });
 
+      Gallery.results(filtered);
       syncFilters(filtered.length);
       document.getElementById('cocktailCountBadge').textContent = `Найдено · ${filtered.length} из ${pool.length}`;
 

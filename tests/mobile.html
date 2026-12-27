@@ -52,8 +52,11 @@ const cases=[
   ['Умный бар','smart','#smartGrid article'],
   ['Напитки','catalog','#catalogGrid article'],
   ['Карточка напитка','liqueur/cointreau','#detailContent .profile-fold'],
+  ['Профиль вкуса','liqueur/cointreau','#tastePlot .shape'],
   ['Студия 3D','liqueur/cointreau','#threeContainer canvas','#studioToggle'],
   ['Коктейли','cocktails','#cocktailsGrid article'],
+  ['Галерея','gallery/atlas-kahlua-03','#atlasGallery .cinema-photo img'],
+  ['Галерея поиска','cocktails','#atlasGallery h2','#browseGallery'],
   ['Фильтры','cocktails','#recipeFilters','#filterSwitch'],
   ['Рецепт','cocktail/margarita','#cocktailModal .recipe-lead'],
   ['Приготовление','cocktail/atlas-kahlua-03','.pour-screen canvas','.pour-preview'],
@@ -63,6 +66,7 @@ const cases=[
   ['Избранное','home','#savedPanel','#savedButton'],
   ['Свой рецепт','cocktails','#mixPanel','[data-mix-new]'],
   ['Мой бар','mybar','#myBarPantryBox button'],
+  ['Полка','mybar','#bottleCabinet'],
   ['Инструменты','mybar','#barToolsDropdown','#barToolsMenuToggle'],
   ['Планировщик','cocktails','#partyPlannerModal','#view-cocktails [data-open-party]'],
   ['Рулетка','cocktails','#rouletteModal','#view-cocktails [data-open-roulette]'],
@@ -72,6 +76,7 @@ const cases=[
   ['Вкусы гостя','guest','#guestQuizBox','#guestQuizToggleBtn'],
   ['Заказ гостя','guest','#guestOrderModal','#openGuestOrderModalBtn'],
   ['Сравнение','compare','#compareTableBody tr'],
+  ['Карта вкусов','compare','#tasteMapSvg .map-dot'],
   ['Цены','prices','#pricesContainer'],
   ['Гид','guide','#view-guide h2']
 ];
@@ -79,7 +84,7 @@ cases.forEach(([label],i)=>picker.add(new Option(label,i)));
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function show(frame,[label,hash,selector,action]){
   // Use a clean page per test so dialogs, scroll and selection do not leak between cases.
-  const path=new URL('../?edition=42',location.href);
+  const path=new URL('../?edition=43',location.href);
   path.hash=hash;
   const load=url=>new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('timeout')),15000);
@@ -117,7 +122,8 @@ async function show(frame,[label,hash,selector,action]){
       break;
     }
   }
-  if(target?.closest('.swap-panel'))target.closest('.swap-panel').scrollIntoView({block:'center'});
+  const focus=target?.closest('.swap-panel,#tastePlot,.taste-atlas,#bottleCabinet');
+  if(focus)focus.scrollIntoView({block:focus.matches('.taste-atlas')?'start':'center'});
   return failures.join(', ')||'OK';
 }
 function lock(flag){picker.disabled=run.disabled=flag}

@@ -81,8 +81,7 @@ window.addEventListener('atlas-ready', () => {
 document.addEventListener('click', event => {
   const shelf = event.target.closest('[data-stock]');
   if (shelf) {
-    renderStock(getLiqueur(shelf.dataset.stock));
-    nightEl('stock').scrollIntoView({block:'nearest',behavior:reducedMotion.matches?'instant':'smooth'});
+    Cabinet.select(shelf.dataset.stock);
   }
   const detailAdd = event.target.closest('#detailToggleMyBarBtn');
   const add = event.target.closest('[data-bar-liq]');
@@ -95,7 +94,7 @@ document.addEventListener('click', event => {
     requestAnimationFrame(() => {
       const bottle = document.querySelector('[data-stock="'+id+'"]');
       if (!bottle) return;
-      bottle.parentElement.scrollLeft = bottle.offsetLeft - bottle.parentElement.offsetLeft;
+      Cabinet.select(id);
       if (!reducedMotion.matches) bottle.animate([{opacity:0,transform:'translateY(-28px)'},{opacity:1,transform:'none'}],450);
       showToast(getLiqueur(id).shortName + ' · на полке');
     });
@@ -103,10 +102,10 @@ document.addEventListener('click', event => {
 }, true);
 
 window.addEventListener('atlas-navigate', ({detail}) => {
-  if (reducedMotion.matches || switchingDrink) return;
+  if (reducedMotion.matches || switchingDrink || pageTurn) return;
   const section = nightEl('view-'+detail.view);
-  section?.animate([{opacity:.3,transform:'translateY(12px)'},{opacity:1,transform:'none'}],
-    {duration:320,easing:'cubic-bezier(.2,.8,.2,1)'});
+  section?.animate([{opacity:.12,transform:'translateY(14px) scale(.992)'},{opacity:1,transform:'none'}],
+    {duration:390,easing:'cubic-bezier(.2,.8,.2,1)'});
   if (detail.view === 'detail') {
     section.querySelector('.winelab-bottle-img')?.animate([
       {transform:'translateY(20px) scale(.8)',opacity:.2},{transform:'none',opacity:1}
@@ -115,6 +114,20 @@ window.addEventListener('atlas-navigate', ({detail}) => {
 });
 
 let switchingDrink = false;
+let pageTurn;
+function transitionTo(view){
+  if(view===state.view||switchingDrink||!document.startViewTransition||reducedMotion.matches)return false;
+  const order=['home','catalog','detail','cocktails','smart','mybar','compare','prices','guide','guest'];
+  const root=document.documentElement;
+  pageTurn?.skipTransition();
+  root.dataset.turn=order.indexOf(view)<order.indexOf(state.view)?'back':'next';
+  const turn=document.startViewTransition(()=>navigateTo(view));
+  pageTurn=turn;
+  turn.finished.finally(()=>{
+    if(pageTurn===turn){pageTurn=null;delete root.dataset.turn;}
+  });
+  return true;
+}
 function openDrink(button) {
   const img = button.querySelector('img');
   const open = () => navigateTo('detail', button.dataset.openDetail);

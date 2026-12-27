@@ -22,7 +22,12 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/atlas-180.png" />
   <link rel="manifest" href="./manifest.json?v=41" />
   <link rel="icon" type="image/svg+xml" href="./assets/atlas.svg" />
-  <link rel="preload" href="./assets/room/atlas-kahlua-03.webp" as="image" fetchpriority="high">
+  <script>
+    const heroPreload=document.createElement('link');
+    heroPreload.rel='preload';heroPreload.as='image';heroPreload.fetchPriority='high';
+    heroPreload.href='./assets/'+(document.documentElement.classList.contains('speakeasy-mode')?'room':'terrace')+'/atlas-kahlua-03.webp';
+    document.head.append(heroPreload);
+  </script>
   <link rel="preload" href="./assets/fonts/manrope.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./data/catalog.json?v=38" as="fetch" crossorigin>
   <link rel="preload" href="./data/expansion.json?v=38" as="fetch" crossorigin>
@@ -33,6 +38,7 @@
   <link rel="stylesheet" href="./css/salon.css?v=38">
   <link rel="stylesheet" href="./css/smart.css?v=40">
   <link rel="stylesheet" href="./css/velvet.css?v=42">
+  <link rel="stylesheet" href="./css/edition.css?v=43">
 </head>
 <body class="antialiased selection:bg-[#E5DDD0] selection:text-[#1A1816]">
   <canvas id="webglAmbientCanvas" aria-hidden="true"></canvas>
@@ -105,9 +111,10 @@
       <section id="houseSelection" aria-labelledby="eveningTitle">
         <div class="collection-heading">
           <h2 class="section-title font-serif-ed" id="eveningTitle">Коктейльная карта</h2>
-          <button type="button" data-nav="cocktails">Все 300 <span aria-hidden="true">→</span></button>
+          <button type="button" data-gallery="all" class="open-cinema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M2.5 6v12m19-12v12M6 16l4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="8" r="1"/></svg>Галерея</button>
         </div>
         <div id="houseRecipes"></div>
+        <button type="button" class="all-menu" data-nav="cocktails">Все 300 коктейлей <span aria-hidden="true">→</span></button>
       </section>
       <div id="homePicks"></div>
       <button id="homeShelf" data-nav="mybar" class="bar-shelf-stage"></button>
@@ -211,10 +218,10 @@
         </div>
 
         <!-- STAGE 5: Interactive 2D Taste Map Atlas -->
-        <div class="p-4 sm:p-5 rounded-2xl bg-[#FAF7F2] border border-[#E5DDD0] space-y-3">
+        <div class="taste-atlas">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <div class="text-xs font-semibold uppercase tracking-[0.12em] text-[#6B655E]">Карта вкусов</div>
+              <h3 class="font-serif-ed">Карта вкусов</h3>
               <p class="text-[11px] text-[#6B655E] mt-0.5">Нажмите на любую точку, чтобы увидеть профиль напитка и 2 ближайших по вкусу аналога.</p>
             </div>
             <select id="tasteMapAxisSelect" aria-label="Оси карты вкусов" class="text-xs bg-white border border-[#D7CEC0] rounded-lg px-2.5 py-1.5 font-medium self-start sm:self-auto">
@@ -368,7 +375,7 @@
           <button data-open-roulette>Рулетка</button>
           <button data-open-party>Вечеринка</button>
         </div>
-        <div class="recipe-status"><span id="cocktailCountBadge" role="status"></span><button id="clearFilters" hidden>Сбросить всё ×</button></div>
+        <div class="recipe-status"><span id="cocktailCountBadge" role="status"></span><button id="clearFilters" hidden>Сбросить всё ×</button><button type="button" id="browseGallery" class="open-cinema" data-gallery="results"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M2.5 6v12m19-12v12M6 16l4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="8" r="1"/></svg>Галерея</button></div>
       </div>
       <!-- Cocktails Grid -->
       <div id="cocktailsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
@@ -548,18 +555,20 @@
       </div>
 
       <button class="smart-entry" data-nav="smart" data-from-shelf><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg><span>Умный бар</span><small>Из моих запасов</small><span aria-hidden="true">↗</span></button>
-      <div class="bar-shelf-stage p-5 sm:p-6 space-y-3 text-[#FAF7F2]">
-        <div class="flex items-center justify-between gap-2">
-          <div>
-            <h3 class="font-serif-ed text-2xl font-semibold text-[#FAF7F2]">Моя полка</h3>
+      <div id="bottleCabinet" aria-label="Моя полка">
+        <div class="cabinet-head">
+          <h3 class="font-serif-ed">Моя полка</h3>
+          <span id="shelfCountBadge"></span>
+          <div class="cabinet-nav">
+            <button type="button" aria-label="Предыдущая бутылка" data-shelf-dir="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+            <button type="button" aria-label="Следующая бутылка" data-shelf-dir="1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
           </div>
-          <span id="shelfCountBadge" class="text-[11px] px-2.5 py-1 rounded-full bg-white/10 text-[#F2D3A0] border border-white/15">0 бутылок</span>
         </div>
-        <div id="myBarShelfBottles" class="flex items-end justify-start sm:justify-center gap-3 sm:gap-4 overflow-x-auto no-scrollbar pt-4 pb-1 px-2 min-h-[154px]"></div>
-        <div class="bar-shelf-led"></div>
-        <div class="shelf-plank"></div>
+        <div class="cabinet-room">
+          <div id="myBarShelfBottles" class="no-scrollbar" role="group" aria-label="Бутылки на полке"></div>
+        </div>
+        <div id="cabinetLabel" aria-live="polite"></div>
       </div>
-
       <div id="stock" hidden></div>
       <!-- Summary Stats -->
       <div id="myBarSummaryStats" class="grid grid-cols-3 gap-3"></div>
@@ -803,6 +812,41 @@
     </div>
   </div>
 
+<dialog id="atlasGallery" data-lenis-prevent aria-label="Галерея коктейлей">
+    <div class="cinema-shell">
+      <header class="cinema-head">
+        <button type="button" class="round-control" data-cinema="close" aria-label="Закрыть галерею" autofocus>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14m0-14L5 19"/></svg>
+        </button>
+        <span class="cinema-count"></span><span class="cinema-rule" aria-hidden="true"></span>
+        <button type="button" class="round-control cinema-save" aria-label="Избранное"></button>
+        <button type="button" class="round-control" data-cinema="expand" aria-label="Только фотография" aria-pressed="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5m6 0h5v5M4 15v5h5m6 0h5v-5"/></svg>
+        </button>
+      </header>
+      <div class="cinema-main">
+        <div class="cinema-photo"></div>
+        <div class="cinema-copy">
+          <div class="cinema-caption" aria-live="polite" aria-atomic="true">
+            <p class="cinema-spirit"></p>
+            <h2 class="font-serif-ed"></h2>
+            <p class="cinema-notes"></p>
+            <p class="cinema-facts"></p>
+          </div>
+          <div class="cinema-actions">
+            <button type="button" data-cinema="recipe">Рецепт <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M6 5h13v13"/></svg></button>
+            <button type="button" data-cinema="play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 5 11 7-11 7Z" fill="currentColor"/></svg>Приготовление</button>
+          </div>
+        </div>
+      </div>
+      <div class="cinema-nav">
+        <button type="button" class="round-control" data-delta="-1" aria-label="Предыдущий коктейль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12H4m7-7-7 7 7 7"/></svg></button>
+        <div class="cinema-strip"></div>
+        <button type="button" class="round-control" data-delta="1" aria-label="Следующий коктейль"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-7-7 7 7-7 7"/></svg></button>
+      </div>
+    </div>
+  </dialog>
+
   <!-- IMAGE LIGHTBOX MODAL -->
   <div id="lightboxModal" data-lenis-prevent class="fixed inset-0 z-[90] hidden items-center justify-center bg-black/90 backdrop-blur-md p-4">
     <button type="button" id="lightboxClose" onclick="closeLightbox()" aria-label="Закрыть просмотр" style="top: calc(16px + var(--safe-top)); right: 16px;" class="fixed z-[95] px-4 py-2.5 rounded-full bg-[#1C1A18] text-white border border-white/30 shadow-xl flex items-center gap-1.5 text-xs font-semibold hover:bg-white hover:text-[#1A1816] transition-colors cursor-pointer">
@@ -890,14 +934,15 @@
     </div>
   </div>
 
-  <script src="./js/app.js?v=42"></script>
-  <script src="./js/bar-tools.js?v=41"></script>
-  <script src="./js/night.js?v=39"></script>
-  <script src="./js/lounge.js?v=39"></script>
-  <script src="./js/salon.js?v=42"></script>
+  <script src="./js/app.js?v=43"></script>
+  <script src="./js/bar-tools.js?v=43"></script>
+  <script src="./js/night.js?v=43"></script>
+  <script src="./js/lounge.js?v=43"></script>
+  <script src="./js/salon.js?v=43"></script>
   <script src="./js/pantry.js?v=40"></script>
   <script src="./js/smart.js?v=40"></script>
-  <script src="./js/mobile.js?v=41"></script>
+  <script src="./js/mobile.js?v=43"></script>
   <script src="./js/pour.js?v=41"></script>
+  <script src="./js/edition.js?v=43"></script>
 </body>
 </html>

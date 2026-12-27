@@ -107,21 +107,7 @@ function bindProfile(l) {
   function draw(){
     const pair=select.value?[l,getLiqueur(select.value)]:[l];
     full.hidden=pair.length<2;
-    const points=vals=>vals.map((v,i)=>{
-      const a=i*Math.PI/3;
-      return [160+v*8.3*Math.sin(a),119-v*8.3*Math.cos(a)].join(',');
-    }).join(' ');
-    const outline=pair.map((x,i)=>hasProfile(x)?`<polygon class="shape ${i?'other':''}" points="${points(valuesFor(x))}"/>`:'').join('');
-    nightEl('tastePlot').innerHTML=(outline?`<svg viewBox="0 0 320 238" aria-hidden="true">
-      ${[2,4,6,8,10].map(v=>`<polygon points="${points(axes.map(()=>v))}"/>`).join('')}
-      ${axes.map((name,i)=>{
-        const a=i*Math.PI/3;
-        return `<text x="${160+133*Math.sin(a)}" y="${123-101*Math.cos(a)}">${name}</text>`;
-      }).join('')}${outline}</svg>`:'')+
-      pair.map((x,i)=>`<details class="chart-key ${i?'other':''}"><summary>${x.shortName} · ${knownNumber(x.general.abv,'%')}</summary>
-        <p>${hasProfile(x)?valuesFor(x).map((v,j)=>axes[j]+' '+knownNumber(v)).join(' · '):x.taste.mainProfile}</p>
-      </details>${hasProfile(x)?'':`<p>Для ${x.shortName} пока нет числового профиля.</p>`}`).join('')+
-      (outline?`<small>${profileNote}</small>`:'');
+    Palate.profile(pair);
   }
   full.onclick=()=>{state.selectedCompare=[l.id,select.value];navigateTo('compare');};
   select.onchange=draw;

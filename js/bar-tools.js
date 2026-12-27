@@ -128,7 +128,7 @@
       if (badge) badge.textContent = String(ownedLiq.size);
       refreshShelf(LIQUEURS.filter(l=>ownedLiq.has(l.id)));
       if(state.view!=='mybar')return;
-      renderMyBarShelf(ownedLiq);
+      Cabinet.render(ownedLiq);
 
       // 1. Bottles selector grouped by category
       const liqBox = document.getElementById('myBarLiqueursGrid');
@@ -668,6 +668,7 @@ function renderQuickPicker() {
           ${arrowUp}
         </button>
         ${recipePager(c)}
+        <button type="button" class="open-cinema" data-gallery="recipe"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M2.5 6v12m19-12v12M6 16l4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="8" r="1"/></svg>Галерея</button>
         ${Pour.controls()}
         </div>
         <div class="p-5 sm:p-7 space-y-5 recipe-body">
@@ -1271,6 +1272,7 @@ function renderQuickPicker() {
           state.priceCat='all';
         }
         if(navBtn.hasAttribute('data-from-shelf'))SmartBar.useShelf();
+        if (!id && transitionTo(navBtn.dataset.nav)) return;
         navigateTo(navBtn.dataset.nav);
         if (id) {
           const row=document.getElementById('price-'+id);
@@ -1449,30 +1451,6 @@ function renderQuickPicker() {
     // ==================== STAGE 5: GRAPHICS, SHELF, STEP POUR, 2D TASTE MAP, SPEAKEASY & PNG MENU ====================
 
     // 1. Illuminated Bar Shelf Showcase in "My Bar"
-    function renderMyBarShelf(ownedLiq) {
-      const box = document.getElementById('myBarShelfBottles');
-      const cnt = document.getElementById('shelfCountBadge');
-      if (!box) return;
-      const owned = LIQUEURS.filter(l => ownedLiq.has(l.id));
-
-      if (cnt) {
-        const n = owned.length;
-        cnt.textContent = state.myBar.demo ? 'Пример · 5' : 'На полке · ' + n;
-      }
-      if (!owned.length) {
-        box.innerHTML = `<div class="w-full text-center py-6 text-xs text-[#C7B9A6]">Полка пока пуста — отметьте бутылки ниже, и они появятся на витрине с подсветкой.</div>`;
-        return;
-      }
-      box.innerHTML = owned.map(l => `
-        <button type="button" data-stock="${l.id}" title="Остаток и рецепты · ${l.name}" class="shelf-bottle-btn flex flex-col items-center gap-1 shrink-0 group">
-          <div class="relative">
-            <div class="absolute -bottom-1 left-1/2 -translate-x-1/2 w-10 h-2.5 rounded-full blur-md opacity-70" style="background:${l.accent};"></div>
-            <img src="${l.bottleImg || l.img}" alt="" />
-          </div>
-          <span class="text-[10px] font-medium text-[#EBDCC8] group-hover:text-white truncate max-w-[66px]">${l.shortName}</span>
-        </button>`).join('');
-    }
-
     // 2. Step-by-step Interactive Glass Pouring SVG
     function buildStepAwareGlassSVG(c, curStep, totalSteps) {
       const ratio = Math.min(1, curStep / Math.max(1, totalSteps));
@@ -1488,136 +1466,7 @@ function renderQuickPicker() {
     // 3. Interactive 2D Taste Map Atlas
     let selectedTasteMapId = 'aperol';
     function renderTasteMap() {
-      const svg = document.getElementById('tasteMapSvg');
-      const info = document.getElementById('tasteMapInfo');
-      const axisSel = document.getElementById('tasteMapAxisSelect');
-      if (!svg || !info || !axisSel) return;
-
-      const mode = axisSel.value || 'sweet_bitter';
-      const isDark = document.documentElement.classList.contains('speakeasy-mode');
-      const axisCol = isDark ? '#5C5349' : '#CFC5B6';
-      const txtCol = isDark ? '#ACA296' : '#6B655E';
-      const labelCol = isDark ? '#F5EFE6' : '#1A1816';
-      const pad = { l: 54, r: 28, t: 28, b: 44 };
-      const W = 600, H = 360;
-      const plotW = W - pad.l - pad.r;
-      const plotH = H - pad.t - pad.b;
-
-      let xLabel, yLabel, getX, getY, xMin, xMax, yMin, yMax, quads;
-      if (mode === 'abv_intensity') {
-        xLabel = 'Крепость (% ABV) →';
-        yLabel = 'Насыщенность вкуса ↑';
-        xMin = 8; xMax = 44; yMin = 4; yMax = 10;
-        getX = l => l.general.abv;
-        getY = l => l.taste.scores.flavorIntensity;
-        quads = ['Лёгкие и яркие', 'Крепкие и насыщенные', 'Лёгкие и мягкие', 'Крепкие и чистые'];
-      } else if (mode === 'sweet_acidity') {
-        xLabel = 'Сладость (0–10) →';
-        yLabel = 'Кислотность (0–10) ↑';
-        xMin = 0; xMax = 10; yMin = 0; yMax = 10;
-        getX = l => l.taste.scores.sweetness;
-        getY = l => l.taste.scores.acidity;
-        quads = ['Сухие и свежие', 'Кисло-сладкие фруктовые', 'Сухие крепкие', 'Сладкие и плотные'];
-      } else {
-        xLabel = 'Сладость (0–10) →';
-        yLabel = 'Горечь (0–10) ↑';
-        xMin = 0; xMax = 10; yMin = 0; yMax = 10;
-        getX = l => l.taste.scores.sweetness;
-        getY = l => l.taste.scores.bitterness;
-        quads = ['Сухие и травяные', 'Горько-сладкие биттеры', 'Чистые крепкие', 'Десертные и сладкие'];
-      }
-
-      const mapX = v => pad.l + ((v - xMin) / (xMax - xMin)) * plotW;
-      const mapY = v => pad.t + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
-
-      const midX = pad.l + plotW / 2;
-      const midY = pad.t + plotH / 2;
-
-      const dots = LIQUEURS.filter(l => Number.isFinite(getX(l)) && Number.isFinite(getY(l))).map((l, idx) => {
-        // Tiny deterministic jitter so identical coords never completely hide each other
-        const jx = ((idx % 3) - 1) * 4;
-        const jy = (Math.floor(idx / 5) - 1) * 4;
-        const cx = Math.max(pad.l + 10, Math.min(W - pad.r - 10, mapX(getX(l)) + jx));
-        const cy = Math.max(pad.t + 10, Math.min(H - pad.b - 10, mapY(getY(l)) + jy));
-        const r = 6 + (l.general.abv / 45) * 6;
-        const isSel = l.id === selectedTasteMapId;
-        return `
-          <g class="taste-dot ${isSel ? 'selected-dot' : ''}" data-taste-dot="${l.id}" role="button" aria-label="${l.shortName}" tabindex="0" aria-pressed="${isSel}">
-            ${isSel ? `<circle cx="${cx}" cy="${cy}" r="${r + 6}" fill="${l.accent}" opacity="0.24"/>` : ''}
-            <circle cx="${cx}" cy="${cy}" r="${r.toFixed(1)}" fill="${l.accent}" stroke="${isSel ? labelCol : '#ffffff'}" stroke-width="${isSel ? 2.5 : 1.5}"/>
-            <text x="${cx}" y="${cy - r - 4}" text-anchor="middle" font-size="9.5" font-weight="${isSel ? '700' : '600'}" fill="${labelCol}" font-family="Inter, sans-serif">${l.shortName}</text>
-          </g>`;
-      }).join('');
-
-      svg.innerHTML = `
-        <rect x="0" y="0" width="${W}" height="${H}" fill="${isDark ? '#181512' : '#FFFFFF'}"/>
-        <!-- Quadrant grid -->
-        <line x1="${midX}" y1="${pad.t}" x2="${midX}" y2="${H - pad.b}" stroke="${axisCol}" stroke-dasharray="4 4" stroke-width="1"/>
-        <line x1="${pad.l}" y1="${midY}" x2="${W - pad.r}" y2="${midY}" stroke="${axisCol}" stroke-dasharray="4 4" stroke-width="1"/>
-        <rect x="${pad.l}" y="${pad.t}" width="${plotW}" height="${plotH}" fill="none" stroke="${axisCol}" stroke-width="1.2"/>
-        <!-- Quadrant hints -->
-        <text x="${pad.l + 8}" y="${pad.t + 16}" font-size="10" fill="${txtCol}" opacity="0.75">${quads[0]}</text>
-        <text x="${W - pad.r - 8}" y="${pad.t + 16}" text-anchor="end" font-size="10" fill="${txtCol}" opacity="0.75">${quads[1]}</text>
-        <text x="${pad.l + 8}" y="${H - pad.b - 8}" font-size="10" fill="${txtCol}" opacity="0.75">${quads[2]}</text>
-        <text x="${W - pad.r - 8}" y="${H - pad.b - 8}" text-anchor="end" font-size="10" fill="${txtCol}" opacity="0.75">${quads[3]}</text>
-        <!-- Axis titles -->
-        <text x="${pad.l + plotW / 2}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="${txtCol}">${xLabel}</text>
-        <text x="16" y="${pad.t + plotH / 2}" text-anchor="middle" font-size="11" font-weight="600" fill="${txtCol}" transform="rotate(-90 16 ${pad.t + plotH / 2})">${yLabel}</text>
-        ${dots}`;
-
-      svg.querySelectorAll('[data-taste-dot]').forEach(g => {
-        g.onkeydown = event => {
-          if (event.key !== 'Enter' && event.key !== ' ') return;
-          event.preventDefault();
-          g.onclick();
-          svg.querySelector('[aria-pressed=true]')?.focus({preventScroll:true});
-        };
-        g.onclick = () => {
-          selectedTasteMapId = g.dataset.tasteDot;
-          renderTasteMap();
-        };
-      });
-
-      const cur = getLiqueur(selectedTasteMapId) || LIQUEURS[0];
-      const neighbors = LIQUEURS
-        .filter(o => o.id !== cur.id && Number.isFinite(o.taste.scores.sweetness))
-        .map(o => {
-          const s1 = cur.taste.scores, s2 = o.taste.scores;
-          const dist = Math.hypot(
-            s1.sweetness - s2.sweetness,
-            s1.bitterness - s2.bitterness,
-            s1.acidity - s2.acidity,
-            s1.spiciness - s2.spiciness,
-            (cur.general.abv - o.general.abv) / 8
-          );
-          return { o, dist };
-        })
-        .sort((a, b) => a.dist - b.dist)
-        .slice(0, 2);
-
-      info.innerHTML = `
-        <div class="flex items-center gap-2.5">
-          <span class="w-3.5 h-3.5 rounded-full shrink-0" style="background:${cur.accent};"></span>
-          <div class="font-serif-ed text-xl font-semibold leading-tight">${cur.name}</div>
-        </div>
-        <div class="grid grid-cols-3 gap-1.5 text-[11px]">
-          <div class="p-2 rounded-lg bg-[#FAF7F2] border border-[#EDE6DA]"><div class="text-[#6B655E]">Крепость</div><b>${cur.general.abv}%</b></div>
-          <div class="p-2 rounded-lg bg-[#FAF7F2] border border-[#EDE6DA]"><div class="text-[#6B655E]">Сладость</div><b>${cur.taste.scores.sweetness}/10</b></div>
-          <div class="p-2 rounded-lg bg-[#FAF7F2] border border-[#EDE6DA]"><div class="text-[#6B655E]">Горечь</div><b>${cur.taste.scores.bitterness}/10</b></div>
-        </div>
-        <div class="space-y-1.5 pt-1">
-          <div class="text-[10px] uppercase tracking-wider text-[#6B655E] font-semibold">Ближайшие по профилю:</div>
-          ${neighbors.map(({ o }) => `
-            <button type="button" data-taste-pick="${o.id}" class="w-full px-2.5 py-1.5 rounded-lg bg-[#FAF7F2] border border-[#EDE6DA] flex items-center justify-between hover:border-[#1A1816] text-left">
-              <span class="flex items-center gap-1.5 font-medium"><span class="w-2 h-2 rounded-full" style="background:${o.accent};"></span>${o.shortName}</span>
-              <span class="text-[10px] text-[#6B655E]">${o.general.abv}% · Сл.${o.taste.scores.sweetness}</span>
-            </button>`).join('')}
-        </div>
-        <button type="button" data-open-detail="${cur.id}" class="w-full py-2 rounded-full bg-[#1A1816] text-[#FAF7F2] text-xs font-semibold hover:opacity-90">Открыть обзор ${cur.shortName} →</button>`;
-
-      info.querySelectorAll('[data-taste-pick]').forEach(b => {
-        b.onclick = () => { selectedTasteMapId = b.dataset.tastePick; renderTasteMap(); };
-      });
+      Palate.map();
     }
 
     // 4. Dynamic Ambient Glow
@@ -1652,10 +1501,15 @@ function renderQuickPicker() {
     function applySpeakeasyTheme(isDark, rerender) {
       document.documentElement.classList.toggle('speakeasy-mode', isDark);
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#09130f' : '#f8f4ec');
+      if (metaTheme) metaTheme.setAttribute('content', isDark ? '#071612' : '#f8f2e7');
       document.getElementById('themeToggleBtn').setAttribute('aria-pressed', String(isDark));
       setAmbientAccent(state.view === 'detail' && state.activeLiqueurId ? (getLiqueur(state.activeLiqueurId)?.accent || null) : null);
+      const modeLabel=isDark?'Включить светлую тему':'Включить вечернюю тему';
+      const toggle=document.getElementById('themeToggleBtn');
+      toggle.title=modeLabel;
+      toggle.setAttribute('aria-label',modeLabel);
       if (rerender) {
+        if (document.querySelector('#coverSlide .cover-frame')) drawCover(featuredIndex,0);
         if (state.view === 'compare') renderCompare();
 
       }
@@ -1815,7 +1669,7 @@ function renderQuickPicker() {
           const next = !document.documentElement.classList.contains('speakeasy-mode');
           try { localStorage.setItem(THEME_KEY, next ? '1' : '0'); } catch (e) {}
           applySpeakeasyTheme(next, true);
-          showToast(next ? 'Вечерний режим Speakeasy включён' : 'Светлый журнальный режим включён');
+          showToast(next ? 'Вечерняя тема' : 'Светлая тема');
         });
       }
 

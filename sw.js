@@ -1,20 +1,20 @@
 const CACHE_PREFIX='liqueur-atlas:'+self.registration.scope+':';
-const CACHE_NAME=CACHE_PREFIX+'v42';
+const CACHE_NAME=CACHE_PREFIX+'v43';
 const MEDIA=CACHE_PREFIX+'photos-v38';
 const CORE_ASSETS=[
   './','./index.html','./manifest.json?v=41',
   './js/vendor/atlas-icons.min.js',
   './css/styles.css?v=35','./css/night.css?v=35','./css/lounge.css?v=38','./css/salon.css?v=38','./css/smart.css?v=40','./css/velvet.css?v=42',
   './data/catalog.json?v=38','./data/expansion.json?v=38',
-  ...['night','lounge'].map(file=>'./js/'+file+'.js?v=39'),
-  ...['bar-tools','mobile','pour'].map(file=>'./js/'+file+'.js?v=41'),
-  ...['app','salon'].map(file=>'./js/'+file+'.js?v=42'),
+  './css/edition.css?v=43','./js/pour.js?v=41',
+  ...['night','lounge','app','salon','mobile','bar-tools','edition'].map(file=>'./js/'+file+'.js?v=43'),
   ...['pantry','smart'].map(file=>'./js/'+file+'.js?v=40'),
   './assets/fonts/manrope.woff','./assets/fonts/inter-cyrillic.woff2','./assets/fonts/inter-latin.woff2',
   './assets/fonts/cormorant-garamond-cyrillic.woff2','./assets/fonts/cormorant-garamond-latin.woff2',
   './assets/atlas.svg',...['180','192','512'].map(n=>'./assets/atlas-'+n+'.png')
 ];
 const covers=[
+  ...['atlas-kahlua-03','atlas-midori-04','negroni-classic','margarita','lounge','cellar'].map(id=>'./assets/terrace/'+id+'.webp'),
   ...['atlas-kahlua-03','atlas-midori-04','negroni-classic','margarita','lounge'].map(id=>'./assets/room/'+id+'.webp'),
   ...['cointreau','aperol','baileys','passoa'].map(id=>'./assets/bottle_'+id+'.webp'),
   ...['atlas-kahlua-03','atlas-midori-04','negroni-classic','margarita'].map(id=>'./assets/cocktails/'+id+'.webp')
