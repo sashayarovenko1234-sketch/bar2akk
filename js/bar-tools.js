@@ -1,5 +1,5 @@
 // ==================== LIQUEUR & SPIRITS ATLAS — BAR TOOLS, FX & STAGE 5–7 (js/bar-tools.js) ====================
-// ==================== STAGE 1 + 3: MY HOME BAR (МОЙ БАР · 15 НАПИТКОВ) ====================
+// ==================== STAGE 1 + 3: MY HOME BAR (МОЙ БАР) ====================
     const BAR_STORAGE_KEY = 'liqueur_atlas_mybar_v2';
 
     const BAR_PANTRY_GROUPS = [
@@ -63,6 +63,7 @@
       ['red-wine','Красное вино'],['cider','Сидр'],['absinthe','Абсент'],['amaro','Амаро'],['mezcal','Мескаль'],
       ['yellow-chartreuse','Жёлтый Шартрез'],['green-chartreuse','Зелёный Шартрез'],['maraschino','Мараскино'],
       ['mint-liqueur','Мятный ликёр'],['apricot-liqueur','Абрикосовый ликёр'],['cocoa-liqueur','Ликёр какао'],
+      ['violet-liqueur','Фиалковый ликёр'],
       ['blackberry-liqueur','Ежевичный ликёр'],['benedictine','Bénédictine'],['sherry','Херес']
     ]);
     const ALL_PANTRY_ITEMS = BAR_PANTRY_GROUPS.flatMap(g => g.items);
@@ -466,7 +467,7 @@ function renderQuickPicker() {
     const BASE_ING_RATES = [
       { keys: ['bénédictine'], rubPerMl: 5.5 },
       { keys: ['мараскино'], rubPerMl: 4.5 },
-      { keys: ['абрикосовый ликёр','ежевичный ликёр','мятный ликёр','ликёр какао'], rubPerMl: 2.8 },
+      { keys: ['фиалковый ликёр','абрикосовый ликёр','ежевичный ликёр','мятный ликёр','ликёр какао'], rubPerMl: 2.8 },
       { keys: ['херес'], rubPerMl: 1.8 },
       { keys: ['игристое'], rubPerMl: 1.35 },
       { keys: ['сидр'], rubPerMl: 0.35 },
@@ -678,7 +679,7 @@ function renderQuickPicker() {
               <h3 class="font-serif-ed">${c.name}</h3>
               <p>${c.changes?"Авторский вариант":tasteLine(c)}</p>
             </div>
-            <button type="button" id="openBartenderModeBtn">Бармен <span aria-hidden="true">↗</span></button>
+            <button type="button" id="openBartenderModeBtn">Бармен ${arrowUp}</button>
           </div>
           ${changesLine(c)}
           <div class="recipe-summary">
@@ -1272,6 +1273,7 @@ function renderQuickPicker() {
           state.priceCat='all';
         }
         if(navBtn.hasAttribute('data-from-shelf'))SmartBar.useShelf();
+        if(navBtn.dataset.menu)resetRecipeFilters(navBtn.dataset.menu);
         if (!id && transitionTo(navBtn.dataset.nav)) return;
         navigateTo(navBtn.dataset.nav);
         if (id) {
@@ -1352,6 +1354,24 @@ function renderQuickPicker() {
       }
     });
 
+    // Explicit menu links on the home page start a fresh selection. The dock
+    // still returns to the current search, filters and list of results.
+    function resetRecipeFilters(base='all') {
+      document.getElementById('fLiqueur').value=base;
+      for (const id of ['fFlavor','fStrength','fDifficulty','fMethod']) {
+        document.getElementById(id).value='all';
+      }
+      document.getElementById('fIngredient').value='';
+      state.onlyMyBar=false;
+      state.onlyFavorites=false;
+      const b = document.getElementById('fOnlyMyBarBtn');
+      b.classList.remove('bg-[#1B4D3E]', 'text-white');
+      b.classList.add('bg-[#EEF6F2]', 'text-[#1B4D3E]');
+      const fb = document.getElementById('fOnlyFavBtn');
+      fb.classList.remove('bg-[#B8292F]', 'text-white');
+      fb.classList.add('bg-[#FDF2F2]', 'text-[#B8292F]');
+    }
+
     // Init
     window.addEventListener('atlas-ready', () => {
       renderHomeAndCatalog();
@@ -1420,19 +1440,17 @@ function renderQuickPicker() {
         renderCompareCharts(LIQUEURS.filter(l => state.selectedCompare.includes(l.id)));
       });
 
+      document.getElementById('fNewRecipes').addEventListener('click', () => {
+        const base = document.getElementById('fLiqueur');
+        base.value = base.value === 'new' ? 'all' : 'new';
+        renderCocktails();
+      });
       ['fLiqueur', 'fFlavor', 'fStrength', 'fDifficulty', 'fMethod'].forEach(id => {
         document.getElementById(id).addEventListener('change', renderCocktails);
       });
       document.getElementById('fIngredient').addEventListener('input', frameSearch(renderCocktails));
       document.getElementById('resetCocktailFilters').addEventListener('click', () => {
-        ['fLiqueur', 'fFlavor', 'fStrength', 'fDifficulty', 'fMethod'].forEach(id => document.getElementById(id).value = 'all');
-        document.getElementById('fIngredient').value = '';
-        state.onlyMyBar = false;
-        state.onlyFavorites = false;
-        const b = document.getElementById('fOnlyMyBarBtn');
-        if (b) { b.classList.remove('bg-[#1B4D3E]', 'text-white'); b.classList.add('bg-[#EEF6F2]', 'text-[#1B4D3E]'); }
-        const fb = document.getElementById('fOnlyFavBtn');
-        if (fb) { fb.classList.remove('bg-[#B8292F]', 'text-white'); fb.classList.add('bg-[#FDF2F2]', 'text-[#B8292F]'); }
+        resetRecipeFilters();
         renderCocktails();
       });
 
@@ -2118,7 +2136,7 @@ function renderQuickPicker() {
       if (openBtn) openBtn.classList.add('hidden');
       roulettePicked = null;
       if (!pool.length) {
-        box.textContent = 'Для этих запасов нет подходящих рецептов. Добавьте ингредиенты в «Мой бар» или выберите «Все 300 рецептов».';
+        box.textContent = 'Для этих запасов нет подходящих рецептов. Добавьте ингредиенты в «Мой бар» или выберите «Все '+COCKTAILS.length+' рецептов».';
         return;
       }
 

@@ -9,28 +9,28 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="LIQUEUR ATLAS" />
   <meta name="theme-color" content="#071612" />
-  <meta name="description" content="Интерактивная энциклопедия 30 напитков и 300 коктейлей с фото бутылок, гостевой барной картой, режимом бармена и ценами Владивостока." />
+  <meta name="description" content="Интерактивная энциклопедия 50 напитков и 500 коктейлей с фото бутылок, гостевой барной картой, режимом бармена и ценами Владивостока." />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="LIQUEUR & SPIRITS ATLAS — Интерактивная энциклопедия и бар" />
-  <meta property="og:description" content="30 напитков, 300 рецептов коктейлей, реальные фото бутылок, режим бармена и персональный домашний бар." />
+  <meta property="og:description" content="50 напитков, 500 рецептов коктейлей, реальные фото бутылок, режим бармена и персональный домашний бар." />
   <link rel="canonical" href="https://sashayarovenko1234-sketch.github.io/bar2akk/" />
   <meta property="og:url" content="https://sashayarovenko1234-sketch.github.io/bar2akk/" />
-  <meta property="og:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/atlas-kahlua-03.webp" />
-  <meta property="og:image:alt" content="Café Tonic в вечернем баре" />
-  <meta name="twitter:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/atlas-kahlua-03.webp" />
+  <meta property="og:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/atlas-patron-silver-02.webp" />
+  <meta property="og:image:alt" content="Silver Paloma в вечернем баре" />
+  <meta name="twitter:image" content="https://sashayarovenko1234-sketch.github.io/bar2akk/assets/room/atlas-patron-silver-02.webp" />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="apple-touch-icon" sizes="180x180" href="./assets/atlas-180.png" />
-  <link rel="manifest" href="./manifest.json?v=41" />
+  <link rel="manifest" href="./manifest.json?v=45" />
   <link rel="icon" type="image/svg+xml" href="./assets/atlas.svg" />
   <script>
     const heroPreload=document.createElement('link');
     heroPreload.rel='preload';heroPreload.as='image';heroPreload.fetchPriority='high';
-    heroPreload.href='./assets/'+(document.documentElement.classList.contains('speakeasy-mode')?'room':'terrace')+'/atlas-kahlua-03.webp';
+    heroPreload.href='./assets/'+(document.documentElement.classList.contains('speakeasy-mode')?'room':'terrace')+'/atlas-patron-silver-02.webp';
     document.head.append(heroPreload);
   </script>
   <link rel="preload" href="./assets/fonts/manrope.woff" as="font" type="font/woff" crossorigin>
   <link rel="preload" href="./data/catalog.json?v=38" as="fetch" crossorigin>
-  <link rel="preload" href="./data/expansion.json?v=38" as="fetch" crossorigin>
+  <link rel="preload" href="./data/expansion.json?v=45" as="fetch" crossorigin>
   <script defer src="./js/vendor/atlas-icons.min.js"></script>
   <link rel="stylesheet" href="./css/styles.css?v=35" />
   <link rel="stylesheet" href="./css/night.css?v=35">
@@ -38,7 +38,7 @@
   <link rel="stylesheet" href="./css/salon.css?v=38">
   <link rel="stylesheet" href="./css/smart.css?v=40">
   <link rel="stylesheet" href="./css/velvet.css?v=42">
-  <link rel="stylesheet" href="./css/edition.css?v=44">
+  <link rel="stylesheet" href="./css/edition.css?v=45">
 </head>
 <body class="antialiased selection:bg-[#E5DDD0] selection:text-[#1A1816]">
   <canvas id="webglAmbientCanvas" aria-hidden="true"></canvas>
@@ -101,9 +101,9 @@
       </section>
       <label class="night-search"><i data-lucide="search"></i><input id="discover" type="search" aria-label="Поиск по атласу" placeholder="Напиток, коктейль, ингредиент"></label>
       <div id="matches" hidden></div>
-      <button class="smart-entry" data-nav="smart"><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg><span>Умный бар</span><small>По вкусу и бюджету</small><span aria-hidden="true">↗</span></button>
+      <button class="smart-entry" data-nav="smart"><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg><span>Умный бар</span><small>По вкусу и бюджету</small><span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17 17 3M5 3h12v12"/></svg></span></button>
       <div id="home-collection" class="space-y-4" aria-labelledby="homeCollectionTitle">
-        <div class="collection-heading"><h2 id="homeCollectionTitle" tabindex="-1" class="font-serif-ed text-3xl sm:text-4xl font-semibold">Коллекция</h2><button id="allDrinks">Все 30 <svg width="20" height="16" viewBox="0 0 20 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button></div>
+        <div class="collection-heading"><h2 id="homeCollectionTitle" tabindex="-1" class="font-serif-ed text-3xl sm:text-4xl font-semibold">Коллекция</h2><button id="allDrinks">Все 50 <svg width="20" height="16" viewBox="0 0 20 16" stroke="currentColor" fill="none" aria-hidden="true"><path d="M0 8h19M12 1l7 7-7 7"/></svg></button></div>
         <div class="flex flex-wrap gap-2" data-categories="cat-filter"></div>
         <div id="homeLiqueurGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
       </div>
@@ -114,7 +114,10 @@
           <button type="button" data-gallery="all" class="open-cinema"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M2.5 6v12m19-12v12M6 16l4-4 3 3 2-2 3 3"/><circle cx="13.5" cy="8" r="1"/></svg>Галерея</button>
         </div>
         <div id="houseRecipes"></div>
-        <button type="button" class="all-menu" data-nav="cocktails">Все 300 коктейлей <span aria-hidden="true">→</span></button>
+        <div class="menu-links">
+          <button type="button" class="all-menu" data-nav="cocktails" data-menu="all">Все 500 коктейлей <span aria-hidden="true">→</span></button>
+          <button type="button" data-nav="cocktails" data-menu="new">200 новинок <span aria-hidden="true">→</span></button>
+        </div>
       </section>
       <div id="homePicks"></div>
       <button id="homeShelf" data-nav="mybar" class="bar-shelf-stage"></button>
@@ -132,7 +135,7 @@
             <i data-lucide="tag" class="w-5 h-5"></i>
           </div>
           <div class="font-serif-ed text-2xl font-semibold">Цены в России</div>
-          <p class="text-xs text-[#6B655E] mt-1.5 leading-relaxed">Ориентиры для 30 напитков с датами и источниками. Архив трёх сетей.</p>
+          <p class="text-xs text-[#6B655E] mt-1.5 leading-relaxed">Ориентиры для 50 напитков с датами и источниками. Архив трёх сетей.</p>
         </button>
         <button type="button" data-nav="guide" class="card-ed p-5 text-left group">
           <div class="w-10 h-10 rounded-full bg-[#F2ECE1] flex items-center justify-center mb-3 group-hover:bg-[#1A1816] group-hover:text-white transition-colors">
@@ -151,7 +154,7 @@
         <button data-nav="compare">Сравнить</button>
       </div>
       <div class="catalog-strip" data-categories="cat-filter"></div>
-      <div class="catalog-tools"><label class="night-search"><i data-lucide="search"></i><input id="drinkSearch" type="search" placeholder="Название, страна или тип" aria-label="Найти напиток"></label>
+      <div class="catalog-tools"><label class="night-search"><i data-lucide="search"></i><input id="drinkSearch" type="search" placeholder="Название, вкус или страна" aria-label="Найти напиток"></label>
         <select id="drinkOrder" aria-label="Сортировка"><option value="">По умолчанию</option><option value="az">По названию</option><option value="light">Сначала лёгкие</option><option value="strong">Сначала крепкие</option><option value="saved">Избранное</option><option value="bar">Только мой бар</option></select></div>
       <div id="catalogGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
     </section>
@@ -178,9 +181,9 @@
       <!-- Multi-select Compare Picker -->
       <div class="card-ed p-5 space-y-4">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="text-xs uppercase tracking-[0.14em] text-[#6B655E] font-medium">От 2 до 30 напитков</div>
+          <div class="text-xs uppercase tracking-[0.14em] text-[#6B655E] font-medium">От 2 до 50 напитков</div>
           <div class="flex flex-wrap gap-2">
-            <button type="button" id="compareSelectAllBtn" class="text-xs px-3 py-1 rounded-full bg-[#F2ECE1] hover:bg-[#E5DDD0]">Все 30</button>
+            <button type="button" id="compareSelectAllBtn" class="text-xs px-3 py-1 rounded-full bg-[#F2ECE1] hover:bg-[#E5DDD0]">Все 50</button>
             <button type="button" id="compareCitrusDuelBtn" class="text-xs px-3 py-1 rounded-full bg-[#F2ECE1] hover:bg-[#E5DDD0]">Cointreau vs Bols TS</button>
             <button type="button" id="compareTequilaDuelBtn" class="text-xs px-3 py-1 rounded-full bg-[#F2ECE1] hover:bg-[#E5DDD0]">Olmeca vs Espolòn</button>
             <button type="button" id="compareWhiskeyDuelBtn" class="text-xs px-3 py-1 rounded-full bg-[#F2ECE1] hover:bg-[#E5DDD0]">Jim Beam vs Jack Daniel’s</button>
@@ -370,6 +373,7 @@
         </div>
         <div class="recipe-scopes">
           <button data-nav="smart">Подбор</button>
+          <button type="button" id="fNewRecipes" aria-pressed="false">Новинки</button>
           <button id="fOnlyFavBtn" aria-pressed="false">Избранное</button>
           <button id="fOnlyMyBarBtn" aria-pressed="false">Мой бар</button>
           <button data-open-roulette>Рулетка</button>
@@ -538,7 +542,7 @@
               </button>
               <div class="h-px bg-[#E5DDD0] my-1"></div>
               <button type="button" id="barPresetStarter" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#F2ECE1] font-medium">Стартовый набор</button>
-              <button type="button" id="barPresetAllLiq" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#F2ECE1] font-medium">Вся коллекция (30)</button>
+              <button type="button" id="barPresetAllLiq" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#F2ECE1] font-medium">Вся коллекция (50)</button>
               <div class="h-px bg-[#E5DDD0] my-1"></div>
               <button type="button" id="barExportBackupBtn" class="w-full text-left px-3 py-2 rounded-xl text-xs hover:bg-[#F2ECE1] font-medium flex items-center justify-between">
                 <span>Сохранить бэкап</span><span>⬇</span>
@@ -554,7 +558,7 @@
         </div>
       </div>
 
-      <button class="smart-entry" data-nav="smart" data-from-shelf><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg><span>Умный бар</span><small>Из моих запасов</small><span aria-hidden="true">↗</span></button>
+      <button class="smart-entry" data-nav="smart" data-from-shelf><svg class="smart-star" aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linejoin="round"><path d="M10 3c1.6 7.6 2.8 8.7 9 10-6.2 1.3-7.4 2.4-9 10-1.6-7.6-2.8-8.7-9-10 6.2-1.3 7.4-2.4 9-10ZM19 1l.85 3.15L23 5l-3.15.85L19 9l-.85-3.15L15 5l3.15-.85Z"/></svg><span>Умный бар</span><small>Из моих запасов</small><span aria-hidden="true"><svg width="17" height="17" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M3 17 17 3M5 3h12v12"/></svg></span></button>
       <div id="bottleCabinet" aria-label="Моя полка">
         <div class="cabinet-head">
           <h3 class="font-serif-ed">Моя полка</h3>
@@ -767,7 +771,7 @@
       <h3 class="font-serif-ed text-3xl font-semibold">Рулетка бармена</h3>
       <div class="flex justify-center gap-2 text-xs">
         <button type="button" id="rouletteScopeBar" class="px-3 py-1.5 rounded-full font-medium bg-[#1A1816] text-white">Из моего бара</button>
-        <button type="button" id="rouletteScopeAll" class="px-3 py-1.5 rounded-full font-medium bg-[#F2ECE1] text-[#524C46]">Все 300 рецептов</button>
+        <button type="button" id="rouletteScopeAll" class="px-3 py-1.5 rounded-full font-medium bg-[#F2ECE1] text-[#524C46]">Все 500 рецептов</button>
       </div>
       <svg id="shakerIcon" width="44" height="60" viewBox="0 0 44 60" fill="none" stroke="currentColor" stroke-width="1.65" aria-hidden="true"><path d="M7 23h30l-5 33H12L7 23ZM9 20Q9 14 16 11V4H28V11Q35 14 35 20ZM16 11H28M12 28l3 21"/></svg>
       <div id="rouletteSlotBox" aria-live="polite" class="p-6 rounded-2xl bg-white border-2 border-[#D99B52]/50 min-h-[126px] flex flex-col items-center justify-center gap-1.5 shadow-inner">
@@ -934,15 +938,15 @@
     </div>
   </div>
 
-  <script src="./js/app.js?v=43"></script>
-  <script src="./js/bar-tools.js?v=43"></script>
-  <script src="./js/night.js?v=43"></script>
-  <script src="./js/lounge.js?v=43"></script>
-  <script src="./js/salon.js?v=43"></script>
-  <script src="./js/pantry.js?v=40"></script>
-  <script src="./js/smart.js?v=40"></script>
-  <script src="./js/mobile.js?v=43"></script>
-  <script src="./js/pour.js?v=41"></script>
-  <script src="./js/edition.js?v=44"></script>
+  <script src="./js/app.js?v=45"></script>
+  <script src="./js/bar-tools.js?v=45"></script>
+  <script src="./js/night.js?v=45"></script>
+  <script src="./js/lounge.js?v=45"></script>
+  <script src="./js/salon.js?v=45"></script>
+  <script src="./js/pantry.js?v=45"></script>
+  <script src="./js/smart.js?v=45"></script>
+  <script src="./js/mobile.js?v=45"></script>
+  <script src="./js/pour.js?v=45"></script>
+  <script src="./js/edition.js?v=45"></script>
 </body>
 </html>

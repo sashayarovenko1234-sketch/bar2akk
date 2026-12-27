@@ -307,7 +307,7 @@ function persistMixes(next){
 }
 
 window.addEventListener('atlas-ready',()=>{
-  nightEl('houseRecipes').innerHTML=coverRecipes.map(r=>recipeCard(COCKTAILS.find(c=>c.id===r.id))).join('');
+  nightEl('houseRecipes').innerHTML=houseRecipeIds.map(id=>recipeCard(COCKTAILS.find(c=>c.id===id))).join('');
   bindShowcase();
   updateHeart();
   nightEl('filterSwitch').onclick=()=>{

@@ -14,6 +14,7 @@ const Gallery=(()=>{
     matches=list;
     nightEl('browseGallery').disabled=!list.length;
   }
+  const selection=id=>matches.some(c=>c.id===id)?matches:null;
   function draw(direction=0){
     const c=active(),length=items.length;
     const pos=number(index+1);
@@ -82,7 +83,7 @@ const Gallery=(()=>{
     const id=routeId||currentModalCocktailId;
     if(menu==='results')items=matches.slice();
     else if(inside){
-      if(state.view==='cocktails'&&matches.some(c=>c.id===id))items=matches.slice();
+      if(state.view==='cocktails'&&selection(id))items=matches.slice();
       else items=recipeSequence(id).map(entry=>{
         const c=find(entry.id);
         return c&&Pantry.decode(c,entry.swap);
@@ -171,7 +172,7 @@ const Gallery=(()=>{
   });
   at('.cinema-save').innerHTML=heart;
   onSwipe(dialog,shift);
-  return {results,route};
+  return {results,selection,route};
 })();
 // The visible bottles and the stock form use the same local inventory.
 const Cabinet=(()=>{

@@ -1,10 +1,12 @@
 // The same recipes power the home selection, menu and bartender view.
 const coverRecipes = [
+  {id:'atlas-patron-silver-02', title:'Silver Paloma', notes:'Текила, розовый грейпфрут и лайм', light:'#ff8f71'},
   {id:'atlas-kahlua-03', title:'Café Tonic', notes:'Эспрессо и цедра апельсина', light:'#e98938'},
   {id:'atlas-midori-04', title:'Melon Tonic', notes:'Дыня и свежий лайм', light:'#9ec953'},
   {id:'negroni-classic', title:'Negroni', notes:'Можжевельник, горечавка и апельсин', light:'#e1502e'},
   {id:'margarita', title:'Margarita', notes:'Текила, лайм и морская соль', light:'#e6c46c'}
 ];
+const houseRecipeIds = ['atlas-patron-silver-02','atlas-makers-mark-01','atlas-roku-01','atlas-chambord-02'];
 const coverItems = [...coverRecipes,...spotlight.map(([id,type,notes,light,hue])=>({id,type,notes,light,hue}))];
 const houseNotes=new Map(coverRecipes.map(r=>[r.id,r.notes]));
 function tasteLine(c) {
@@ -15,11 +17,15 @@ function recipeLight(c) {
   const special=coverRecipes.find(r=>r.id===c.id);
   if(special)return special.light;
   const mix=c.ingredients.map(i=>i.name).join(' ').toLowerCase();
-  if(/клюкв|малин|гранат|вишн|гибискус|смородин|cassis/.test(mix))return '#e94568';
+  if(/клюкв|малин|гранат|вишн|гибискус|каркаде|смородин|cassis|chambord/.test(mix))return '#e94568';
   if(/campari|кампари|грейпфрут/.test(mix))return '#fe7753';
   if(/midori|огур|мят|базилик/.test(mix))return '#8ccf73';
   if(/кофе|колд-брю|эспрессо|kahlúa|шоколад/.test(mix))return '#b97848';
   if(/ананас|маракуй|манго/.test(mix))return '#f1b020';
+  if(/фиалков/.test(mix))return '#aa8cdb';
+  if(/кокосовые сливки|сливки|молоко/.test(mix))return '#f6dfc3';
+  const base=LIQUEURS.find(l=>l.id===c.mainLiqueur);
+  if(base && newDrink(base) && (base.category==='gin' || ['altos-plata','patron-silver','luxardo-maraschino'].includes(base.id)))return '#c1dfd7';
   const col=getCocktailLiquidColors(c);
   return col.c1||col.layers?.[2]||'#e4b46a';
 }
@@ -53,7 +59,7 @@ function drawCover(index,direction) {
   box.style.setProperty('--shift',(item.hue||0)+'deg');
   box.style.setProperty('--cover-ink',item.light);
   document.documentElement.style.setProperty('--featured',item.light);
-  const size=title.length>12?7.2:title.length>10?8.7:10.1;
+  const size=title.length>13?7.2:title.length>10?8.7:10.1;
   slide.innerHTML=`
     <div class="cover-frame ${drink?'cover-bottle':'cover-cocktail'}">
       <a class="cover-art" href="${link}" ${action}="${item.id}" aria-hidden="true" tabindex="-1" draggable="false">

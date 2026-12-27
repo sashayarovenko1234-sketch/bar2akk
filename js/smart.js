@@ -98,7 +98,7 @@ const SmartBar=(()=>{
         return;
       }
     }
-    // Stop at the first available recipe instead of evaluating 300 on startup.
+    // Stop at the first available recipe without scanning the entire menu on startup.
     const day=Math.floor(Date.now()/86400000)%COCKTAILS.length;
     const ready=!state.myBar.demo&&COCKTAILS.slice(day).concat(COCKTAILS.slice(0,day)).find(c=>Pantry.evaluate(c).canMakeNow);
     box.innerHTML='<h2 class="font-serif-ed">'+(ready?'Из вашего бара':'Попробуйте ещё')+'</h2>'+recipeRows([ready||COCKTAILS[day]]);
