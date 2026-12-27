@@ -73,6 +73,11 @@ function onSwipe(el,action) {
 }
 
 function recipeSequence(id) {
+  // The grid renders 24 at a time. Page through the full search, as in the gallery.
+  if(state.view==='cocktails'){
+    const matches=Gallery.selection(id);
+    if(matches)return matches;
+  }
   const view=document.querySelector('.view-section.active'),seq=new Map();
   view?.querySelectorAll('[data-open-cocktail]').forEach(node=>{
     if(node.closest('[hidden],.hidden,details:not([open])'))return;
@@ -80,7 +85,7 @@ function recipeSequence(id) {
     if(!seq.has(key))seq.set(key,{id:key,swap:node.dataset.swapCode||''});
   });
   if(seq.has(id))return [...seq.values()];
-  return [...COCKTAILS,...ARCHIVE_COCKTAILS];
+  return ARCHIVE_COCKTAILS.some(c=>c.id===id)?ARCHIVE_COCKTAILS:COCKTAILS;
 }
 function moveRecipe(direction) {
   const items=recipeSequence(currentModalCocktailId);

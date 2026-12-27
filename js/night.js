@@ -1,12 +1,36 @@
 const nightEl = id => document.getElementById(id);
 const normalizeText = s => s.toLowerCase().replaceAll('ё', 'е').trim();
-const drinkWords = l => normalizeText([l.name, l.shortName, l.general.country, l.general.type, ATLAS_CATEGORIES[l.category]].join(' '));
+// Search labels independently from pantry matching, which needs the original spelling.
+const searchKey = value => normalizeText(value).normalize('NFD')
+  .replace(/[\u0300-\u0308]/g,'').normalize('NFC').replace(/[’'ʼ]/g,'')
+  .replace(/[-‑–]/g,' ').replace(/\s+/g,' ').trim();
+const bottleTerms = l => [l.name,l.shortName,l.aliases,l.general.type,
+  l.category==='whiskey'?'виски':ATLAS_CATEGORIES[l.category]];
+const drinkWords = l => searchKey([...bottleTerms(l),l.general.country,l.taste.aroma,
+  l.taste.mainProfile,l.taste.aftertaste].join(' '));
+// Short category names also occur inside unrelated words like «аромат» and «ориджинал».
+function matchesWords(text,q) {
+  if(q==='ром')return /(?:^|[^а-я])ром(?:а|ом|е|ов)?(?:$|[^а-я])/.test(text);
+  if(q==='джин')return /(?:^|[^а-я])джин(?:а|ом|е)?(?:$|[^а-я])/.test(text);
+  return text.includes(q);
+}
+const recipeIndex = new WeakMap();
+function recipeWords(c) {
+  if (!recipeIndex.has(c)) {
+    const labels = c.liqueurs.flatMap(id => {
+      const drink = LIQUEURS.find(item => item.id === id);
+      return drink ? bottleTerms(drink) : [];
+    });
+    recipeIndex.set(c,searchKey([c.name,c.flavor,...c.ingredients.map(i=>i.name),...labels].join(' ')));
+  }
+  return recipeIndex.get(c);
+}
 const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
 
 function paintCatalog(list) {
-  const q = normalizeText(nightEl('drinkSearch').value);
+  const q = searchKey(nightEl('drinkSearch').value);
   const mode = nightEl('drinkOrder').value;
-  const items = list.filter(l => drinkWords(l).includes(q) &&
+  const items = list.filter(l => matchesWords(drinkWords(l),q) &&
     (mode !== 'saved' || savedDrinks.has(l.id)) && (mode !== 'bar' || state.myBar.liqueurs.includes(l.id)));
   if (mode === 'az') items.sort((a,b) => a.name.localeCompare(b.name));
   if (['light','strong'].includes(mode)) items.sort((a,b) =>
@@ -22,14 +46,14 @@ function recipeRows(items) {
 
 function discover() {
   const box = nightEl('matches');
-  const q = normalizeText(nightEl('discover').value);
+  const q = searchKey(nightEl('discover').value);
   box.hidden = !q;
   box.scrollTop = 0;
   if (!q) { box.replaceChildren(); return; }
-  const drinks = LIQUEURS.filter(l => drinkWords(l).includes(q));
-  const recipes = COCKTAILS.filter(c => normalizeText([c.name,c.flavor,...c.ingredients.map(i=>i.name)].join(' ')).includes(q));
+  const drinks = LIQUEURS.filter(l => matchesWords(drinkWords(l),q));
+  const recipes = COCKTAILS.filter(c => matchesWords(recipeWords(c),q));
   box.innerHTML = `<p role="status">Напитки · ${drinks.length}　 Рецепты · ${recipes.length}</p>
-    ${drinks.map(l=>`<button class="night-recipe" data-open-detail="${l.id}"><img src="${l.bottleImg || l.img}" alt=""><span>${l.name}</span>›</button>`).join('')}
+    ${drinks.map(l=>`<button class="night-recipe" data-open-detail="${l.id}"><img loading="lazy" src="${l.bottleImg || l.img}" alt=""><span>${l.name}</span>›</button>`).join('')}
     ${recipeRows(recipes)}`;
 }
 

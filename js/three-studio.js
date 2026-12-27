@@ -1,7 +1,7 @@
 // ==================== LIQUEUR & SPIRITS ATLAS — 3D STUDIO & GLSL SHADERS (js/three-studio.js) ====================
 // ==================== REALISTIC PROCEDURAL 3D BOTTLES (THREE.JS) ====================
 import * as THREE from './vendor/three.module.min.js';
-import { buildPhotoBottle } from './bottle-profiles.js?v=42';
+import { buildPhotoBottle } from './bottle-profiles.js?v=45';
 import { canvasStudio } from './canvas-studio.js?v=42';
 export { initThreeBottle, destroyThree };
 

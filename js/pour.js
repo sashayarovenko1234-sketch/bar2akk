@@ -63,6 +63,10 @@ const Pour=(()=>{
   }
   function ingredientTint(ing,main) {
     const n=ing.name.toLowerCase();
+    if(/chambord|каркаде|гренадин|малиновый/.test(n))return '#b21d47';
+    if(/фиалков/.test(n))return '#ae86d8';
+    if(/cuervo|reposado|marnier|drambuie|appleton|eclipse/.test(n))return '#de8b38';
+    if(/roku|hendrick|bombay|monkey 47|altos plata|luxardo/.test(n))return '#d9eee1';
     if(/кофе|колд-брю|эспрессо|kahl/.test(n))return '#924724';
     if(/cola|кола|вермут|martini rosso/.test(n))return '#aa4d19';
     if(/молоко|сливки|baileys|белок/.test(n))return '#fff3cf';

@@ -2,8 +2,18 @@
    neighbours are mounted, even when the whole collection is selected. */
 @property --beam {syntax:"<color>";inherits:true;initial-value:#ed9d48}
 @property --shelf-tone {syntax:"<color>";inherits:true;initial-value:#ebaa63}
-#houseSelection .all-menu,.open-cinema {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:13px;font-weight:650;color:var(--gold)}
-#houseSelection .all-menu {margin:16px auto 0;display:flex;padding-inline:24px;border:1px solid var(--line);border-radius:24px}
+#houseSelection .menu-links button,.open-cinema {display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;font-size:13px;font-weight:650;color:var(--gold)}
+#houseSelection .menu-links {display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:18px}
+#houseSelection .menu-links button {padding-inline:clamp(10px,3vw,24px);border:1px solid var(--line);border-radius:24px}
+#houseSelection .menu-links [data-menu="new"] {background:var(--gold);color:var(--paper);border-color:transparent}
+#houseSelection .menu-links button:hover {border-color:var(--gold)}
+#cocktailCountBadge:before {content:"Найдено · "}
+@media(max-width:374px) {
+  #cocktailCountBadge:before {content:none}
+  #houseSelection .menu-links button {font-size:12px;gap:5px}
+  #view-cocktails .recipe-status #browseGallery {padding-inline:9px}
+  #view-cocktails #fIngredient::placeholder {font-size:12px}
+}
 #view-cocktails .recipe-status {gap:8px;flex-wrap:wrap}
 #view-cocktails .recipe-status #browseGallery {
   padding:0 12px;gap:7px;min-height:42px;border-radius:22px;border:1px solid var(--line);
@@ -405,7 +415,7 @@ html:not(.speakeasy-mode) .smart-entry {
 }
 html:not(.speakeasy-mode) .recipe-card {
   color:var(--ink);border-color:var(--line);
-  background:radial-gradient(ellipse at right top,color-mix(in srgb,var(--flame) 10%,transparent),transparent 75%),var(--surface);
+  background:linear-gradient(220deg,color-mix(in srgb,var(--flame) 10%,var(--surface)),var(--surface) 72%);
   box-shadow:var(--day-shadow);
 }
 html:not(.speakeasy-mode) .recipe-card .recipe-thumb {
@@ -488,4 +498,37 @@ html:not(.speakeasy-mode) #atlasGallery:not(.only-photo) .cinema-photo img {
     #myBarShelfBottles .bottle-slot[aria-pressed=false]:hover {--scale:1.04}
     #tasteMapInfo button:hover,#cabinetLabel .cabinet-open:hover {color:var(--gold)}
   }
+}
+
+/* The newest collection shares the horizontal category and recipe rails. */
+#home-collection .cat-pill[data-cat-filter="new"] {min-width:max-content;padding-inline:12px}
+#view-catalog [data-cat-filter="new"]::before,
+#fNewRecipes::before {
+  content:"";
+  display:inline-block;
+  vertical-align:.13em;
+  width:6px;
+  height:6px;
+  border-radius:50%;
+  margin-inline-end:.48em;
+  background:var(--gold);
+}
+#view-catalog [data-cat-filter="new"][aria-pressed=true]::before,
+#fNewRecipes[aria-pressed=true]::before {background:currentColor}
+.atlas-drink-card-copy h3,
+#view-detail h1,
+.recipe-card h3,
+.recipe-lead h3 {text-wrap:balance;overflow-wrap:anywhere}
+#view-catalog .atlas-drink-card-copy,
+#home-collection .atlas-drink-card-copy {min-width:0}
+#openBartenderModeBtn,.zoom-hint {display:inline-flex;align-items:center;gap:6px}
+#openBartenderModeBtn svg,.zoom-hint svg {width:1em;height:1em}
+@media(max-width:680px) {
+  /* Leave room for the favourite control below the highball. */
+  #showcase .cover-cocktail .cover-art[data-open-cocktail="atlas-patron-silver-02"] {
+    height:96%;
+    mask-image:linear-gradient(#000 93%,transparent);
+    -webkit-mask-image:linear-gradient(#000 93%,transparent);
+  }
+  #showcase [data-open-cocktail="atlas-patron-silver-02"] img {object-position:64% 50%}
 }

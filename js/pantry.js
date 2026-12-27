@@ -1,10 +1,19 @@
 // Resolve the two catalog formats once. Availability is evaluated against the current shelf.
 const Pantry = (() => {
+  const blanco=['olmeca-silver','espolon-blanco','patron-silver','altos-plata'];
+  const gold=['olmeca-gold','cuervo-gold','don-julio-reposado'];
+  const gin=['beefeater-gin','tanqueray-london-dry','bombay-sapphire','hendricks','roku','monkey-47'];
+  const lightRum=['bacardi-carta-blanca','havana-club-3'];
+  const agedRum=['appleton-signature','havana-club-7','mount-gay-eclipse','planteray-dark'];
+  const bourbon=['jim-beam-bourbon','jack-daniels','makers-mark'];
+  const malt=['monkey-shoulder','johnnie-walker-black','laphroaig-10'];
   const groups = [
-    ['cointreau','bols-triple-sec'],
+    ['cointreau','bols-triple-sec','grand-marnier'],
+    ['bols-cassis','chambord'],
     ['olmeca-silver','espolon-blanco','olmeca-gold'],
-    ['beefeater-gin','tanqueray-london-dry'],
-    ['bacardi-carta-blanca','havana-club-3'],
+    blanco, gold, gin, lightRum, agedRum, bourbon, malt,
+    ['jameson','monkey-shoulder','makers-mark'],
+    ['jim-beam-honey','drambuie'],
     ['jim-beam-bourbon','jack-daniels','jameson'],
     ['jim-beam-apple','jim-beam-honey','jim-beam-bourbon'],
     ['aperol','campari'],
@@ -42,18 +51,22 @@ const Pantry = (() => {
     [/j[aä]germeister/,'jagermeister'],[/kahl[uú]a/,'kahlua'],[/malibu/,'malibu'],[/амаретто/,'disaronno']
   ];
   const generics = [
-    [/текила/,'tequila',40,['olmeca-silver','espolon-blanco','olmeca-gold']],
-    [/трипл-сек/,'triple-sec',40,['cointreau','bols-triple-sec']],
+    [/текила/,'tequila',40,[...blanco,...gold]],
+    [/трипл-сек/,'triple-sec',40,['cointreau','bols-triple-sec','grand-marnier']],
     [/водка/,'vodka',40,['absolut-vodka']],
-    [/джин/,'gin',40,['beefeater-gin','tanqueray-london-dry']],
-    [/(^| )ром($| )/,'rum',40,['havana-club-3','bacardi-carta-blanca']],
+    [/джин/,'gin',40,gin],
+    [/(выдержанный|темный) ром/,'rum',40,agedRum],
+    [/белый ром/,'rum',40,lightRum],
+    [/(^| )ром($| )/,'rum',40,[...lightRum,...agedRum]],
     [/коньяк/,'cognac',40,['hennessy-vs']],
-    [/виски|бурбон/,'whiskey',40,['jim-beam-bourbon','jack-daniels','jameson']],
+    [/бурбон/,'whiskey',40,bourbon],
+    [/виски/,'whiskey',40,[...bourbon,'jameson',...malt]],
+    [/мараскино|maraschino/,'maraschino',32,['luxardo-maraschino']],
     [/красный.*вермут/,'vermouth',16,['martini-rosso']]
   ];
   const secondary = [
     [/amaro nonino/,'amaro'],[/мескаль/,'mezcal'],[/желтый шартрез/,'yellow-chartreuse'],[/зеленый chartreuse/,'green-chartreuse'],
-    [/вустерский/,'worcester'],[/табаско/,'tabasco'],[/цветочный мед/,'raw-honey'],[/maraschino|мараскино/,'maraschino'],
+    [/вустерский/,'worcester'],[/табаско/,'tabasco'],[/цветочный мед/,'raw-honey'],[/фиалковый ликер/,'violet-liqueur'],
     [/мятный ликер/,'mint-liqueur'],[/горячее какао/,'cocoa'],[/персиковое пюре/,'peach-puree'],[/грушевое пюре/,'pear-puree'],
     [/вишневый сок/,'cherry'],[/абрикосовый ликер/,'apricot-liqueur'],[/ликер какао/,'cocoa-liqueur'],
     [/ежевичный ликер/,'blackberry-liqueur'],[/benedictine|bénédictine/,'benedictine'],[/херес/,'sherry'],
@@ -88,7 +101,8 @@ const Pantry = (() => {
     const bottles=exact?[exact]:spirit?spirit[3]:[];
     const pantry=exact?(exact==='kahlua'?'kahlua':null):(mixers[key]?.[1]||key);
     const abv=exact?getLiqueur(exact).general.abv:spirit?.[2]||mixers[key]?.[2]||0;
-    const alternatives=ml ? [...new Set(spirit?bottles:groups.filter(g=>g.includes(key)).flat())].filter(k=>k!==key) : [];
+    // Hot juices are heated before serving. Cold juice substitutions are unsuitable here.
+    const alternatives=ml && !text.startsWith('горяч') ? [...new Set(spirit?bottles:groups.filter(g=>g.includes(key)).flat())].filter(k=>k!==key) : [];
     const result={key,ml,bottles,pantry,abv,alternatives,optional:key==='basic'||text.includes('опц')};
     descriptors.set(ing,result);
     return result;

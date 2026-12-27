@@ -55,12 +55,13 @@ export function buildPhotoBottle(l,image,envMap) {
   const mw=texWidth/4,mh=Math.ceil(h/4);
   const surface=new Uint8Array(mw*mh*4);
   const ramp=(a,b,x)=>Math.min(1,Math.max(0,(x-a)/(b-a)));
-  const square=/^(disaronno|cointreau|jim-beam-.*|beefeater-gin|jagermeister|jack-daniels)$/.test(l.id),faceted=l.id==='st-germain';
+  const square=/^(disaronno|cointreau|jim-beam-.*|beefeater-gin|jagermeister|jack-daniels|johnnie-walker-black|bombay-sapphire|altos-plata|don-julio-reposado|patron-silver)$/.test(l.id),sides=l.id==='st-germain'?8:l.id==='roku'?6:0;
   const power=square?7:2;
-  // Keep the square shoulders and the facets of the two decanters.
+  // Keep the square shoulders and the facets of polygonal bottles.
   function ring(t) {
     const a=2*Math.PI*(t-.5),s=Math.sin(a),c=Math.cos(a);
-    const scale=faceted?Math.cos(Math.PI/8)/Math.cos(a-Math.round(a*4/Math.PI)*Math.PI/4):
+    const step=2*Math.PI/(sides||1);
+    const scale=sides?Math.cos(step/2)/Math.cos(a-Math.round(a/step)*step):
       1/Math.pow(Math.abs(s)**power+Math.abs(c)**power,1/power);
     return {x:s*scale,z:c*scale,blend:Math.max(0,Math.min(1,-c*4))};
   }

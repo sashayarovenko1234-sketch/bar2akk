@@ -16,11 +16,24 @@ const priceCaveat = l => l.id === 'molinari-sambuca' ? ' · 40%' : '';
 const comparePrice = l => '≈' + knownNumber(per700(l), ' ₽') + priceCaveat(l);
 const profileScore = value => Number.isFinite(value) ? value.toFixed(2).replace('.', ',') : '—';
 const formatCount = (count, label) => label + ' (' + count + ')';
+const newDrink = drink => drink.edition === 9;
+const newRecipes = new Set();
+function collectionPath(view) {
+  const recent = view === 'catalog' && state.catalogCategory === 'new' ||
+    view === 'cocktails' && document.getElementById('fLiqueur').value === 'new';
+  return view + (recent ? '/new' : '');
+}
+function syncCollectionPath(view) {
+  if (state.view !== view || isApplyingHash || !['#'+view, '#'+view+'/new'].includes(location.hash)) return;
+  const hash = '#' + collectionPath(view);
+  if (hash !== location.hash) history.replaceState(history.state, '', hash);
+}
 function buildCatalogControls() {
   const catOptions = Object.entries(ATLAS_CATEGORIES).map(([id, title]) =>
     [id, title, LIQUEURS.filter(l => l.category === id)]);
   const create = (attr, css) => {
     const rows = [['all', 'Все', LIQUEURS], ...catOptions];
+    if (attr === 'cat-filter') rows.splice(1,0,['new','Новинки',LIQUEURS.filter(newDrink)]);
     return rows.filter(([id, , entries]) => id === 'all' || entries.length).map(([id, label, entries]) => {
       const count = entries.length;
       const color = id === 'all' ? 'bg-[#1A1816] text-white' : 'bg-[#F2ECE1] text-[#524C46]';
@@ -31,7 +44,7 @@ function buildCatalogControls() {
     const attr = box.dataset.categories;
     const css = { 'cat-filter': 'cat-pill px-3.5 py-1.5', 'cmp-cat': 'cmp-cat-btn px-3 py-1', 'price-cat': 'price-cat-btn px-3 py-1' }[attr];
     if (box.closest('#view-home')) {
-      const categories = {all:'Все', liqueur:'Ликёры', gin:'Джин', whiskey:'Виски', rum:'Ром',
+      const categories = {all:'Все', new:'Новинки', liqueur:'Ликёры', gin:'Джин', whiskey:'Виски', rum:'Ром',
         tequila:'Текила', vodka:'Водка', aperitif:'Аперитивы', brandy:'Бренди'};
       box.innerHTML = Object.entries(categories).map(([id,title]) =>
         `<button class="cat-pill" data-cat-filter="${id}">${title}</button>`).join('');
@@ -40,7 +53,11 @@ function buildCatalogControls() {
     box.innerHTML = create(attr, css + ' rounded-full text-xs font-medium');
   });
   const opt = document.getElementById('fLiqueur');
+  const newest = new Set(LIQUEURS.filter(newDrink).map(l => l.id));
+  newRecipes.clear();
+  for (const recipe of COCKTAILS) if (newest.has(recipe.mainLiqueur)) newRecipes.add(recipe.id);
   opt.innerHTML = `<option value="all">Все рецепты (${COCKTAILS.length})</option>`
+    + `<option value="new">Новинки (${newRecipes.size})</option>`
     + catOptions.filter(([, , items]) => items.length).map(([,name,items]) =>
       `<optgroup label="${name}">${items.map(l => `<option value="${l.id}">${l.shortName}</option>`).join('')}</optgroup>`).join('')
     + (ARCHIVE_COCKTAILS.length ? `<option value="multi">Архив смешанных рецептов (${ARCHIVE_COCKTAILS.length})</option>` : '');
@@ -76,7 +93,7 @@ function normalizeDrinkFields({general,production,taste,serving,prosCons,ratings
 
 async function bootAtlas() {
   try {
-    const responses = await Promise.all(['./data/catalog.json?v=38', './data/expansion.json?v=38'].map(url => fetch(url)));
+    const responses = await Promise.all(['./data/catalog.json?v=38', './data/expansion.json?v=45'].map(url => fetch(url)));
     if (responses.some(resp => !resp.ok)) throw new Error('Не удалось получить файлы каталога');
     const [catalog, expansion] = await Promise.all(responses.map(resp => resp.json()));
     LIQUEURS = [...(catalog.liqueurs || []), ...expansion.liqueurs];
@@ -214,7 +231,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       if (!opts.skipHash) {
         if (view === 'detail' && state.detailId) updateUrlHash('#liqueur/' + state.detailId);
         else if (view === 'guest' && typeof getGuestRouteHash === 'function') updateUrlHash(getGuestRouteHash());
-        else updateUrlHash('#' + view);
+        else updateUrlHash('#' + collectionPath(view));
       }
 
       if (!opts.preserveScroll) {
@@ -231,7 +248,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       const raw = (window.location.hash || '').replace(/^#\/?/, '').trim();
       if (Gallery.route(raw)) return;
       // Returning from a recipe should keep filters, focus and scroll position.
-      const parent = state.view === 'detail' ? 'liqueur/' + state.detailId : state.view;
+      const parent = state.view === 'detail' ? 'liqueur/' + state.detailId : collectionPath(state.view);
       if (currentModalCocktailId && (raw === parent || (!raw && parent === 'home'))) {
         closeCocktailModal({ skipHash: true });
         return;
@@ -273,6 +290,15 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         const validViews = ['home', 'catalog', 'compare', 'cocktails', 'prices', 'guide', 'mybar', 'guest', 'smart'];
         if (validViews.includes(section)) {
           if (currentModalCocktailId) closeCocktailModal({ skipHash: true });
+          if (section === 'catalog') {
+            if (param === 'new') state.catalogCategory = 'new';
+            else if (state.catalogCategory === 'new') state.catalogCategory = 'all';
+          }
+          if (section === 'cocktails') {
+            const filter = document.getElementById('fLiqueur');
+            if (param === 'new') filter.value = 'new';
+            else if (filter.value === 'new') filter.value = 'all';
+          }
           navigateTo(section, null, { skipHash: true });
           if (section === 'compare' && param === 'table') {
             requestAnimationFrame(() => document.getElementById('tableCard').scrollIntoView({behavior:'instant'}));
@@ -310,8 +336,10 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
     }
 
     function renderHomeAndCatalog() {
-      const list = state.catalogCategory === 'all' ? LIQUEURS : LIQUEURS.filter(l => l.category === state.catalogCategory);
-      const featured = ['cointreau','aperol','baileys','passoa'];
+      const list = state.catalogCategory === 'all' ? LIQUEURS :
+        LIQUEURS.filter(l => state.catalogCategory === 'new' ? newDrink(l) : l.category === state.catalogCategory);
+      const featured = ['makers-mark','roku','chambord','patron-silver'];
+      syncCollectionPath('catalog');
       const home = state.catalogCategory === 'all' ? featured.map(getLiqueur) : list;
       const html = home.map(buildLiqueurCard).join('');
       document.getElementById('homeLiqueurGrid').innerHTML = html;
@@ -424,7 +452,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
                 <svg aria-hidden="true" viewBox="0 0 320 220" class="winelab-ribbon-bg pointer-events-none select-none"><path d="M24 148 C 12 72, 128 32, 196 108 C 248 166, 306 132, 294 64 C 282 12, 178 26, 134 114 C 98 184, 38 192, 24 148 Z" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round"/></svg>
                 <img draggable="false" tabindex="0" role="button" decoding="async" src="${l.bottleImg || l.img}" alt="${l.name} — ${l.editorialImage ? 'иллюстрация бутылки' : 'фото бутылки'}" class="relative z-10 max-h-[330px] sm:max-h-[360px] w-auto object-contain img-zoomable winelab-bottle-img" data-zoom-caption="${l.name} · ${l.general.abvLabel || (l.general.abv + '% об.')} · ${volumeLabel(l)}" />
                 <button data-save-drink="${l.id}" class="save-drink" aria-label="Избранное · ${l.shortName}" aria-pressed="${savedDrinks.has(l.id)}">${heart}</button>
-                <span class="zoom-hint">${l.editorialImage?'Иллюстрация':'Увеличить ↗'}</span>
+                <span class="zoom-hint">${l.editorialImage?'Иллюстрация':'Увеличить '+arrowUp}</span>
               </div>
               <div class="px-4 py-3 sm:px-5 bg-white border-t border-[#E5DDD0] flex items-center justify-between gap-3">
                 <div>
@@ -637,7 +665,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         toggle.disabled = true;
         try {
           const bottlePhoto=photo.querySelector('img');
-          bottleStudio = await import('./three-studio.js?v=42');
+          bottleStudio = await import('./three-studio.js?v=45');
           await bottlePhoto.decode();
           if (!toggle.isConnected || state.view !== 'detail') return;
           panel.hidden = false;
@@ -992,30 +1020,30 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       const fStr = document.getElementById('fStrength').value;
       const fDiff = document.getElementById('fDifficulty').value;
       const fMeth = document.getElementById('fMethod').value;
-      const fIng = normalizeText(document.getElementById('fIngredient').value);
+      const fIng = searchKey(document.getElementById('fIngredient').value);
+      document.getElementById('fNewRecipes').setAttribute('aria-pressed',String(fLiq === 'new'));
+      syncCollectionPath('cocktails');
 
       const pool = fLiq === 'multi' ? ARCHIVE_COCKTAILS : COCKTAILS;
       const filtered = pool.filter(c => {
         if (state.onlyFavorites && typeof isCocktailFav === 'function' && !isCocktailFav(c.id)) return false;
         if (fLiq !== 'all') {
           if (fLiq === 'multi') { if (c.mainLiqueur !== 'multi') return false; }
+          else if (fLiq === 'new') { if (!newRecipes.has(c.id)) return false; }
           else if (c.mainLiqueur !== fLiq) return false;
         }
         if (fFlav !== 'all' && c.flavorTag !== fFlav) return false;
         if (fStr !== 'all' && c.strengthTag !== fStr) return false;
         if (fDiff !== 'all' && c.difficulty !== fDiff) return false;
         if (fMeth !== 'all' && c.method !== fMeth) return false;
-        if (fIng) {
-          const blob = normalizeText([c.name,c.flavor,...c.ingredients.map(i=>i.name)].join(' '));
-          if (!blob.includes(fIng)) return false;
-        }
+        if (fIng && !matchesWords(recipeWords(c),fIng)) return false;
         if (state.onlyMyBar && !evaluateCocktailForBar(c).canMakeNow) return false;
         return true;
       });
 
       Gallery.results(filtered);
       syncFilters(filtered.length);
-      document.getElementById('cocktailCountBadge').textContent = `Найдено · ${filtered.length} из ${pool.length}`;
+      document.getElementById('cocktailCountBadge').textContent = `${filtered.length} из ${pool.length}`;
 
       if (!filtered.length) {
         document.getElementById('cocktailsGrid').innerHTML = `
@@ -1111,7 +1139,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       }
       cocktailReturnFocus = null;
       if (wasOpen && !opts.skipHash && window.location.hash.startsWith('#cocktail/')) {
-        const backHash = state.view === 'detail' && state.detailId ? '#liqueur/' + state.detailId : '#' + (state.view || 'cocktails');
+        const backHash = state.view === 'detail' && state.detailId ? '#liqueur/' + state.detailId : '#' + collectionPath(state.view || 'cocktails');
         history.replaceState(null, '', backHash);
       }
     }

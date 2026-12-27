@@ -1,7 +1,7 @@
 {
   "name": "LIQUEUR & SPIRITS ATLAS",
   "short_name": "Liqueur Atlas",
-  "description": "30 напитков и 300 рецептов коктейлей: мобильный атлас, сравнение и домашний бар.",
+  "description": "50 напитков и 500 рецептов коктейлей: мобильный атлас, сравнение и домашний бар.",
   "start_url": "./index.html",
   "display": "standalone",
   "background_color": "#071612",
