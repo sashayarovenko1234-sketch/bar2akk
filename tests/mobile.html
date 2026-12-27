@@ -39,8 +39,8 @@ th,td{font-weight:400;padding:4px;border-bottom:1px solid #324038}
 <table><thead><tr><th>Экран</th><th>375 × 812</th><th>430 × 932</th></tr></thead><tbody></tbody></table>
 </details>
 <div class="pair">
-<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../?edition=45#home"></iframe></article>
-<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../?edition=45#home"></iframe></article>
+<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../?edition=46#home"></iframe></article>
+<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../?edition=46#home"></iframe></article>
 </div>
 </main>
 <script>
@@ -49,7 +49,14 @@ const picker=document.querySelector('select'),run=document.querySelector('#run')
 const report=document.querySelector('#report'),tbody=document.querySelector('tbody');
 const cases=[
   ['Главная','home','#coverSlide h1'],
-  ['Приготовление Silver Paloma','home','.pour-screen canvas','#coverSlide [data-watch="atlas-patron-silver-02"]'],
+  ['Переход с обложки','home','#storyTitle','#coverSlide .cover-link-main'],
+  ['Приготовление Nassau Cooler','home','.pour-screen canvas','#coverSlide [data-watch="atlas-appleton-signature-01"]'],
+  ['Приготовление Silver Paloma','cocktail/atlas-patron-silver-02?play=1','.pour-screen canvas'],
+  ['Тропический закат','collection/sunset','.story-recipes [data-open-cocktail="atlas-appleton-signature-01"]'],
+  ['Дым и дуб','collection/oak','.story-recipes [data-open-cocktail="atlas-laphroaig-10-01"]'],
+  ['Итальянский вечер','collection/italia','.story-recipes [data-open-cocktail="aperol-spritz"]'],
+  ['Галерея подборки','collection/italia','#atlasGallery h2','[data-gallery="collection"]'],
+  ['Листание подборки','collection/sunset','#cocktailModal .recipe-lead','.story-recipes article a'],
   ['Умный бар','smart','#smartGrid article'],
   ['Напитки','catalog','#catalogGrid article'],
   ['Новые напитки','catalog/new','#catalogGrid [data-open-detail="roku"]'],
@@ -93,7 +100,7 @@ cases.forEach(([label],i)=>picker.add(new Option(label,i)));
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function show(frame,[label,hash,selector,action]){
   // Use a clean page per test so dialogs, scroll and selection do not leak between cases.
-  const path=new URL('../?edition=45',location.href);
+  const path=new URL('../?edition=46',location.href);
   path.hash=hash;
   const load=url=>new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('timeout')),15000);
@@ -116,6 +123,17 @@ async function show(frame,[label,hash,selector,action]){
   const target=query(selector),width=doc.documentElement.clientWidth;
   const failures=[];
   if(!visible(target))failures.push('не открылся');
+  if(hash.startsWith('collection/')||selector==='#storyTitle'){
+    const ids=[...doc.querySelectorAll('.story-recipes article')].map(a=>a.dataset.openCocktail);
+    if(ids.length!==8||new Set(ids).size!==8)failures.push('неполная подборка');
+    if(action==='[data-gallery="collection"]'&&query('#atlasGallery .cinema-count')?.textContent!=='01 / 08'){
+      failures.push('галерея вне подборки');
+    }
+    if(action==='.story-recipes article a'){
+      query('#cocktailModal [data-recipe-dir="-1"]')?.click();
+      if(frame.contentWindow.location.hash!=='#cocktail/'+ids.at(-1))failures.push('рецепт вне подборки');
+    }
+  }
   if(hash==='catalog/new' && doc.querySelectorAll('#catalogGrid article').length!==20)failures.push('не все 20 новинок');
   if(hash==='cocktails/new' && !query('#cocktailCountBadge').textContent.includes('200 из 500'))failures.push('ошибка фильтра новинок');
   if(hash==='cocktails/new' && action==='#cocktailsGrid article a'){

@@ -1,19 +1,19 @@
 const CACHE_PREFIX='liqueur-atlas:'+self.registration.scope+':';
-const CACHE_NAME=CACHE_PREFIX+'v45';
+const CACHE_NAME=CACHE_PREFIX+'v46';
 const MEDIA=CACHE_PREFIX+'photos-v38';
 const CORE_ASSETS=[
   './','./index.html','./manifest.json?v=45',
   './js/vendor/atlas-icons.min.js',
   './css/styles.css?v=35','./css/night.css?v=35','./css/lounge.css?v=38','./css/salon.css?v=38','./css/smart.css?v=40','./css/velvet.css?v=42',
   './data/catalog.json?v=38','./data/expansion.json?v=45',
-  './css/edition.css?v=45','./js/edition.js?v=45','./js/pour.js?v=45',
-  ...['night','lounge','app','salon','mobile','bar-tools'].map(file=>'./js/'+file+'.js?v=45'),
-  ...['pantry','smart'].map(file=>'./js/'+file+'.js?v=45'),
+  './css/edition.css?v=45','./css/cinema.css?v=46','./js/pour.js?v=45',
+  ...['night','app','salon','edition','cinema'].map(file=>'./js/'+file+'.js?v=46'),
+  ...['lounge','mobile','bar-tools','pantry','smart'].map(file=>'./js/'+file+'.js?v=45'),
   './assets/fonts/manrope.woff','./assets/fonts/inter-cyrillic.woff2','./assets/fonts/inter-latin.woff2',
   './assets/fonts/cormorant-garamond-cyrillic.woff2','./assets/fonts/cormorant-garamond-latin.woff2',
   './assets/atlas.svg',...['180','192','512'].map(n=>'./assets/atlas-'+n+'.png')
 ];
-const panoramas=['atlas-patron-silver-02','atlas-kahlua-03','atlas-midori-04','negroni-classic','margarita','lounge'];
+const panoramas=['sunset','oak','italia','atlas-patron-silver-02','atlas-kahlua-03','atlas-midori-04','negroni-classic','margarita','lounge'];
 const covers=[
   ...[...panoramas,'cellar'].map(id=>'./assets/terrace/'+id+'.webp'),
   ...panoramas.map(id=>'./assets/room/'+id+'.webp'),

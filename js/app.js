@@ -19,6 +19,7 @@ const formatCount = (count, label) => label + ' (' + count + ')';
 const newDrink = drink => drink.edition === 9;
 const newRecipes = new Set();
 function collectionPath(view) {
+  if (view === 'collection') return 'collection/' + state.collectionId;
   const recent = view === 'catalog' && state.catalogCategory === 'new' ||
     view === 'cocktails' && document.getElementById('fLiqueur').value === 'new';
   return view + (recent ? '/new' : '');
@@ -189,6 +190,9 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
 
     function navigateTo(view, detailId, opts = {}) {
       if (!window.__ATLAS_READY__) return;
+      if (view === 'collection') {
+        state.collectionId = opts.collectionId || state.collectionId;
+      }
       if (detailId) {
         state.detailId = detailId;
         state.activeLiqueurId = detailId;
@@ -201,7 +205,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
       if (target) target.classList.add('active');
 
       // Update nav highlights
-      const navKey = view === 'detail' ? 'catalog' : view;
+      const navKey = view === 'detail' ? 'catalog' : view === 'collection' ? 'cocktails' : view;
       document.querySelectorAll('.desk-nav').forEach(btn => {
         const active = btn.dataset.nav === navKey;
         btn.classList.toggle('bg-[#1A1816]', active);
@@ -215,6 +219,7 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
         else btn.removeAttribute('aria-current');
       });
 
+      if (view === 'collection') Stories.render();
       if (view === 'detail') renderDetail(state.detailId);
       if (view === 'catalog') renderHomeAndCatalog();
       if (view === 'smart') SmartBar.results();
@@ -262,6 +267,15 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
           return;
         }
         const [section, param] = raw.split('/');
+        if (section === 'collection') {
+          if (currentModalCocktailId) closeCocktailModal({ skipHash: true });
+          if (Stories.find(param)) navigateTo('collection', null, { skipHash: true, collectionId: param });
+          else {
+            history.replaceState(null, '', '#home');
+            navigateTo('home', null, { skipHash: true });
+          }
+          return;
+        }
         if (section === 'liqueur' && param) {
           if (currentModalCocktailId) closeCocktailModal({ skipHash: true });
           if (state.view === 'detail' && state.detailId === param) return;
@@ -273,7 +287,8 @@ window.addEventListener('DOMContentLoaded', bootAtlas);
           const [recipeId,query]=param.split('?');
           const recipe = [...COCKTAILS, ...ARCHIVE_COCKTAILS].find(c => c.id === recipeId);
           const onDrink = state.view === 'detail' && recipe?.mainLiqueur === state.detailId;
-          if (!onDrink && state.view !== 'cocktails') navigateTo('cocktails', null, { skipHash: true });
+          const inStory = state.view === 'collection' && Stories.find(state.collectionId).ids.includes(recipeId);
+          if (!onDrink && !inStory && state.view !== 'cocktails') navigateTo('cocktails', null, { skipHash: true });
           if (recipe) {
             const params=new URLSearchParams(query);
             openCocktailModal(recipeId, { skipHash: true, swap:params.get('swap') });

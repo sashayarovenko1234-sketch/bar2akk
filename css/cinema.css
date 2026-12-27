@@ -1,0 +1,199 @@
+/* The editorial covers use the same framing on the home carousel and in a collection. */
+.story-frame,.story-link {
+  --crop:69%;
+  --shade:#080b0f;
+  --glow:#ffb656;
+  --light-x:85%;
+  --light-y:32%;
+  --floor:68%;
+  --title-foil:#ffcf91;
+}
+[data-story="sunset"] {
+  --crop:71.5%;--shade:#001413;--glow:#ff9447;--light-x:86%;--light-y:43%;--floor:74%;
+}
+[data-story="oak"] {
+  --crop:63%;--shade:#190c04;--glow:#ffbc61;--light-x:79%;--light-y:19%;--floor:64%;
+}
+[data-story="italia"] {
+  --crop:69.5%;--shade:#070e20;--glow:#ff9657;--light-x:72%;--light-y:38%;--floor:70%;
+}
+.story-frame {background:var(--shade);overflow:hidden}
+.story-art,.story-art img,.story-link img {
+  position:absolute;display:block;inset:0;width:100%;height:100%;
+  object-fit:cover;object-position:var(--crop) 50%;
+  user-select:none;-webkit-user-drag:none;-webkit-touch-callout:none;
+}
+.story-art {inset:-1%;width:102%;height:102%;translate:var(--px,0) var(--py,0);transition:translate .5s var(--motion)}
+.story-art canvas {position:absolute;pointer-events:none}
+.story-art:before,.story-art:after,.story-link:after {content:"";position:absolute;inset:0;pointer-events:none}
+.story-art:after,.story-link:after {
+  background:linear-gradient(90deg,color-mix(in srgb,var(--shade) 74%,transparent),transparent 59%),
+    linear-gradient(0deg,#02090899,transparent 21%);
+}
+.story-art:before {
+  z-index:1;inset:0 -6%;mix-blend-mode:screen;opacity:.42;
+  background:radial-gradient(ellipse 20% 39% at var(--light-x) var(--light-y),color-mix(in srgb,var(--glow) 39%,transparent),transparent),
+    radial-gradient(ellipse 16% 8% at var(--floor) 86%,color-mix(in srgb,var(--glow) 48%,transparent),transparent);
+}
+@media (prefers-reduced-motion:no-preference) {
+  .story-art:before {animation:atlas-light 8s ease-in-out infinite alternate paused}
+  .illuminated .story-art:before {animation-play-state:running}
+  @keyframes atlas-light {
+    0% {opacity:.13;transform:translateX(-3%)}
+    42% {opacity:.65}
+    65% {opacity:.38}
+    100% {opacity:.92;transform:translateX(4%)}
+  }
+}
+#showcase .story-frame .cover-copy,.story-banner .cover-copy {width:52%;top:44%;z-index:1}
+#showcase .story-frame h1,.story-banner h1 {
+  font:500 clamp(54px,7.1vw,89px)/.91 var(--font-display);
+  letter-spacing:-.042em;margin:.21em 0;white-space:nowrap;outline:none;
+}
+.story-frame em,.story-link em {
+  display:block;font-weight:450;font-style:italic;letter-spacing:-.04em;color:var(--title-foil);
+}
+.story-frame[data-story="oak"] .cover-notes {max-width:23ch}
+.story-frame .cover-cta {margin-top:clamp(16px,1.8vw,23px)}
+.story-motion {
+  display:grid;place-items:center;width:44px;height:44px;
+  color:#fff5e0;border-radius:50%;border:1px solid #fff3d25c;background:#02120eb3;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+}
+.story-motion {position:absolute;right:2%;bottom:5.2%;z-index:2}
+.story-motion:hover {border-color:currentColor}
+.story-motion[hidden] {display:none}
+#showcase[data-kind=story] .tilt-switch {bottom:5.2%;right:calc(2% + 55px)}
+.story-motion svg {width:17px;height:17px}
+#view-home #homeStories,#view-collection>.story-heading {margin-top:clamp(27px,4vw,48px)}
+.story-heading {color:var(--ink);font:500 clamp(34px,5vw,56px)/1.07 var(--font-display);letter-spacing:-.04em}
+.story-links {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.story-link {
+  overflow:hidden;isolation:isolate;position:relative;display:flex;flex-direction:column;justify-content:center;
+  align-items:flex-start;aspect-ratio:1.75;border-radius:17px;background:var(--shade);color:#fff7e8;
+  padding:0 6%;box-shadow:inset 0 0 0 1px var(--line);text-shadow:0 1px 5px #09070380;
+}
+.story-link img {z-index:-2}
+.story-link:after {z-index:-1}
+.story-link small {font-size:11px;color:var(--title-foil);letter-spacing:.18em;font-weight:650}
+.story-link span {font:500 clamp(24px,2.4vw,31px)/1 var(--font-display);letter-spacing:-.038em;margin:8px 0 13px}
+.story-top,.story-top>* {display:flex;align-items:center;gap:8px}
+.story-top {justify-content:space-between;margin-bottom:12px}
+.story-top>* {min-height:44px;font-size:14px;color:var(--gold);font-weight:600}
+.story-top span {font-size:20px}
+.story-banner {height:clamp(335px,40vw,494px);position:relative;overflow:hidden;border-radius:20px;--inset:6.4%}
+.story-banner .cover-copy {top:48%}
+.story-banner h1 {font-size:clamp(48px,6.6vw,82px)}
+.story-caption {
+  position:absolute;bottom:5.2%;left:var(--inset);display:inline-flex;align-items:center;gap:10px;
+  min-height:44px;font-size:15px;font-weight:600;color:#fff4db;
+}
+.story-caption:hover {text-decoration:underline;text-underline-offset:5px}
+.story-intro {max-width:65ch;color:var(--sub);font-size:clamp(15px,1.5vw,19px);line-height:1.6;margin:22px 0 30px}
+#view-collection .collection-heading {margin-bottom:16px}
+.story-recipes {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
+#view-collection .story-links {grid-template-columns:repeat(2,minmax(0,1fr))}
+#view-collection .story-link {aspect-ratio:2.18}
+html:not(.speakeasy-mode) :is(.story-frame,.story-link) {--title-foil:#934818;background:#f5e7cc;color:#16382d;text-shadow:none}
+html:not(.speakeasy-mode) :is(.story-art,.story-link):after {
+  background:linear-gradient(95deg,#fff4dfba,transparent 62%),linear-gradient(0deg,#f8e6c286,transparent 21%);
+}
+html:not(.speakeasy-mode) .story-banner :is(.cover-copy,.cover-notes,.story-caption) {color:#14382e}
+html:not(.speakeasy-mode) .story-banner .kicker {color:#77451a}
+html:not(.speakeasy-mode) .story-motion {
+  color:#15372e;background:#fff9ebe0;border-color:#78592447;
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+  .story-link img {transition:transform .65s var(--motion)}
+  .story-link:hover img {transform:scale(1.055)}
+}
+@media (max-width:900px) {
+  .story-links {gap:10px}
+  .story-link span {font-size:clamp(20px,2.8vw,27px)}
+  .story-link {aspect-ratio:1.42}
+  .story-recipes {grid-template-columns:minmax(0,1fr);gap:14px}
+}
+@media (max-width:680px) {
+  #showcase .story-frame h1,.story-banner h1 {font-size:clamp(30px,8.85vw,51px);line-height:.98;margin:.33em 0}
+  #showcase .story-frame .cover-copy {width:51%;top:43%}
+  #showcase .story-frame .cover-notes,.story-banner .cover-notes {max-width:20ch;line-height:1.42}
+  #showcase .story-frame[data-story="oak"] h1,.story-banner [data-story="oak"] h1 {font-size:clamp(38px,11vw,57px);margin:.21em 0}
+  #showcase .story-frame .cover-link-main {text-transform:none;padding-inline:14px}
+  .story-motion {right:3.8%;bottom:3.6%}
+  #showcase[data-kind=story] .tilt-switch {bottom:3.6%;right:3.8%;left:auto;margin-right:53px}
+  .story-link,#view-collection .story-link {aspect-ratio:2.16}
+  .story-links,#view-collection .story-links {grid-template-columns:minmax(0,1fr);gap:14px}
+  .story-link span {font-size:clamp(25px,7.5vw,36px);margin:7px 0 10px}
+  .story-banner {height:clamp(254px,75vw,354px);border-radius:16px;--inset:5.7%}
+  .story-banner .cover-copy {top:42%;width:53%}
+  .story-banner h1 {font-size:clamp(27px,8.15vw,45px)}
+  .story-banner .cover-notes {font-size:clamp(13px,3.55vw,16px)}
+  .story-caption {font-size:13px;gap:6px;bottom:3.6%}
+  .story-intro {margin:17px 0 24px}
+}
+@media (max-width:540px) {
+  #showcase .story-art {width:103%;left:-1.5%;mask-image:linear-gradient(#000 84%,transparent 100%)}
+  #showcase [data-story="sunset"] .story-art {height:min(80vw,102%);--crop:73.8%}
+  #showcase [data-story="oak"] .story-art {height:min(73vw,102%);--crop:57.5%}
+  #showcase [data-story="italia"] .story-art {height:min(88vw,102%);--crop:69%}
+  #showcase .story-frame .cover-notes {max-width:17ch}
+  .story-banner [data-story="oak"] {--crop:60%}
+  .story-banner [data-story="sunset"] {--crop:75%}
+  .story-banner .cover-notes {max-width:16ch}
+  .story-art:after {background:linear-gradient(90deg,color-mix(in srgb,var(--shade) 86%,transparent),transparent 64%),linear-gradient(0deg,#000a,transparent 24%)}
+  html:not(.speakeasy-mode) .story-art:after {background:linear-gradient(90deg,#fff5e0d9,#fff4df70 43%,transparent 67%),linear-gradient(0deg,#fff3dcb3,transparent 24%)}
+}
+@media (max-width:360px) {
+  #showcase .story-frame .cover-link-main {padding-inline:10px;gap:7px;font-size:12px}
+  #showcase .story-frame .cover-cta {gap:6px}
+  #showcase .story-frame .cover-copy {width:54%}
+}
+
+/* Short, fading reflections meet the transparent edge of each bottle cutout. */
+.atlas-bottle-tile,.winelab-stage,#showcase .cover-bottle .cover-art {
+  --reflection-gap:-1.55%;--foot:.492;--shadow:#52290694;--rim:#fff2c459;
+}
+.speakeasy-mode :is(.atlas-bottle-tile,.winelab-stage),.speakeasy-mode #showcase .cover-bottle .cover-art {
+  --shadow:#000d;--rim:#ffe3a042;
+}
+.atlas-bottle-tile.padded-bottle,.winelab-stage.padded-bottle,#showcase .cover-bottle .padded-bottle {
+  --reflection-gap:-9%;--foot:.455;
+}
+.atlas-bottle-tile img,#detailContent .winelab-bottle-img,#showcase .cover-bottle .cover-art img {
+  -webkit-box-reflect:below var(--reflection-gap) linear-gradient(transparent 84%,#0001 90%,#0007 100%);
+}
+.atlas-bottle-tile .bottle-beam {
+  background:linear-gradient(112deg,transparent 11%,var(--rim) 25%,transparent 29% 33%,#ffe4a317 35%,transparent 43%);
+  opacity:.45;
+}
+#view-detail .winelab-stage {--height:clamp(234px,60vw,385px);padding-block:16px 30px}
+#detailContent .winelab-bottle-img {height:var(--height);max-height:var(--height)}
+#view-detail .winelab-stage:before,.atlas-drink-card .atlas-bottle-tile:before,#showcase .cover-bottle .cover-art:before {
+  content:"";position:absolute;left:50%;right:auto;bottom:auto;transform:translate(-50%,-50%);
+  pointer-events:none;filter:none;border-radius:50%;width:73%;height:11%;
+  background:radial-gradient(ellipse 32% 28% at center,var(--shadow) 14%,transparent),
+    radial-gradient(ellipse 52% 43% at 45% 52%,var(--shadow),transparent),
+    radial-gradient(ellipse 48% 31% at 62% 66%,var(--rim),transparent);
+}
+.atlas-drink-card .atlas-bottle-tile:before {top:calc(48.5% + 84% * var(--foot))}
+#view-detail .winelab-stage:before {top:calc(50% - 7px + var(--height) * var(--foot));width:min(78%,350px)}
+#showcase .cover-bottle .cover-art:before {top:calc(50% + 100% * var(--foot));width:93%}
+@media (prefers-reduced-motion:no-preference) {
+  :root[data-zoom] #atlasHeader {view-transition-name:atlas-header}
+  :root[data-zoom] .mobile-dock {view-transition-name:atlas-dock}
+  :root[data-zoom]::view-transition-group(bottle) {animation-duration:.65s;animation-timing-function:cubic-bezier(.2,.82,.22,1)}
+  :root[data-zoom]::view-transition-image-pair(bottle) {animation:atlas-zoom .65s ease-in-out both;overflow:visible}
+  :root[data-zoom]::view-transition-old(bottle),:root[data-zoom]::view-transition-new(bottle) {width:100%;height:100%;object-fit:contain}
+  :root[data-zoom]::view-transition-new(root) {animation:atlas-room .48s ease-out both}
+  @keyframes atlas-zoom {
+    from {transform:scale(1)}
+    62% {transform:scale(1.11)}
+    to {transform:scale(1)}
+  }
+  @keyframes atlas-room {from {opacity:0}to {opacity:1}}
+}
+@media (prefers-reduced-motion:reduce) {
+  .story-art {translate:none;transition:none}
+  .story-frame .cover-copy {translate:none}
+  #detailContent .winelab-bottle-img:hover {transform:none}
+}
