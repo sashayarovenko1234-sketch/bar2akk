@@ -23,7 +23,13 @@ const covers=[
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const app=await caches.open(CACHE_NAME);
-    await app.addAll(CORE_ASSETS);
+    // The old HTML can still be fresh in the HTTP cache during an upgrade.
+    // Fetch both entry points again so they reference the new versioned files.
+    await app.addAll(CORE_ASSETS.map(url=>
+      url==='./'||url==='./index.html'
+        ? new Request(new URL(url,self.registration.scope),{cache:'reload'})
+        : url
+    ));
     const media=await caches.open(MEDIA);
     // Keep previously downloaded photos when upgrading the app shell.
     const keys=await caches.keys();
