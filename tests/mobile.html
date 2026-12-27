@@ -115,7 +115,8 @@ async function show(frame,[label,hash,selector,action]){
     if(rect.height<100||rect.width<100)failures.push('нет места для фото');
   }
   const bars=query('#tastePlot .score-lines');
-  if(visible(bars)&&bars.firstElementChild?.getBoundingClientRect().width<bars.clientWidth-1){
+  // Compare layout widths. The entry animation scales both rectangles together.
+  if(visible(bars)&&(!bars.firstElementChild||bars.firstElementChild.clientWidth<bars.clientWidth-1)){
     failures.push('шкала вкуса сжата');
   }
   if(doc.documentElement.scrollWidth>width+1)failures.push('ширина '+doc.documentElement.scrollWidth);
