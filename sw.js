@@ -1,5 +1,5 @@
 const CACHE_PREFIX='liqueur-atlas:'+self.registration.scope+':';
-const CACHE_NAME=CACHE_PREFIX+'v46';
+const CACHE_NAME=CACHE_PREFIX+'v47';
 const MEDIA=CACHE_PREFIX+'photos-v38';
 const CORE_ASSETS=[
   './','./index.html','./manifest.json?v=45',
@@ -7,8 +7,8 @@ const CORE_ASSETS=[
   './css/styles.css?v=35','./css/night.css?v=35','./css/lounge.css?v=38','./css/salon.css?v=38','./css/smart.css?v=40','./css/velvet.css?v=42',
   './data/catalog.json?v=38','./data/expansion.json?v=45',
   './css/edition.css?v=45','./css/cinema.css?v=46','./js/pour.js?v=45',
-  ...['night','app','salon','edition','cinema'].map(file=>'./js/'+file+'.js?v=46'),
-  ...['lounge','mobile','bar-tools','pantry','smart'].map(file=>'./js/'+file+'.js?v=45'),
+  './js/night.js?v=46','./js/mobile.js?v=45','./js/pantry.js?v=45',
+  ...['app','bar-tools','lounge','cinema','salon','smart','edition'].map(file=>'./js/'+file+'.js?v=47'),
   './assets/fonts/manrope.woff','./assets/fonts/inter-cyrillic.woff2','./assets/fonts/inter-latin.woff2',
   './assets/fonts/cormorant-garamond-cyrillic.woff2','./assets/fonts/cormorant-garamond-latin.woff2',
   './assets/atlas.svg',...['180','192','512'].map(n=>'./assets/atlas-'+n+'.png')
@@ -17,9 +17,10 @@ const panoramas=['sunset','oak','italia','atlas-patron-silver-02','atlas-kahlua-
 const covers=[
   ...[...panoramas,'cellar'].map(id=>'./assets/terrace/'+id+'.webp'),
   ...panoramas.map(id=>'./assets/room/'+id+'.webp'),
-  ...['makers-mark','roku','chambord','patron-silver'].map(id=>'./assets/bottle_'+id+'.webp'),
-  ...['atlas-patron-silver-02','atlas-makers-mark-01','atlas-roku-01','atlas-chambord-02'].map(id=>'./assets/cocktails/'+id+'.webp')
+  ...['makers-mark','roku','chambord','patron-silver'].map(id=>'./assets/bottle_'+id+'.webp')
 ];
+const newPortraits=['atlas-patron-silver-02','atlas-makers-mark-01','atlas-roku-01','atlas-chambord-02',
+  'atlas-appleton-signature-01','atlas-laphroaig-10-01','aperol-spritz'];
 self.addEventListener('install',event=>{
   event.waitUntil((async()=>{
     const app=await caches.open(CACHE_NAME);
@@ -45,6 +46,11 @@ self.addEventListener('install',event=>{
     await Promise.allSettled(covers.map(async url=>{
       if(!await media.match(url))await media.add(url);
     }));
+    // These seven thumbnails changed at their existing URLs. All higher
+    // resolutions are cached on demand, never as a bulk catalog download.
+    await Promise.allSettled(newPortraits.map(id=>media.add(new Request(
+      new URL('./assets/cocktails/'+id+'.webp',self.registration.scope),{cache:'reload'}
+    ))));
     await self.skipWaiting();
   })());
 });

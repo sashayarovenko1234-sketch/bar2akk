@@ -23,7 +23,8 @@ const Gallery=(()=>{
     dialog.style.setProperty('--meter',((index+1)/length*100)+'%');
     const portrait=at('.cinema-photo');
     const incoming=new Image();
-    incoming.src=c.img;
+    incoming.fetchPriority='high';
+    incoming.src=recipePhoto(c);
     incoming.alt=c.name+' · подача';
     incoming.draggable=false;
     incoming.decoding='async';
@@ -40,7 +41,12 @@ const Gallery=(()=>{
           {duration:485,easing:'cubic-bezier(.16,.76,.14,1)'});
       }
     };
-    if(old&&incoming.decode)incoming.decode().then(show,show);
+    if(old&&incoming.decode)incoming.decode().then(show,()=>{
+      if(request!==draw.token)return;
+      // The next photo was decoded off-DOM. Its errors don't reach document.
+      recoverPhoto(incoming);
+      incoming.decode().then(show,()=>{incoming.src=c.img;show();});
+    });
     else show();
     at('.cinema-count').textContent=pos+' / '+number(length);
     at('.cinema-spirit').textContent=c.mainLiqueur==='multi'?'Классика':getLiqueur(c.mainLiqueur).shortName;

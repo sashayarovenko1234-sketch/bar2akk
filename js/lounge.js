@@ -170,7 +170,7 @@ function recipeCard(c,reason='') {
   const menuName=c.name.replace(/\s+\([^)]+\)$/,'');
   const price=c.costUnverified?'':'<span class="card-price">≈ '+calcCocktailCostAndVolume(c,1).perGlassCost+' ₽</span>';
   return `<article class="recipe-card" data-open-cocktail="${c.id}" data-swap-code="${Pantry.encode(c)}" style="--flame:${recipeLight(c)}">
-    <div class="recipe-thumb"><img loading="lazy" decoding="async" src="${c.img}" alt=""></div>
+    <div class="recipe-thumb"><img loading="lazy" decoding="async" ${cardPhoto(c)} alt=""></div>
     ${favoriteRecipeButton(c)}
     <div class="recipe-info">
       <small>${c.swaps?c.method:getLiqueur(c.liqueurs[0]||c.mainLiqueur).shortName} ${renderCardJournalBadges(c.id)}</small>
@@ -353,7 +353,7 @@ window.addEventListener('atlas-ready',()=>{
     }
     if(d.photo||d.remix){
       const c=[...COCKTAILS,...ARCHIVE_COCKTAILS].find(x=>x.id===(d.photo||d.remix));
-      if(d.photo)openLightbox(c.img,c.name+' · иллюстрация подачи');
+      if(d.photo)openLightbox(recipePhoto(c),c.name+' · иллюстрация подачи');
       else showMix({name:c.name,rows:liquidRows(displayedRecipe?.id===c.id?displayedRecipe:c)});
     }
   });

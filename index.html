@@ -23,9 +23,12 @@
   <link rel="manifest" href="./manifest.json?v=45" />
   <link rel="icon" type="image/svg+xml" href="./assets/atlas.svg" />
   <script>
+    // Both the preload and the visible cover must select the same file.
+    const coverSrcset=url=>url.replace('/assets/','/assets/hd/')+' 2x';
     const heroPreload=document.createElement('link');
     heroPreload.rel='preload';heroPreload.as='image';heroPreload.fetchPriority='high';
     heroPreload.href='./assets/'+(document.documentElement.classList.contains('speakeasy-mode')?'room':'terrace')+'/sunset.webp';
+    heroPreload.imageSrcset=coverSrcset(heroPreload.href);
     document.head.append(heroPreload);
   </script>
   <link rel="preload" href="./assets/fonts/manrope.woff" as="font" type="font/woff" crossorigin>
@@ -946,16 +949,16 @@
     </div>
   </div>
 
-  <script src="./js/app.js?v=46"></script>
-  <script src="./js/bar-tools.js?v=45"></script>
+  <script src="./js/app.js?v=47"></script>
+  <script src="./js/bar-tools.js?v=47"></script>
   <script src="./js/night.js?v=46"></script>
-  <script src="./js/lounge.js?v=45"></script>
-  <script src="./js/cinema.js?v=46"></script>
-  <script src="./js/salon.js?v=46"></script>
+  <script src="./js/lounge.js?v=47"></script>
+  <script src="./js/cinema.js?v=47"></script>
+  <script src="./js/salon.js?v=47"></script>
   <script src="./js/pantry.js?v=45"></script>
-  <script src="./js/smart.js?v=45"></script>
+  <script src="./js/smart.js?v=47"></script>
   <script src="./js/mobile.js?v=45"></script>
   <script src="./js/pour.js?v=45"></script>
-  <script src="./js/edition.js?v=46"></script>
+  <script src="./js/edition.js?v=47"></script>
 </body>
 </html>

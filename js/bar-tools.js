@@ -665,7 +665,7 @@ function renderQuickPicker() {
         </div>
         <div class="photo-frame">
         <button type="button" class="recipe-photo" data-photo="${c.id}" aria-label="Увеличить изображение подачи">
-          <img decoding="async" src="${c.img}" alt="${c.editorialImage ? 'Иллюстрация подачи' : c.name}">
+          <img decoding="async" fetchpriority="high" src="${recipePhoto(c)}" alt="${c.editorialImage ? 'Иллюстрация подачи' : c.name}">
           ${arrowUp}
         </button>
         ${recipePager(c)}
@@ -2732,7 +2732,7 @@ function renderQuickPicker() {
             return `
               <article class="card-ed overflow-hidden flex flex-col">
                 <div class="relative aspect-[4/3] overflow-hidden bg-[#EFE9DF] cursor-pointer" data-open-cocktail="${c.id}">
-                  <img src="${c.img}" alt="${c.editorialImage ? 'Иллюстрация подачи' : c.name}" class="w-full h-full object-cover" loading="lazy" decoding="async" />
+                  <img loading="lazy" decoding="async" ${cardPhoto(c)} alt="${c.editorialImage ? 'Иллюстрация подачи' : c.name}" class="w-full h-full object-cover" />
                   <span class="absolute top-3 right-3 px-2.5 py-1 rounded-full text-[10px] font-semibold bg-[#FAF7F2]/92 text-[#1A1816]">~${c.abv}%</span>
                 </div>
                 <div class="p-4 flex-1 flex flex-col justify-between space-y-3">

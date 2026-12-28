@@ -2,6 +2,31 @@
 let LIQUEURS = [];
 let COCKTAILS = [];
 let ARCHIVE_COCKTAILS = [];
+
+// Keep the catalog URL for small lists and the gallery strip. Cards and
+// full-size views use separate files with exactly the same recipe ID.
+const recipePhoto=c=>c.img.replace('/cocktails/','/hd/');
+function cardPhoto(c) {
+  const medium=c.img.replace('/cocktails/','/cards/');
+  // Lazy images can use their rendered width. Older browsers get an
+  // estimate based on the single-column layout and the desktop grid.
+  return `src="${medium}" srcset="${medium} 704w, ${recipePhoto(c)} 1254w" sizes="auto, (max-width: 600px) 60vw, 260px"`;
+}
+
+// A previously cached preview can still be useful on an interrupted download.
+function recoverPhoto(img) {
+  if(img.srcset && img.srcset.includes('/assets/hd/')){
+    img.removeAttribute('srcset');
+  }else if(img.src.includes('/assets/hd/')){
+    img.src=img.src.replace('/assets/hd/','/assets/cards/');
+  }else if(img.src.includes('/assets/cards/')){
+    img.src=img.src.replace('/assets/cards/','/assets/cocktails/');
+  }
+}
+document.addEventListener('error',event=>{
+  if(event.target instanceof HTMLImageElement)recoverPhoto(event.target);
+},true);
+
 const ATLAS_CATEGORIES = {
   liqueur: 'Ликёры', tequila: 'Текила', vodka: 'Водка', whiskey: 'Виски и бурбон',
   gin: 'Джин', rum: 'Ром', aperitif: 'Вермут и биттер', brandy: 'Коньяк и бренди'
