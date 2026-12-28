@@ -129,7 +129,7 @@ const SmartBar=(()=>{
     const panel=nightEl('view-smart'),field=nightEl('smartBudget');
     nightEl('moods').innerHTML=choices.map(([key,title,desc,id])=>
       `<button type="button" class="mood" data-mood="${key}" aria-pressed="false">
-        <img loading="lazy" decoding="async" src="./assets/cocktails/${id}.webp" alt="">
+        <img loading="lazy" decoding="async" src="./assets/cards/${id}.webp" alt="">
         <span>${title}</span><small>${desc}</small>
       </button>`).join('');
     panel.addEventListener('click',e=>{

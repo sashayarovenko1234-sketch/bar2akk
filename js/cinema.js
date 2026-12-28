@@ -49,7 +49,7 @@ const Stories=(()=>{
     const action=inside?'data-open-cocktail="'+s.ids[0]+'"':'';
     return `<div class="cover-frame story-frame" data-story="${s.id}">
       <a class="story-art" href="${href}" ${action} aria-hidden="true" tabindex="-1" draggable="false">
-        <img data-panorama="${s.id}" src="${src(s.id)}" alt="" fetchpriority="high" draggable="false">
+        <img data-panorama="${s.id}" srcset="${coverSrcset(src(s.id))}" src="${src(s.id)}" alt="" fetchpriority="high" draggable="false">
         <canvas aria-hidden="true"></canvas>
       </a>
       <div class="cover-copy">
@@ -94,7 +94,9 @@ const Stories=(()=>{
   function sync(){
     for(const img of document.querySelectorAll('[data-panorama]:not(.cover-exit img)')){
       const url=src(img.dataset.panorama);
-      if(img.getAttribute('src')!==url)img.src=url;
+      if(img.getAttribute('src')===url)continue;
+      if(img.closest('.story-art'))img.srcset=coverSrcset(url);
+      img.src=url;
     }
     const frame=document.querySelector('.view-section.active .story-frame:not(.cover-exit)');
     if(frame===current)return;

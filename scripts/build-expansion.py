@@ -190,6 +190,10 @@ for key in ('id', 'img', 'name'):
 for item in list(new.values())+all_recipes+archive:
     image = root / item['img'].removeprefix('./')
     assert image.is_file() and image.stat().st_size, item['img']
+for item in all_recipes + archive:
+    for folder in ('cards', 'hd'):
+        variant = root / 'assets' / folder / Path(item['img']).name
+        assert variant.is_file() and variant.stat().st_size, variant
 (root/'data/expansion.json').write_text(json.dumps(dict(liqueurs=list(new.values()),cocktails=added),ensure_ascii=False,separators=(',',':'))+'\n')
 recent = sum(count[did] for did in edition)
 print(f'{len(drinks)} drinks / {len(all_recipes)} recipes / {recent} new; 10 per drink / {len(archive)} archived')

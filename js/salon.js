@@ -64,7 +64,7 @@ function drawCover(index,direction) {
   slide.innerHTML=story?Stories.cover(item):`
     <div class="cover-frame ${drink?'cover-bottle':'cover-cocktail'}">
       <a class="cover-art" href="${link}" ${action}="${item.id}" aria-hidden="true" tabindex="-1" draggable="false">
-        <img src="${image}" alt="" fetchpriority="high" draggable="false">
+        <img ${drink?'':'srcset="'+coverSrcset(image)+'"'} src="${image}" alt="" fetchpriority="high" draggable="false">
       </a>
       <div class="cover-copy">
         <p class="kicker">${drink?'Выбор атласа':evening?'Коктейль вечера':'Коктейль дня'}</p>

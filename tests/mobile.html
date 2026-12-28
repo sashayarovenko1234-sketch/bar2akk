@@ -39,8 +39,8 @@ th,td{font-weight:400;padding:4px;border-bottom:1px solid #324038}
 <table><thead><tr><th>Экран</th><th>375 × 812</th><th>430 × 932</th></tr></thead><tbody></tbody></table>
 </details>
 <div class="pair">
-<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../?edition=46#home"></iframe></article>
-<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../?edition=46#home"></iframe></article>
+<article><h2>iPhone 13 mini · 375 × 812</h2><iframe title="iPhone 13 mini" width="375" height="812" src="../?edition=47#home"></iframe></article>
+<article><h2>iPhone 15 Pro Max · 430 × 932</h2><iframe title="iPhone 15 Pro Max" width="430" height="932" src="../?edition=47#home"></iframe></article>
 </div>
 </main>
 <script>
@@ -100,7 +100,7 @@ cases.forEach(([label],i)=>picker.add(new Option(label,i)));
 const delay=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 async function show(frame,[label,hash,selector,action]){
   // Use a clean page per test so dialogs, scroll and selection do not leak between cases.
-  const path=new URL('../?edition=46',location.href);
+  const path=new URL('../?edition=47',location.href);
   path.hash=hash;
   const load=url=>new Promise((resolve,reject)=>{
     const timer=setTimeout(()=>reject(new Error('timeout')),15000);
@@ -146,11 +146,16 @@ async function show(frame,[label,hash,selector,action]){
     query('#atlasGallery .cinema-count')?.textContent!=='01 / 200')failures.push('неполная галерея');
   const photo=query('#atlasGallery .cinema-photo img');
   if(visible(photo)){
+    if(photo.naturalWidth<1200 || !photo.currentSrc.includes('/assets/hd/'))failures.push('малая иллюстрация в галерее');
     const rect=photo.getBoundingClientRect();
     const caption=query('#atlasGallery .cinema-caption').getBoundingClientRect();
     if(rect.bottom>caption.top+1)failures.push('фото перекрывает описание');
     if(rect.height<100||rect.width<100)failures.push('нет места для фото');
   }
+  const recipe=query('#cocktailModal .recipe-photo img');
+  if(visible(recipe)&&recipe.complete&&recipe.naturalWidth<1200)failures.push('малая иллюстрация в рецепте');
+  const zoom=query('#lightboxImg');
+  if(visible(zoom)&&zoom.naturalWidth<1200)failures.push('малая иллюстрация при увеличении');
   const bars=query('#tastePlot .score-lines');
   // Compare layout widths. The entry animation scales both rectangles together.
   if(visible(bars)&&(!bars.firstElementChild||bars.firstElementChild.clientWidth<bars.clientWidth-1)){
